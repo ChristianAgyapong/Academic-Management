@@ -4,40 +4,73 @@
 
 {% block content %}
 <style>
-/* Student-specific styling */
-.student-theme {
-    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-    color: white;
-}
+/* Simple and Consistent Student Styling - White, Blue, Violet/Black Only */
 .student-card {
-    background: rgba(255, 255, 255, 0.95);
-    backdrop-filter: blur(10px);
-    border-radius: 15px;
-    border: 1px solid rgba(255, 255, 255, 0.2);
-    box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.37);
+    background: white;
+    border-radius: 12px;
+    border: 1px solid #e9ecef;
+    box-shadow: 0 2px 10px rgba(74, 74, 122, 0.1);
+    transition: all 0.3s ease;
+}
+.student-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 25px rgba(74, 74, 122, 0.15);
 }
 .student-welcome {
-    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    background: var(--primary-gradient);
     color: white;
-    padding: 2rem;
-    border-radius: 15px;
+    padding: 2.5rem;
+    border-radius: 12px;
     margin-bottom: 2rem;
 }
 .student-stats {
-    background: linear-gradient(45deg, #4facfe 0%, #00f2fe 100%);
+    background: var(--primary-gradient);
+    color: white;
+    border-radius: 10px;
 }
 .student-btn {
-    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    background: var(--primary-color);
     color: white;
     border: none;
-    border-radius: 25px;
-    padding: 10px 20px;
+    border-radius: 8px;
+    padding: 12px 24px;
+    font-weight: 600;
     transition: all 0.3s ease;
+    text-align: center;
 }
 .student-btn:hover {
+    background: var(--primary-dark);
     transform: translateY(-2px);
-    box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+    box-shadow: 0 4px 15px rgba(74, 74, 122, 0.25);
     color: white;
+}
+.stat-card {
+    background: white;
+    border: 1px solid #e9ecef;
+    border-radius: 10px;
+    padding: 1.5rem;
+    text-align: center;
+    transition: all 0.3s ease;
+}
+.stat-card:hover {
+    box-shadow: 0 4px 15px rgba(74, 74, 122, 0.1);
+}
+.stat-icon {
+    background: var(--primary-gradient);
+    color: white;
+    width: 60px;
+    height: 60px;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 1rem;
+}
+.stat-number {
+    font-size: 2rem;
+    font-weight: 700;
+    color: var(--primary-color);
+    margin: 0.5rem 0;
 }
 .progress-ring {
     width: 80px;
@@ -62,7 +95,7 @@
         <div class="col-md-8">
             <h1><i class="fas fa-star"></i> Welcome, {{ user.get_full_name|default:user.username }}!</h1>
             <p class="lead mb-0">Student ID: {{ student.student_id }} | Registration: {{ student.registration_number }}</p>
-            <small><i class="fas fa-calendar"></i> Academic Year 2024-2025 | Fall Semester</small>
+            <small><i class="fas fa-calendar"></i> Academic Year 2025-2026 | Fall Semester</small>
         </div>
         <div class="col-md-2">
             <div class="text-center">
@@ -85,42 +118,42 @@
 <!-- Student Performance Overview -->
 <div class="row mb-4">
     <div class="col-md-3">
-        <div class="student-card p-3 text-center">
-            <div class="student-stats text-white rounded p-3 mb-2">
-                <i class="fas fa-book-open fa-2x mb-2"></i>
-                <h3 class="mb-0">{{ total_courses }}</h3>
+        <div class="stat-card">
+            <div class="stat-icon">
+                <i class="fas fa-book-open fa-lg"></i>
             </div>
-            <h6 class="text-primary">Active Courses</h6>
+            <div class="stat-number">{{ total_courses }}</div>
+            <div class="stat-label">Active Courses</div>
             <small class="text-muted">Currently Enrolled</small>
         </div>
     </div>
     <div class="col-md-3">
-        <div class="student-card p-3 text-center">
-            <div class="bg-success text-white rounded p-3 mb-2">
-                <i class="fas fa-chart-line fa-2x mb-2"></i>
-                <h3 class="mb-0">{{ recent_grades.count }}</h3>
+        <div class="stat-card">
+            <div class="stat-icon">
+                <i class="fas fa-chart-line fa-lg"></i>
             </div>
-            <h6 class="text-success">Recent Grades</h6>
+            <div class="stat-number">{{ recent_grades.count }}</div>
+            <div class="stat-label">Recent Grades</div>
             <small class="text-muted">This Semester</small>
         </div>
     </div>
     <div class="col-md-3">
-        <div class="student-card p-3 text-center">
-            <div class="bg-info text-white rounded p-3 mb-2">
-                <i class="fas fa-calendar-check fa-2x mb-2"></i>
-                <h3 class="mb-0">87%</h3>
+        <div class="stat-card">
+            <div class="stat-icon">
+                <i class="fas fa-calendar-check fa-lg"></i>
             </div>
-            <h6 class="text-info">Attendance Rate</h6>
+            <div class="stat-number">87%</div>
+            <div class="stat-label">Attendance Rate</div>
             <small class="text-muted">Overall Average</small>
         </div>
     </div>
     <div class="col-md-3">
-        <div class="student-card p-3 text-center">
-            <div class="bg-warning text-white rounded p-3 mb-2">
-                <i class="fas fa-tasks fa-2x mb-2"></i>
-                <h3 class="mb-0">3</h3>
+        <div class="stat-card">
+            <div class="stat-icon">
+                <i class="fas fa-tasks fa-lg"></i>
             </div>
-            <h6 class="text-warning">Pending Tasks</h6>
+            <div class="stat-number">3</div>
+            <div class="stat-label">Pending Tasks</div>
             <small class="text-muted">Due This Week</small>
         </div>
     </div>
@@ -130,7 +163,7 @@
 <div class="row mb-4">
     <div class="col-12">
         <div class="student-card p-4">
-            <h5 class="mb-3"><i class="fas fa-bolt text-primary"></i> Student Portal - Quick Access</h5>
+            <h5 class="mb-3" style="color: var(--primary-color);"><i class="fas fa-bolt"></i> Student Portal - Quick Access</h5>
             <div class="row">
                 <div class="col-md-2 mb-2">
                     <a href="{% url 'courses:my_courses' %}" class="student-btn w-100 text-decoration-none">

@@ -1,5 +1,5 @@
 """
-ASGI config for sams project.
+ASGI config for C.T.A project.
 
 It exposes the ASGI callable as a module-level variable named ``application``.
 

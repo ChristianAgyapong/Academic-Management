@@ -1,5 +1,5 @@
 """
-WSGI config for sams project.
+WSGI config for C.T.A project.
 
 It exposes the WSGI callable as a module-level variable named ``application``.
 

@@ -4,8 +4,9 @@ from django.contrib.auth.decorators import login_required
 from django.contrib import messages
 from django.contrib.auth.models import User
 from django.db import transaction
+from django.db import models
 from django.http import JsonResponse
-from .models import Profile, Student, Teacher, UserRole
+from .models import Profile, Student, Teacher, UserRole, MessageOfTheDay
 from .forms import (
     LoginForm, StudentRegistrationForm, TeacherRegistrationForm, ProfileUpdateForm, 
     ForgotPasswordForm, ResetPasswordForm, BasicInformationForm, NamePronunciationForm,
@@ -93,20 +94,35 @@ def logout_view(request):
     return redirect('accounts:login')
 
 @login_required
+@login_required
 def dashboard_view(request):
     from courses.models import Enrollment, Section, Course, Assignment
     from grades.models import Grade, FinalGrade
     from attendance.models import Attendance, AttendanceSession
     from django.db.models import Avg, Count
     from datetime import datetime, timedelta
+    from .models import MessageOfTheDay
+    from django.utils import timezone
     
     profile = get_object_or_404(Profile, user=request.user)
+    
+    # Get active message of the day for user's role
+    today = timezone.now().date()
+    message_of_day = MessageOfTheDay.objects.filter(
+        is_active=True,
+        start_date__lte=today
+    ).filter(
+        models.Q(end_date__gte=today) | models.Q(end_date__isnull=True)
+    ).filter(
+        models.Q(target_role=profile.role) | models.Q(target_role='all')
+    ).first()
     
     # Base context for all users
     context = {
         'profile': profile,
         'current_date': datetime.now(),
         'recent_activities': [],
+        'message_of_day': message_of_day,
     }
     
     # Generate sample recent activities based on user role
@@ -117,31 +133,56 @@ def dashboard_view(request):
         total_courses = Course.objects.filter(is_active=True).count()
         active_enrollments = Enrollment.objects.filter(status='enrolled').count()
         
+        # Get recent activities from database (last 30 days only)
+        from django.utils import timezone
+        thirty_days_ago = timezone.now() - timedelta(days=30)
+        
+        recent_activities = []
+        
+        # Recent student registrations (last 30 days)
+        recent_students = Student.objects.filter(
+            is_active=True,
+            profile__created_at__gte=thirty_days_ago
+        ).order_by('-admission_date')[:3]
+        for s in recent_students:
+            recent_activities.append({
+                'title': 'New Student Registered',
+                'description': f'{s.profile.user.get_full_name()} - {s.student_id}',
+                'icon': 'fas fa-user-plus',
+                'date': s.profile.created_at
+            })
+        
+        # Recent enrollments (last 30 days)
+        recent_enrollments = Enrollment.objects.filter(
+            status='enrolled',
+            enrollment_date__gte=thirty_days_ago
+        ).order_by('-enrollment_date')[:2]
+        for e in recent_enrollments:
+            recent_activities.append({
+                'title': 'Course Enrollment',
+                'description': f'{e.student.profile.user.get_full_name()} enrolled in {e.section.course.code}',
+                'icon': 'fas fa-book',
+                'date': e.enrollment_date
+            })
+        
+        # Sort by date
+        recent_activities.sort(key=lambda x: x['date'], reverse=True)
+        recent_activities = recent_activities[:4]
+        
+        # Get recent system announcements (last 30 days, for admin)
+        from courses.models import Announcement
+        recent_announcements = Announcement.objects.filter(
+            is_visible=True,
+            posted_date__gte=thirty_days_ago
+        ).order_by('-posted_date')[:5]
+        
         context.update({
             'total_students': total_students,
             'total_teachers': total_teachers,
             'total_courses': total_courses,
             'active_enrollments': active_enrollments,
-            'recent_activities': [
-                {
-                    'title': 'New Student Registered',
-                    'description': f'Total students: {total_students}',
-                    'icon': 'fas fa-user-plus',
-                    'date': datetime.now() - timedelta(hours=2)
-                },
-                {
-                    'title': 'System Backup Completed',
-                    'description': 'Daily backup completed successfully',
-                    'icon': 'fas fa-database',
-                    'date': datetime.now() - timedelta(hours=8)
-                },
-                {
-                    'title': 'Course Enrollment Updated',
-                    'description': f'{active_enrollments} active enrollments',
-                    'icon': 'fas fa-book',
-                    'date': datetime.now() - timedelta(days=1)
-                }
-            ]
+            'recent_activities': recent_activities,
+            'recent_announcements': recent_announcements
         })
     
     elif profile.role == UserRole.TEACHER:
@@ -161,6 +202,107 @@ def dashboard_view(request):
             # Placeholder for pending grades (assignments without grades)
             pending_grades = assignments_count  # Simplified
             
+            # Get real recent activities (last 30 days only)
+            from courses.models import AssignmentSubmission
+            from courses.models import Announcement
+            from django.utils import timezone
+            thirty_days_ago = timezone.now() - timedelta(days=30)
+            
+            recent_activities = []
+            
+            # Recent attendance sessions (last 30 days)
+            recent_sessions = AttendanceSession.objects.filter(
+                section__in=sections,
+                created_at__gte=thirty_days_ago
+            ).order_by('-created_at')[:2]
+            for session in recent_sessions:
+                recent_activities.append({
+                    'title': 'Attendance Recorded',
+                    'description': f'{session.section.course.code} - {session.date.strftime("%b %d")}',
+                    'icon': 'fas fa-calendar-check',
+                    'date': session.created_at
+                })
+            
+            # Recent graded assignments (last 30 days) - NEW
+            graded_submissions = AssignmentSubmission.objects.filter(
+                assignment__section__in=sections,
+                grade__isnull=False,
+                submitted_date__gte=thirty_days_ago
+            ).select_related('student__profile__user', 'assignment').order_by('-submitted_date')[:2]
+            for sub in graded_submissions:
+                recent_activities.append({
+                    'title': 'Assignment Graded',
+                    'description': f'{sub.student.profile.user.get_full_name()} - {sub.assignment.title} ({sub.grade}/{sub.assignment.max_points})',
+                    'icon': 'fas fa-star',
+                    'date': sub.submitted_date
+                })
+            
+            # Recent assignment submissions (last 30 days)
+            recent_submissions = AssignmentSubmission.objects.filter(
+                assignment__section__in=sections,
+                submitted_date__gte=thirty_days_ago
+            ).order_by('-submitted_date')[:2]
+            for sub in recent_submissions:
+                recent_activities.append({
+                    'title': 'Assignment Submitted',
+                    'description': f'{sub.student.profile.user.get_full_name()} - {sub.assignment.title}',
+                    'icon': 'fas fa-file-upload',
+                    'date': sub.submitted_date
+                })
+            
+            # Recent assignments created (last 30 days)
+            recent_assignments = Assignment.objects.filter(
+                section__in=sections,
+                created_date__gte=thirty_days_ago
+            ).order_by('-created_date')[:2]
+            for assign in recent_assignments:
+                recent_activities.append({
+                    'title': 'Assignment Posted',
+                    'description': f'{assign.section.course.code} - {assign.title}',
+                    'icon': 'fas fa-tasks',
+                    'date': assign.created_date
+                })
+            
+            # Recent quizzes created (last 30 days)
+            from courses.models import Quiz
+            recent_quizzes = Quiz.objects.filter(
+                section__in=sections,
+                created_date__gte=thirty_days_ago
+            ).order_by('-created_date')[:2]
+            for quiz in recent_quizzes:
+                recent_activities.append({
+                    'title': 'Quiz Posted',
+                    'description': f'{quiz.section.course.code} - {quiz.title}',
+                    'icon': 'fas fa-question-circle',
+                    'date': quiz.created_date
+                })
+            
+            # Recent quiz attempts (last 30 days)
+            from courses.models import QuizAttempt
+            recent_quiz_attempts = QuizAttempt.objects.filter(
+                quiz__section__in=sections,
+                is_completed=True,
+                submitted_at__gte=thirty_days_ago
+            ).order_by('-submitted_at')[:2]
+            for attempt in recent_quiz_attempts:
+                recent_activities.append({
+                    'title': 'Quiz Completed',
+                    'description': f'{attempt.student.profile.user.get_full_name()} - {attempt.quiz.title} ({attempt.percentage}%)',
+                    'icon': 'fas fa-clipboard-check',
+                    'date': attempt.submitted_at
+                })
+            
+            # Sort by date
+            recent_activities.sort(key=lambda x: x['date'], reverse=True)
+            recent_activities = recent_activities[:4]
+            
+            # Get recent announcements from teacher's sections (last 30 days)
+            recent_announcements = Announcement.objects.filter(
+                section__in=sections,
+                is_visible=True,
+                posted_date__gte=thirty_days_ago
+            ).order_by('-posted_date')[:5]
+            
             context.update({
                 'teacher': teacher,
                 'sections': sections,
@@ -168,26 +310,8 @@ def dashboard_view(request):
                 'students_count': total_students,
                 'assignments_count': assignments_count,
                 'pending_grades': pending_grades,
-                'recent_activities': [
-                    {
-                        'title': 'Attendance Recorded',
-                        'description': f'Marked attendance for {sections.count()} sections',
-                        'icon': 'fas fa-calendar-check',
-                        'date': datetime.now() - timedelta(hours=1)
-                    },
-                    {
-                        'title': 'Grades Updated',
-                        'description': f'Updated grades for {total_students} students',
-                        'icon': 'fas fa-chart-line',
-                        'date': datetime.now() - timedelta(hours=4)
-                    },
-                    {
-                        'title': 'New Assignment Posted',
-                        'description': f'Posted new assignment in CS101',
-                        'icon': 'fas fa-tasks',
-                        'date': datetime.now() - timedelta(days=1)
-                    }
-                ]
+                'recent_activities': recent_activities,
+                'recent_announcements': recent_announcements
             })
         except Teacher.DoesNotExist:
             context.update({
@@ -203,28 +327,87 @@ def dashboard_view(request):
             enrollments = Enrollment.objects.filter(student=student, status='enrolled')
             recent_grades = FinalGrade.objects.filter(student=student).order_by('-date_recorded')[:5]
             
-            # Calculate average grade from component grades
-            grades = Grade.objects.filter(student=student)
-            if grades.exists():
-                avg_grade = grades.aggregate(avg=Avg('points_earned'))['avg']
-                context['avg_grade'] = avg_grade or 0
-            else:
-                context['avg_grade'] = 0
-            
-            # Calculate attendance rate
-            attendances = Attendance.objects.filter(student=student)
-            if attendances.exists():
-                present_count = attendances.filter(status__in=['present', 'late']).count()
-                total_count = attendances.count()
-                context['attendance_rate'] = (present_count / total_count * 100) if total_count > 0 else 0
-            else:
-                context['attendance_rate'] = 0
-            
             # Count pending assignments (simplified)
             pending_assignments = Assignment.objects.filter(
                 section__in=enrollments.values_list('section', flat=True),
                 due_date__gt=datetime.now()
             ).count()
+            
+            # Get real recent activities (last 30 days only)
+            from courses.models import AssignmentSubmission
+            from courses.models import Announcement
+            from django.utils import timezone
+            thirty_days_ago = timezone.now() - timedelta(days=30)
+            
+            recent_activities = []
+            
+            # Recent grades posted (last 30 days)
+            recent_graded = AssignmentSubmission.objects.filter(
+                student=student,
+                grade__isnull=False,
+                submitted_date__gte=thirty_days_ago
+            ).order_by('-submitted_date')[:3]
+            for grade in recent_graded:
+                recent_activities.append({
+                    'title': 'Grade Posted',
+                    'description': f'{grade.assignment.title} - {grade.grade}/{grade.assignment.max_points}',
+                    'icon': 'fas fa-star',
+                    'date': grade.submitted_date
+                })
+            
+            # Recent assignment submissions (last 30 days)
+            recent_submitted = AssignmentSubmission.objects.filter(
+                student=student,
+                submitted_date__gte=thirty_days_ago
+            ).order_by('-submitted_date')[:2]
+            for sub in recent_submitted:
+                recent_activities.append({
+                    'title': 'Assignment Submitted',
+                    'description': f'{sub.assignment.title}',
+                    'icon': 'fas fa-check-circle',
+                    'date': sub.submitted_date
+                })
+            
+            # Recent attendance records (last 30 days)
+            recent_attendance = Attendance.objects.filter(
+                student=student,
+                status__in=['present', 'late'],
+                marked_at__gte=thirty_days_ago
+            ).order_by('-marked_at')[:2]
+            for att in recent_attendance:
+                recent_activities.append({
+                    'title': 'Class Attendance',
+                    'description': f'{att.session.section.course.code} - {att.get_status_display()}',
+                    'icon': 'fas fa-calendar-check',
+                    'date': att.marked_at
+                })
+            
+            # Recent quiz attempts (last 30 days)
+            from courses.models import QuizAttempt
+            recent_quizzes = QuizAttempt.objects.filter(
+                student=student,
+                is_completed=True,
+                submitted_at__gte=thirty_days_ago
+            ).order_by('-submitted_at')[:2]
+            for quiz in recent_quizzes:
+                recent_activities.append({
+                    'title': 'Quiz Completed',
+                    'description': f'{quiz.quiz.title} - Score: {quiz.percentage}%',
+                    'icon': 'fas fa-clipboard-check',
+                    'date': quiz.submitted_at
+                })
+            
+            # Sort by date
+            recent_activities.sort(key=lambda x: x['date'], reverse=True)
+            recent_activities = recent_activities[:4]
+            
+            # Get recent announcements (last 30 days)
+            from courses.models import Announcement
+            recent_announcements = Announcement.objects.filter(
+                section__in=enrollments.values_list('section', flat=True),
+                is_visible=True,
+                posted_date__gte=thirty_days_ago
+            ).order_by('-posted_date')[:5]
             
             context.update({
                 'student': student,
@@ -232,32 +415,12 @@ def dashboard_view(request):
                 'recent_grades': recent_grades,
                 'enrollments_count': enrollments.count(),
                 'pending_assignments': pending_assignments,
-                'recent_activities': [
-                    {
-                        'title': 'Grade Posted',
-                        'description': f'New grade available for {enrollments.first().section.course.name if enrollments.exists() else "course"}',
-                        'icon': 'fas fa-star',
-                        'date': datetime.now() - timedelta(hours=3)
-                    },
-                    {
-                        'title': 'Assignment Submitted',
-                        'description': 'Successfully submitted assignment',
-                        'icon': 'fas fa-check-circle',
-                        'date': datetime.now() - timedelta(hours=6)
-                    },
-                    {
-                        'title': 'Class Attendance',
-                        'description': f'Attended {enrollments.count()} classes today',
-                        'icon': 'fas fa-calendar-check',
-                        'date': datetime.now() - timedelta(days=1)
-                    }
-                ]
+                'recent_activities': recent_activities,
+                'recent_announcements': recent_announcements
             })
         except Student.DoesNotExist:
             context.update({
                 'enrollments_count': 0,
-                'avg_grade': 0,
-                'attendance_rate': 0,
                 'pending_assignments': 0
             })
     
@@ -601,7 +764,7 @@ def edit_basic_information(request):
             messages.success(request, 'Basic information updated successfully!')
             return redirect('accounts:profile')
     else:
-        form = BasicInformationForm(instance=profile, user=request.user)
+        form = BasicInformationForm(instance=profile)
     
     return render(request, 'accounts/edit_basic_info.html', {'form': form})
 
@@ -739,3 +902,206 @@ def update_status(request):
         })
     
     return JsonResponse({'success': False, 'error': 'Invalid request method'}, status=405)
+
+
+@login_required
+def all_activities_view(request):
+    """View all recent activities for the logged-in user"""
+    from django.utils import timezone
+    from datetime import timedelta
+    
+    user_profile = request.user.profile
+    thirty_days_ago = timezone.now() - timedelta(days=30)
+    
+    recent_activities = []
+    
+    # Check if student
+    if hasattr(user_profile, 'student'):
+        student = user_profile.student
+        from courses.models import AssignmentSubmission, Announcement, Enrollment
+        from attendance.models import Attendance
+        
+        # Get all graded assignments
+        graded_submissions = AssignmentSubmission.objects.filter(
+            student=student,
+            grade__isnull=False,
+            submitted_date__gte=thirty_days_ago
+        ).order_by('-submitted_date')
+        for grade in graded_submissions:
+            recent_activities.append({
+                'title': 'Grade Posted',
+                'description': f'{grade.assignment.title} - {grade.grade}/{grade.assignment.max_points}',
+                'icon': 'fas fa-star',
+                'date': grade.submitted_date
+            })
+        
+        # Get all submissions
+        submissions = AssignmentSubmission.objects.filter(
+            student=student,
+            submitted_date__gte=thirty_days_ago
+        ).order_by('-submitted_date')
+        for sub in submissions:
+            recent_activities.append({
+                'title': 'Assignment Submitted',
+                'description': f'{sub.assignment.title}',
+                'icon': 'fas fa-check-circle',
+                'date': sub.submitted_date
+            })
+        
+        # Get all attendance
+        attendance_records = Attendance.objects.filter(
+            student=student,
+            status__in=['present', 'late'],
+            marked_at__gte=thirty_days_ago
+        ).order_by('-marked_at')
+        for att in attendance_records:
+            recent_activities.append({
+                'title': 'Class Attendance',
+                'description': f'{att.session.section.course.code} - {att.get_status_display()}',
+                'icon': 'fas fa-calendar-check',
+                'date': att.marked_at
+            })
+        
+        # Get all quiz attempts
+        from courses.models import QuizAttempt
+        quiz_attempts = QuizAttempt.objects.filter(
+            student=student,
+            is_completed=True,
+            submitted_at__gte=thirty_days_ago
+        ).order_by('-submitted_at')
+        for attempt in quiz_attempts:
+            recent_activities.append({
+                'title': 'Quiz Completed',
+                'description': f'{attempt.quiz.title} - Score: {attempt.percentage}%',
+                'icon': 'fas fa-clipboard-check',
+                'date': attempt.submitted_at
+            })
+    
+    # Check if teacher
+    elif hasattr(user_profile, 'teacher'):
+        teacher = user_profile.teacher
+        from courses.models import Section, Assignment, AssignmentSubmission
+        from attendance.models import AttendanceSession
+        
+        sections = Section.objects.filter(teacher=teacher, is_active=True)
+        
+        # Get all attendance sessions
+        sessions = AttendanceSession.objects.filter(
+            section__in=sections,
+            created_at__gte=thirty_days_ago
+        ).order_by('-created_at')
+        for session in sessions:
+            recent_activities.append({
+                'title': 'Attendance Recorded',
+                'description': f'{session.section.course.code} - {session.date.strftime("%b %d")}',
+                'icon': 'fas fa-calendar-check',
+                'date': session.created_at
+            })
+        
+        # Get all graded assignments
+        graded_submissions = AssignmentSubmission.objects.filter(
+            assignment__section__in=sections,
+            grade__isnull=False,
+            submitted_date__gte=thirty_days_ago
+        ).select_related('student__profile__user', 'assignment').order_by('-submitted_date')
+        for sub in graded_submissions:
+            recent_activities.append({
+                'title': 'Assignment Graded',
+                'description': f'{sub.student.profile.user.get_full_name()} - {sub.assignment.title} ({sub.grade}/{sub.assignment.max_points})',
+                'icon': 'fas fa-star',
+                'date': sub.submitted_date
+            })
+        
+        # Get all submissions
+        submissions = AssignmentSubmission.objects.filter(
+            assignment__section__in=sections,
+            submitted_date__gte=thirty_days_ago
+        ).order_by('-submitted_date')
+        for sub in submissions:
+            recent_activities.append({
+                'title': 'Assignment Submitted',
+                'description': f'{sub.student.profile.user.get_full_name()} - {sub.assignment.title}',
+                'icon': 'fas fa-file-upload',
+                'date': sub.submitted_date
+            })
+        
+        # Get all assignments created
+        assignments = Assignment.objects.filter(
+            section__in=sections,
+            created_date__gte=thirty_days_ago
+        ).order_by('-created_date')
+        for assign in assignments:
+            recent_activities.append({
+                'title': 'Assignment Posted',
+                'description': f'{assign.section.course.code} - {assign.title}',
+                'icon': 'fas fa-tasks',
+                'date': assign.created_date
+            })
+        
+        # Get all quizzes created
+        from courses.models import Quiz, QuizAttempt
+        quizzes = Quiz.objects.filter(
+            section__in=sections,
+            created_date__gte=thirty_days_ago
+        ).order_by('-created_date')
+        for quiz in quizzes:
+            recent_activities.append({
+                'title': 'Quiz Posted',
+                'description': f'{quiz.section.course.code} - {quiz.title}',
+                'icon': 'fas fa-question-circle',
+                'date': quiz.created_date
+            })
+        
+        # Get all quiz attempts
+        quiz_attempts = QuizAttempt.objects.filter(
+            quiz__section__in=sections,
+            is_completed=True,
+            submitted_at__gte=thirty_days_ago
+        ).order_by('-submitted_at')
+        for attempt in quiz_attempts:
+            recent_activities.append({
+                'title': 'Quiz Completed',
+                'description': f'{attempt.student.profile.user.get_full_name()} - {attempt.quiz.title} ({attempt.percentage}%)',
+                'icon': 'fas fa-clipboard-check',
+                'date': attempt.submitted_at
+            })
+    
+    # Admin view
+    else:
+        from accounts.models import Student
+        from courses.models import Enrollment
+        
+        # Get all student registrations
+        students = Student.objects.filter(
+            is_active=True,
+            profile__created_at__gte=thirty_days_ago
+        ).order_by('-admission_date')
+        for s in students:
+            recent_activities.append({
+                'title': 'New Student Registered',
+                'description': f'{s.profile.user.get_full_name()} - {s.student_id}',
+                'icon': 'fas fa-user-plus',
+                'date': s.profile.created_at
+            })
+        
+        # Get all enrollments
+        enrollments = Enrollment.objects.filter(
+            status='enrolled',
+            enrollment_date__gte=thirty_days_ago
+        ).order_by('-enrollment_date')
+        for e in enrollments:
+            recent_activities.append({
+                'title': 'Course Enrollment',
+                'description': f'{e.student.profile.user.get_full_name()} enrolled in {e.section.course.code}',
+                'icon': 'fas fa-book',
+                'date': e.enrollment_date
+            })
+    
+    # Sort by date (most recent first)
+    recent_activities.sort(key=lambda x: x['date'], reverse=True)
+    
+    context = {
+        'recent_activities': recent_activities,
+    }
+    
+    return render(request, 'accounts/all_activities.html', context)

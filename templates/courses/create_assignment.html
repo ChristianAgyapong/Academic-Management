@@ -1,0 +1,393 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Create Assignment - {{ section.course.code }}{% endblock %}
+
+{% block content %}
+<div class="container mt-4 mb-5">
+    <div class="row">
+        <div class="col-md-10 offset-md-1">
+            <!-- Header -->
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <div>
+                    <h2 class="page-title">Create New Assignment</h2>
+                    <p class="course-info">{{ section.course.code }} - {{ section.course.name }} ({{ section.semester }})</p>
+                </div>
+                <a href="{% url 'courses:teacher_assignments' section.id %}" class="btn btn-back">
+                    <i class="fas fa-arrow-left"></i> Back
+                </a>
+            </div>
+
+            <!-- Create Assignment Form -->
+            <div class="card assignment-card">
+                <div class="card-header assignment-header">
+                    <h5 class="mb-0"><i class="fas fa-plus-circle"></i> Assignment Details</h5>
+                </div>
+                <div class="card-body form-body">
+                    <form method="post" id="createAssignmentForm" enctype="multipart/form-data">
+                        {% csrf_token %}
+                        
+                        <!-- Title Field -->
+                        <div class="form-group mb-3">
+                            <label for="title" class="form-label">Assignment Title <span class="text-danger">*</span></label>
+                            <input type="text" 
+                                   class="form-control" 
+                                   id="title" 
+                                   name="title" 
+                                   placeholder="e.g., Midterm Project, Lab Assignment 3"
+                                   required
+                                   maxlength="200">
+                            <small class="form-text text-muted">Enter a clear, descriptive title for the assignment</small>
+                        </div>
+
+                        <!-- Description Field -->
+                        <div class="form-group mb-3">
+                            <label for="description" class="form-label">Description <span class="text-danger">*</span></label>
+                            <textarea class="form-control" 
+                                      id="description" 
+                                      name="description" 
+                                      rows="6" 
+                                      placeholder="Provide detailed instructions, requirements, and expectations for this assignment..."
+                                      required></textarea>
+                            <small class="form-text text-muted">Include all necessary details, requirements, and submission guidelines</small>
+                        </div>
+
+                        <div class="row">
+                            <!-- Due Date Field -->
+                            <div class="col-md-6">
+                                <div class="form-group mb-3">
+                                    <label for="due_date" class="form-label">Due Date & Time <span class="text-danger">*</span></label>
+                                    <input type="datetime-local" 
+                                           class="form-control" 
+                                           id="due_date" 
+                                           name="due_date" 
+                                           required>
+                                    <small class="form-text text-muted">When students must submit by</small>
+                                </div>
+                            </div>
+
+                            <!-- Max Points Field -->
+                            <div class="col-md-6">
+                                <div class="form-group mb-3">
+                                    <label for="max_points" class="form-label">Maximum Points <span class="text-danger">*</span></label>
+                                    <input type="number" 
+                                           class="form-control" 
+                                           id="max_points" 
+                                           name="max_points" 
+                                           min="1" 
+                                           max="1000" 
+                                           placeholder="e.g., 100"
+                                           required>
+                                    <small class="form-text text-muted">Total points possible</small>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- File Attachment Field -->
+                        <div class="form-group mb-3">
+                            <label for="file" class="form-label">Attach File (Optional)</label>
+                            <input type="file" 
+                                   class="form-control file-input" 
+                                   id="file" 
+                                   name="file"
+                                   accept=".pdf,.doc,.docx,.ppt,.pptx,.xls,.xlsx,.txt,.zip,.rar">
+                            <small class="form-text text-muted">
+                                Accepted formats: PDF, Word, PowerPoint, Excel, Text, ZIP (Max size: 10MB)
+                            </small>
+                            <div id="fileInfo" class="file-info mt-2"></div>
+                        </div>
+
+                        <!-- Additional Options (Optional - can be expanded later) -->
+                        <div class="alert alert-info">
+                            <i class="fas fa-info-circle"></i> <strong>Note:</strong> After creating the assignment, students will be able to view it in their course section. You can manage submissions from the Assignments page.
+                        </div>
+
+                        <!-- Form Actions -->
+                        <div class="d-flex justify-content-end gap-2 mt-4">
+                            <a href="{% url 'courses:teacher_assignments' section.id %}" class="btn btn-cancel">
+                                <i class="fas fa-times"></i> Cancel
+                            </a>
+                            <button type="submit" class="btn btn-submit">
+                                <i class="fas fa-check"></i> Create Assignment
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    body {
+        background-color: #f8f9fa;
+    }
+
+    .page-title {
+        color: #1f2937;
+        font-size: 28px;
+        font-weight: 600;
+        margin-bottom: 8px;
+    }
+
+    .course-info {
+        color: #6b7280;
+        font-size: 14px;
+        margin-bottom: 0;
+    }
+
+    .btn-back {
+        background-color: #ffffff;
+        border: 1px solid #d1d5db;
+        color: #374151;
+        padding: 8px 16px;
+        border-radius: 6px;
+        font-size: 14px;
+        transition: all 0.2s ease;
+    }
+
+    .btn-back:hover {
+        background-color: #f3f4f6;
+        border-color: #9ca3af;
+        color: #1f2937;
+        text-decoration: none;
+    }
+
+    .assignment-card {
+        border: 1px solid #e5e7eb;
+        border-radius: 8px;
+        background-color: #ffffff;
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+    }
+
+    .assignment-header {
+        background-color: #1e3a8a;
+        color: #ffffff;
+        border-bottom: none;
+        border-radius: 8px 8px 0 0 !important;
+        padding: 16px 20px;
+    }
+
+    .assignment-header h5 {
+        font-size: 18px;
+        font-weight: 600;
+    }
+
+    .form-body {
+        padding: 30px;
+        background-color: #ffffff;
+    }
+
+    .form-label {
+        font-weight: 600;
+        color: #1f2937;
+        font-size: 14px;
+        margin-bottom: 8px;
+    }
+
+    .text-danger {
+        color: #dc2626 !important;
+    }
+
+    .form-control {
+        border: 1px solid #d1d5db;
+        border-radius: 6px;
+        padding: 10px 12px;
+        font-size: 14px;
+        color: #1f2937;
+        background-color: #ffffff;
+        transition: all 0.2s ease;
+    }
+
+    .form-control:focus {
+        border-color: #3b82f6;
+        box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+        outline: none;
+        background-color: #ffffff;
+    }
+
+    .form-control::placeholder {
+        color: #9ca3af;
+    }
+
+    .form-text {
+        color: #6b7280;
+        font-size: 13px;
+        margin-top: 4px;
+    }
+
+    textarea.form-control {
+        resize: vertical;
+        min-height: 120px;
+    }
+
+    .alert-info {
+        background-color: #eff6ff;
+        border: 1px solid #bfdbfe;
+        border-radius: 6px;
+        color: #1e40af;
+        padding: 12px 16px;
+        margin-top: 20px;
+    }
+
+    .alert-info i {
+        color: #3b82f6;
+    }
+
+    .btn-cancel {
+        background-color: #ffffff;
+        border: 1px solid #d1d5db;
+        color: #374151;
+        padding: 10px 20px;
+        border-radius: 6px;
+        font-size: 14px;
+        font-weight: 500;
+        transition: all 0.2s ease;
+    }
+
+    .btn-cancel:hover {
+        background-color: #f3f4f6;
+        border-color: #9ca3af;
+        color: #1f2937;
+        text-decoration: none;
+    }
+
+    .btn-submit {
+        background-color: #f7941d;
+        border: 1px solid #f7941d;
+        color: #ffffff;
+        padding: 10px 24px;
+        border-radius: 6px;
+        font-size: 14px;
+        font-weight: 500;
+        transition: all 0.2s ease;
+    }
+
+    .btn-submit:hover {
+        background-color: #e67e0d;
+        border-color: #e67e0d;
+        color: #ffffff;
+        transform: translateY(-1px);
+        box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+    }
+
+    .gap-2 {
+        gap: 0.5rem !important;
+    }
+
+    .row {
+        margin-left: -12px;
+        margin-right: -12px;
+    }
+
+    .row > [class*='col-'] {
+        padding-left: 12px;
+        padding-right: 12px;
+    }
+
+    /* Input validation styles */
+    .form-control:invalid:not(:placeholder-shown) {
+        border-color: #dc2626;
+    }
+
+    .form-control:valid:not(:placeholder-shown) {
+        border-color: #10b981;
+    }
+
+    .file-input {
+        cursor: pointer;
+    }
+
+    .file-input::-webkit-file-upload-button {
+        background-color: #f3f4f6;
+        border: 1px solid #d1d5db;
+        color: #374151;
+        padding: 8px 16px;
+        border-radius: 4px;
+        cursor: pointer;
+        font-size: 13px;
+        font-weight: 500;
+        margin-right: 12px;
+        transition: all 0.2s ease;
+    }
+
+    .file-input::-webkit-file-upload-button:hover {
+        background-color: #e5e7eb;
+        border-color: #9ca3af;
+    }
+
+    .file-info {
+        padding: 10px;
+        background-color: #f0f9ff;
+        border: 1px solid #bae6fd;
+        border-radius: 6px;
+        color: #0369a1;
+        font-size: 13px;
+        display: none;
+    }
+
+    .file-info.show {
+        display: block;
+    }
+
+    .file-info i {
+        color: #0284c7;
+        margin-right: 8px;
+    }
+</style>
+
+<script>
+    // Set minimum due date to current date/time
+    document.addEventListener('DOMContentLoaded', function() {
+        const dueDateInput = document.getElementById('due_date');
+        const now = new Date();
+        now.setMinutes(now.getMinutes() - now.getTimezoneOffset());
+        dueDateInput.min = now.toISOString().slice(0, 16);
+        
+        // File input handler
+        const fileInput = document.getElementById('file');
+        const fileInfo = document.getElementById('fileInfo');
+        
+        fileInput.addEventListener('change', function(e) {
+            const file = e.target.files[0];
+            if (file) {
+                const fileSize = (file.size / 1024 / 1024).toFixed(2); // Convert to MB
+                const maxSize = 10; // 10MB limit
+                
+                if (fileSize > maxSize) {
+                    alert(`File size (${fileSize}MB) exceeds the maximum limit of ${maxSize}MB. Please choose a smaller file.`);
+                    fileInput.value = '';
+                    fileInfo.classList.remove('show');
+                    return;
+                }
+                
+                fileInfo.innerHTML = `<i class="fas fa-file"></i><strong>${file.name}</strong> (${fileSize} MB)`;
+                fileInfo.classList.add('show');
+            } else {
+                fileInfo.classList.remove('show');
+            }
+        });
+        
+        // Form validation
+        const form = document.getElementById('createAssignmentForm');
+        form.addEventListener('submit', function(e) {
+            const title = document.getElementById('title').value.trim();
+            const description = document.getElementById('description').value.trim();
+            const dueDate = document.getElementById('due_date').value;
+            const maxPoints = document.getElementById('max_points').value;
+
+            if (!title || !description || !dueDate || !maxPoints) {
+                e.preventDefault();
+                alert('Please fill in all required fields.');
+                return false;
+            }
+
+            if (parseInt(maxPoints) < 1) {
+                e.preventDefault();
+                alert('Maximum points must be at least 1.');
+                return false;
+            }
+        });
+    });
+</script>
+{% endblock %}

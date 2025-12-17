@@ -3,34 +3,75 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Chrix Tech Academic Management System - Modern, accessible educational platform">
+    <meta name="theme-color" content="#4a4a7a">
     <title>{% block title %}Chrix Tech Academic{% endblock %}</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
     {% load static %}
     <link rel="stylesheet" href="{% static 'css/style.css' %}">
+    {% block extra_css %}{% endblock %}
+    
+    <!-- Preconnect to external resources for performance -->
+    <link rel="preconnect" href="https://cdn.jsdelivr.net">
+    <link rel="preconnect" href="https://cdnjs.cloudflare.com">
+    
+    <style>
+        /* Notification Dropdown Styles */
+        .notification-dropdown {
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+        }
+        .notification-item {
+            padding: 0.75rem 1rem;
+            transition: background 0.2s;
+        }
+        .notification-item:hover {
+            background: #f8f9fa;
+        }
+        .notification-item.unread {
+            background: #e7f3ff;
+        }
+        .notification-item.unread:hover {
+            background: #d0e7ff;
+        }
+        .notification-icon {
+            font-size: 1.25rem;
+        }
+        .notification-title {
+            font-weight: 600;
+            font-size: 0.9rem;
+            margin-bottom: 0.25rem;
+        }
+        .notification-message {
+            font-size: 0.85rem;
+            color: #6c757d;
+            margin-bottom: 0.25rem;
+        }
+    </style>
 </head>
 <body>
+    <!-- Skip to main content for accessibility -->
+    <a href="#main-content" class="skip-link">Skip to main content</a>
     <!-- Navigation -->
     {% if user.is_authenticated %}
-    {% if user.profile.role == 'student' %}
-    <nav class="navbar navbar-expand-lg navbar-dark" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);">
+    <nav class="navbar navbar-expand-lg navbar-dark" style="background: var(--primary-gradient);">
         <div class="container">
+            {% if user.profile.role == 'student' %}
             <a class="navbar-brand" href="{% url 'accounts:dashboard' %}">
                 <i class="fas fa-user-graduate"></i> Student Portal
             </a>
-    {% elif user.profile.role == 'teacher' %}
-    <nav class="navbar navbar-expand-lg navbar-dark" style="background: linear-gradient(135deg, #2c3e50 0%, #e74c3c 100%);">
-        <div class="container">
+            {% elif user.profile.role == 'teacher' %}
+            <button class="btn btn-sm btn-light me-3" onclick="toggleSidebar()" style="padding: 4px 10px; font-weight: 600; font-size: 0.8rem; margin-left: -15px;">
+                <i class="fas fa-bars" style="font-size: 0.9rem;"></i> Menu
+            </button>
             <a class="navbar-brand" href="{% url 'accounts:dashboard' %}">
                 <i class="fas fa-chalkboard-teacher"></i> Faculty Portal
             </a>
-    {% else %}
-    <nav class="navbar navbar-expand-lg navbar-dark" style="background: linear-gradient(135deg, #4a4a7a 0%, #6b5b8f 100%);">
-        <div class="container">
+            {% else %}
             <a class="navbar-brand" href="{% url 'accounts:dashboard' %}">
                 <i class="fas fa-graduation-cap"></i> CTA Admin
             </a>
-    {% endif %}
+            {% endif %}
             
             <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
                 <span class="navbar-toggler-icon"></span>
@@ -44,49 +85,7 @@
                         </a>
                     </li>
                     
-                    {% if user.profile.role == 'student' %}
-                    <li class="nav-item">
-                        <a class="nav-link" href="{% url 'courses:my_courses' %}">
-                            <i class="fas fa-book-open"></i> My Learning
-                        </a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link" href="{% url 'grades:student_grades' %}">
-                            <i class="fas fa-graduation-cap"></i> My Grades
-                        </a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link" href="{% url 'attendance:student_attendance' %}">
-                            <i class="fas fa-calendar-check"></i> My Attendance
-                        </a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link" href="#">
-                            <i class="fas fa-download"></i> Resources
-                        </a>
-                    </li>
-                    {% elif user.profile.role == 'teacher' %}
-                    <li class="nav-item">
-                        <a class="nav-link" href="{% url 'courses:teacher_sections' %}">
-                            <i class="fas fa-chalkboard-teacher"></i> My Classes
-                        </a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link" href="{% url 'grades:teacher_grading_sections' %}">
-                            <i class="fas fa-edit"></i> Gradebook
-                        </a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link" href="{% url 'attendance:teacher_attendance_sections' %}">
-                            <i class="fas fa-user-check"></i> Roll Call
-                        </a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link" href="#">
-                            <i class="fas fa-chart-bar"></i> Analytics
-                        </a>
-                    </li>
-                    {% elif user.profile.role == 'admin' %}
+                    {% if user.profile.role == 'admin' %}
                     <li class="nav-item dropdown">
                         <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown">
                             <i class="fas fa-users-cog"></i> Manage
@@ -101,18 +100,68 @@
                 </ul>
                 
                 <ul class="navbar-nav">
-                    {% if user.profile.role == 'student' %}
-                    <li class="nav-item">
-                        <a class="nav-link" href="#">
+                    <li class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" id="notificationDropdown">
                             <i class="fas fa-bell"></i>
-                            <span class="badge bg-warning rounded-pill">3</span>
+                            {% if unread_notifications_count > 0 %}
+                            <span class="badge bg-danger rounded-pill">{{ unread_notifications_count }}</span>
+                            {% endif %}
                         </a>
+                        <ul class="dropdown-menu dropdown-menu-end notification-dropdown" style="max-height: 400px; overflow-y: auto; width: 350px;">
+                            <li class="dropdown-header d-flex justify-content-between align-items-center">
+                                <span><strong>Notifications</strong></span>
+                                {% if unread_notifications_count > 0 %}
+                                <a href="{% url 'notifications:mark_all_read' %}" class="btn btn-sm btn-link text-decoration-none">Mark all read</a>
+                                {% endif %}
+                            </li>
+                            <li><hr class="dropdown-divider"></li>
+                            {% if recent_notifications %}
+                                {% for notification in recent_notifications %}
+                                <li>
+                                    <a class="dropdown-item notification-item {% if not notification.is_read %}unread{% endif %}" 
+                                       href="{% url 'notifications:mark_read' notification.id %}">
+                                        <div class="d-flex">
+                                            <div class="notification-icon me-2">
+                                                <i class="fas fa-{{ notification.icon }} text-{{ notification.color }}"></i>
+                                            </div>
+                                            <div class="flex-grow-1">
+                                                <div class="notification-title">{{ notification.title }}</div>
+                                                <div class="notification-message">{{ notification.message }}</div>
+                                                <small class="text-muted">{{ notification.created_at|timesince }} ago</small>
+                                            </div>
+                                            {% if not notification.is_read %}
+                                            <div class="ms-2">
+                                                <span class="badge bg-primary">New</span>
+                                            </div>
+                                            {% endif %}
+                                        </div>
+                                    </a>
+                                </li>
+                                {% if not forloop.last %}<li><hr class="dropdown-divider"></li>{% endif %}
+                                {% endfor %}
+                                <li><hr class="dropdown-divider"></li>
+                                <li>
+                                    <a class="dropdown-item text-center" href="{% url 'notifications:list' %}">
+                                        <small>View all notifications</small>
+                                    </a>
+                                </li>
+                            {% else %}
+                                <li>
+                                    <div class="dropdown-item text-center text-muted">
+                                        <i class="fas fa-inbox"></i><br>
+                                        No notifications
+                                    </div>
+                                </li>
+                            {% endif %}
+                        </ul>
                     </li>
-                    {% elif user.profile.role == 'teacher' %}
+                    {% if user.profile.role == 'teacher' %}
                     <li class="nav-item">
-                        <a class="nav-link" href="#">
+                        <a class="nav-link" href="{% url 'grades:teacher_grading_sections' %}" title="Pending Grades">
                             <i class="fas fa-tasks"></i>
-                            <span class="badge bg-danger rounded-pill">{{ pending_grades|default:5 }}</span>
+                            {% if pending_grades > 0 %}
+                            <span class="badge bg-warning rounded-pill">{{ pending_grades }}</span>
+                            {% endif %}
                         </a>
                     </li>
                     {% endif %}
@@ -158,15 +207,16 @@
     {% endif %}
 
     <!-- Main Content -->
-    <main class="container-fluid mt-4">
+    <main id="main-content" class="container-fluid mt-4" role="main">
         <!-- Alert Messages -->
         {% if messages %}
-        <div class="row">
+        <div class="row" role="region" aria-label="System messages">
             <div class="col-12">
                 {% for message in messages %}
-                <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+                <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert" aria-live="polite">
+                    <i class="fas fa-{% if message.tags == 'success' %}check-circle{% elif message.tags == 'error' %}exclamation-triangle{% elif message.tags == 'warning' %}exclamation-circle{% else %}info-circle{% endif %} me-2"></i>
                     {{ message }}
-                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close message"></button>
                 </div>
                 {% endfor %}
             </div>
@@ -178,9 +228,19 @@
     </main>
 
     <!-- Footer -->
-    <footer class="text-light py-3 mt-5" style="background: linear-gradient(135deg, #4a4a7a 0%, #6b5b8f 100%);"
-        <div class="container text-center">
-            <p>&copy; 2024 Chrix Tech Academic. All rights reserved.</p>
+    <footer class="text-light py-4 mt-5" style="background: var(--primary-gradient);" role="contentinfo">
+        <div class="container">
+            <div class="row align-items-center">
+                <div class="col-md-6 text-center text-md-start">
+                    <p class="mb-0">&copy; 2025 Chrix Tech Academic. All rights reserved.</p>
+                </div>
+                <div class="col-md-6 text-center text-md-end">
+                    <small class="text-light opacity-75">
+                        <i class="fas fa-graduation-cap me-1"></i>
+                        Empowering Education Through Technology
+                    </small>
+                </div>
+            </div>
         </div>
     </footer>
 

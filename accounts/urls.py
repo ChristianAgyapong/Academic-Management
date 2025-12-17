@@ -17,6 +17,9 @@ urlpatterns = [
     # Settings
     path('settings/', views.settings_view, name='settings'),
     
+    # Activities
+    path('activities/', views.all_activities_view, name='all_activities'),
+    
     # Pin/Unpin functionality
     path('toggle-pin/', views.toggle_pin_view, name='toggle_pin'),
     

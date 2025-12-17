@@ -769,14 +769,6 @@
                 <span class="stat-label">Enrolled Courses</span>
             </div>
             <div class="stat-card">
-                <span class="stat-number">{{ avg_grade|default:0|floatformat:1 }}%</span>
-                <span class="stat-label">Average Grade</span>
-            </div>
-            <div class="stat-card">
-                <span class="stat-number">{{ attendance_rate|default:0|floatformat:1 }}%</span>
-                <span class="stat-label">Attendance Rate</span>
-            </div>
-            <div class="stat-card">
                 <span class="stat-number">{{ pending_assignments|default:0 }}</span>
                 <span class="stat-label">Pending Tasks</span>
             </div>
@@ -832,15 +824,18 @@
                         </div>
                         Message Of The Day
                     </h3>
-                    <div class="card-options">
-                        <i class="fas fa-external-link-alt"></i>
-                    </div>
                 </div>
 
                 <div class="message-content">
+                    {% if message_of_day %}
+                    <div class="security-reminder">
+                        <h6><i class="fas fa-bullhorn"></i> {{ message_of_day.title }}</h6>
+                        <div style="white-space: pre-line;">{{ message_of_day.message }}</div>
+                    </div>
+                    {% else %}
                     <div class="security-reminder">
                         <h6><i class="fas fa-shield-alt"></i> Password Security Reminder</h6>
-                        <p><strong>Protect your SAMS account by keeping your password secure at all times.</strong></p>
+                        <p><strong>Protect your C.T.A account by keeping your password secure at all times.</strong></p>
                         
                         <ul>
                             <li>Do <strong>not share</strong> your password with anyone, including friends or classmates.</li>
@@ -849,19 +844,20 @@
                         </ul>
 
                         <p style="color: #dc2626; font-weight: 600;">
-                            If you believe your SAMS password has been compromised, please change it immediately.
+                            If you believe your C.T.A password has been compromised, please change it immediately.
                         </p>
 
-                        <p>You can reset or change your SAMS password using the link below:</p>
+                        <p>You can reset or change your C.T.A password using the link below:</p>
                         <a href="{% url 'accounts:forgot_password' %}" class="reset-link">
-                            <i class="fas fa-key"></i> Reset or Change Your SAMS Password
+                            <i class="fas fa-key"></i> Reset or Change Your C.T.A Password
                         </a>
 
                         <p style="margin-top: 15px; font-size: 0.85rem;">
-                            For any issues or concerns, contact the SAMS Support Team at 
-                            <a href="mailto:support@sams.ug.edu.gh" style="color: #dc2626;">support@sams.ug.edu.gh</a>
+                            For any issues or concerns, contact the C.T.A Support Team at 
+                            <a href="mailto:support@chrixtech.edu" style="color: #dc2626;">support@chrixtech.edu</a>
                         </p>
                     </div>
+                    {% endif %}
                 </div>
             </div>
 

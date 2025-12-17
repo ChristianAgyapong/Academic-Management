@@ -1,119 +1,172 @@
 {% extends 'courses/section_base.html' %}
 
 {% block section_content %}
-    <!-- Lessons Section -->
-    <div class="content-card">
-        <div class="card-title">
-            <i class="fas fa-play-circle me-2"></i>
-            Lessons
+    <div class="container-fluid p-4" style="background: #ffffff;">
+        <!-- Page Title -->
+        <div style="margin-bottom: 1.5rem;">
+            <h2 style="color: #d32f2f; font-size: 1.2rem; font-weight: bold; margin-bottom: 0;">
+                <i class="fas fa-exclamation-circle"></i> Lessons
+            </h2>
         </div>
         
-        <div class="card-content">
-            <div class="d-flex gap-3 mb-3">
-                <button class="btn btn-sm btn-outline-primary active">All Lessons</button>
-                <button class="btn btn-sm btn-outline-secondary">Video Lectures</button>
-                <button class="btn btn-sm btn-outline-secondary">Reading Materials</button>
+        <!-- Filter Tabs -->
+        <div style="margin-bottom: 1.5rem; border-bottom: 2px solid #ddd;">
+            <div style="display: flex; gap: 0;">
+                <a href="?type=all" style="padding: 0.75rem 1.5rem; background: {% if current_filter == 'all' %}#007bff{% else %}#f5f5f5{% endif %}; color: {% if current_filter == 'all' %}#ffffff{% else %}#333{% endif %}; text-decoration: none; font-weight: bold; border: none; cursor: pointer; text-transform: uppercase; font-size: 0.85rem;">
+                    ALL LESSONS
+                </a>
+                <a href="?type=video" style="padding: 0.75rem 1.5rem; background: {% if current_filter == 'video' %}#007bff{% else %}#f5f5f5{% endif %}; color: {% if current_filter == 'video' %}#ffffff{% else %}#333{% endif %}; text-decoration: none; font-weight: {% if current_filter == 'video' %}bold{% else %}normal{% endif %}; border: none; cursor: pointer; text-transform: uppercase; font-size: 0.85rem;">
+                    VIDEO LECTURES
+                </a>
+                <a href="?type=reading" style="padding: 0.75rem 1.5rem; background: {% if current_filter == 'reading' %}#007bff{% else %}#f5f5f5{% endif %}; color: {% if current_filter == 'reading' %}#ffffff{% else %}#333{% endif %}; text-decoration: none; font-weight: {% if current_filter == 'reading' %}bold{% else %}normal{% endif %}; border: none; cursor: pointer; text-transform: uppercase; font-size: 0.85rem;">
+                    READING MATERIALS
+                </a>
             </div>
-
-            <div class="lessons-container">
-                <h4 class="h5 mb-3">Available Lessons 
-                    <small class="text-muted">({{ lessons.count }} items)</small>
-                </h4>
-                
-                {% if lessons %}
-                    <div class="row">
-                        {% for lesson in lessons %}
-                        <div class="col-md-6 col-lg-4 mb-3">
-                            <div class="content-card">
-                                <div class="card-content">
-                                    <div class="d-flex align-items-start">
-                                        <div class="me-3">
-                                            {% if lesson.file.name|lower|slice:"-4:" == ".mp4" or lesson.file.name|lower|slice:"-4:" == ".avi" or lesson.file.name|lower|slice:"-4:" == ".mov" %}
-                                                <i class="fas fa-play-circle fa-2x text-primary"></i>
-                                            {% elif lesson.file.name|lower|slice:"-4:" == ".pdf" %}
-                                                <i class="fas fa-file-pdf fa-2x text-danger"></i>
-                                            {% elif lesson.file.name|lower|slice:"-5:" == ".docx" or lesson.file.name|lower|slice:"-4:" == ".doc" %}
-                                                <i class="fas fa-file-word fa-2x text-primary"></i>
-                                            {% elif lesson.file.name|lower|slice:"-5:" == ".pptx" or lesson.file.name|lower|slice:"-4:" == ".ppt" %}
-                                                <i class="fas fa-file-powerpoint fa-2x text-warning"></i>
-                                            {% else %}
-                                                <i class="fas fa-file fa-2x text-secondary"></i>
-                                            {% endif %}
-                                        </div>
-                                        <div class="flex-grow-1">
-                                            <h6 class="mb-1">{{ lesson.title }}</h6>
-                                            <p class="text-muted small mb-2">{{ lesson.description|default:"No description available"|truncatechars:80 }}</p>
-                                            <small class="text-muted">
-                                                <i class="fas fa-calendar me-1"></i>
-                                                {{ lesson.upload_date|date:"M d, Y" }}
-                                            </small>
-                                        </div>
-                                    </div>
-                                    <div class="d-flex justify-content-between align-items-center mt-3">
-                                        <span class="badge badge-custom">Lesson</span>
-                                        <div>
-                                            <a href="{{ lesson.file.url }}" class="btn btn-sm btn-primary" target="_blank">
-                                                <i class="fas fa-eye"></i> View
-                                            </a>
-                                            <a href="{{ lesson.file.url }}" class="btn btn-sm btn-outline-secondary ms-1" download>
-                                                <i class="fas fa-download"></i>
-                                            </a>
-                                        </div>
-                                    </div>
+        </div>
+        
+        <!-- Lessons List -->
+        <div style="margin-bottom: 2rem;">
+            <h3 style="color: #d32f2f; font-size: 1.1rem; font-weight: bold; margin-bottom: 1rem;">
+                Available Lessons ({{ lessons.count }} items)
+            </h3>
+            
+            {% if lessons %}
+                <div style="background: #ffffff; border: 1px solid #ddd; padding: 1rem;">
+                    {% csrf_token %}
+                    {% for lesson in lessons %}
+                    <div data-lesson-id="{{ lesson.id }}" style="padding: 1rem; border-bottom: 1px solid #e0e0e0; {% if forloop.last %}border-bottom: none;{% endif %}">\n                        <div style="display: flex; align-items: flex-start; gap: 1rem;">
+                            <!-- Icon -->
+                            <div style="flex-shrink: 0;">
+                                {% if lesson.lesson_type == 'video' %}
+                                    <i class="fas fa-play-circle" style="font-size: 2rem; color: #007bff;"></i>
+                                {% elif lesson.file_extension == 'pdf' %}
+                                    <i class="fas fa-file-pdf" style="font-size: 2rem; color: #dc3545;"></i>
+                                {% elif lesson.file_extension in 'doc,docx' %}
+                                    <i class="fas fa-file-word" style="font-size: 2rem; color: #007bff;"></i>
+                                {% elif lesson.file_extension in 'ppt,pptx' %}
+                                    <i class="fas fa-file-powerpoint" style="font-size: 2rem; color: #ff6b00;"></i>
+                                {% else %}
+                                    <i class="fas fa-file" style="font-size: 2rem; color: #666;"></i>
+                                {% endif %}
+                            </div>
+                            
+                            <!-- Content -->
+                            <div style="flex-grow: 1;">
+                                <h4 style="color: #0f6cbf; font-size: 1rem; font-weight: bold; margin-bottom: 0.5rem;">
+                                    {{ lesson.title }}
+                                </h4>
+                                {% if lesson.description %}
+                                <p style="color: #555; margin-bottom: 0.5rem; line-height: 1.6;">
+                                    {{ lesson.description }}
+                                </p>
+                                {% endif %}
+                                <div style="color: #999; font-size: 0.85rem;">
+                                    <i class="fas fa-calendar"></i> {{ lesson.upload_date|date:"M d, Y" }}
+                                    <span style="margin-left: 1rem;">
+                                        <i class="fas fa-tag"></i> 
+                                        {% if lesson.lesson_type == 'video' %}Video Lecture
+                                        {% elif lesson.lesson_type == 'reading' %}Reading Material
+                                        {% elif lesson.lesson_type == 'document' %}Document
+                                        {% elif lesson.lesson_type == 'presentation' %}Presentation
+                                        {% else %}Lesson{% endif %}
+                                    </span>
                                 </div>
                             </div>
+                            
+                            <!-- Actions -->
+                            <div style="flex-shrink: 0; display: flex; gap: 0.5rem;">
+                                {% if lesson.video_url %}
+                                <a href="{{ lesson.video_url }}" target="_blank" style="padding: 0.5rem 1rem; background: #007bff; color: white; text-decoration: none; border-radius: 4px; font-size: 0.9rem;">
+                                    <i class="fas fa-play"></i> Watch
+                                </a>
+                                {% endif %}
+                                {% if lesson.file %}
+                                <a href="{{ lesson.file.url }}" target="_blank" style="padding: 0.5rem 1rem; background: #28a745; color: white; text-decoration: none; border-radius: 4px; font-size: 0.9rem;">
+                                    <i class="fas fa-eye"></i> View
+                                </a>
+                                <a href="{{ lesson.file.url }}" download style="padding: 0.5rem 1rem; background: #6c757d; color: white; text-decoration: none; border-radius: 4px; font-size: 0.9rem;">
+                                    <i class="fas fa-download"></i>
+                                </a>
+                                {% endif %}
+                            </div>
                         </div>
-                        {% endfor %}
                     </div>
-                {% else %}
-                    <div class="empty-state">
-                        <i class="fas fa-play-circle"></i>
-                        <h5>No Lessons Available</h5>
-                        <p class="text-muted">Course lessons will be uploaded by your instructor soon.</p>
-                    </div>
-                {% endif %}
-            </div>
-        </div>
-    </div>
-
-    <!-- Course Progress Card -->
-    <div class="content-card">
-        <div class="card-title">
-            <i class="fas fa-chart-line me-2"></i>
-            Learning Progress
+                    {% endfor %}
+                </div>
+            {% else %}
+                <div style="text-align: center; padding: 3rem; background: #fff; border: 1px solid #ddd;">
+                    <i class="fas fa-exclamation-circle" style="font-size: 3rem; color: #d32f2f; margin-bottom: 1rem;"></i>
+                    <h5 style="color: #d32f2f; font-size: 1.1rem; font-weight: bold; margin-bottom: 0.5rem;">No Lessons Available</h5>
+                    <p style="color: #666; margin: 0;">Course lessons will be uploaded by your instructor soon.</p>
+                </div>
+            {% endif %}
         </div>
         
-        <div class="card-content">
-            <div class="row">
-                <div class="col-md-3">
-                    <div class="text-center p-3">
-                        <div class="h2 text-primary mb-1">{{ lessons.count }}</div>
-                        <small class="text-muted">Total Lessons</small>
-                    </div>
+        <!-- Learning Progress -->
+        <div style="background: #ffffff; border: 1px solid #ddd; padding: 1.5rem;">
+            <h3 style="color: #d32f2f; font-size: 1rem; font-weight: bold; margin-bottom: 1.5rem;">
+                <i class="fas fa-chart-line"></i> Learning Progress
+            </h3>
+            
+            <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 1rem; margin-bottom: 1.5rem;">
+                <div style="text-align: center; padding: 1rem; background: #f9f9f9; border: 1px solid #e0e0e0;">
+                    <div style="font-size: 2rem; color: #007bff; font-weight: bold; margin-bottom: 0.5rem;">{{ total_lessons }}</div>
+                    <div style="color: #666; font-size: 0.9rem;">Total Lessons</div>
                 </div>
-                <div class="col-md-3">
-                    <div class="text-center p-3">
-                        <div class="h2 text-success mb-1">0</div>
-                        <small class="text-muted">Completed</small>
-                    </div>
+                <div style="text-align: center; padding: 1rem; background: #f9f9f9; border: 1px solid #e0e0e0;">
+                    <div style="font-size: 2rem; color: #28a745; font-weight: bold; margin-bottom: 0.5rem;">{{ completed_count }}</div>
+                    <div style="color: #666; font-size: 0.9rem;">Completed</div>
                 </div>
-                <div class="col-md-3">
-                    <div class="text-center p-3">
-                        <div class="h2 text-warning mb-1">{{ lessons.count }}</div>
-                        <small class="text-muted">Remaining</small>
-                    </div>
+                <div style="text-align: center; padding: 1rem; background: #f9f9f9; border: 1px solid #e0e0e0;">
+                    <div style="font-size: 2rem; color: #ffc107; font-weight: bold; margin-bottom: 0.5rem;">{{ remaining_count }}</div>
+                    <div style="color: #666; font-size: 0.9rem;">Remaining</div>
                 </div>
-                <div class="col-md-3">
-                    <div class="text-center p-3">
-                        <div class="h2 text-info mb-1">0%</div>
-                        <small class="text-muted">Progress</small>
-                    </div>
+                <div style="text-align: center; padding: 1rem; background: #f9f9f9; border: 1px solid #e0e0e0;">
+                    <div style="font-size: 2rem; color: #17a2b8; font-weight: bold; margin-bottom: 0.5rem;">{{ progress_percentage }}%</div>
+                    <div style="color: #666; font-size: 0.9rem;">Progress</div>
                 </div>
             </div>
             
-            <div class="progress mt-3" style="height: 10px;">
-                <div class="progress-bar bg-success" role="progressbar" style="width: 0%" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100"></div>
+            <div style="background: #e9ecef; height: 20px; border-radius: 10px; overflow: hidden;">
+                <div style="background: #28a745; height: 100%; width: {{ progress_percentage }}%; transition: width 0.3s;"></div>
             </div>
         </div>
     </div>
+    
+    <script>
+    // Track lesson views when View or Watch buttons are clicked
+    document.addEventListener('DOMContentLoaded', function() {
+        const viewButtons = document.querySelectorAll('a[href*="/media/lessons/"], a[href*="youtube"], a[href*="video"]');
+        
+        viewButtons.forEach(button => {
+            button.addEventListener('click', function(e) {
+                const lessonCard = this.closest('[data-lesson-id]');
+                if (lessonCard) {
+                    const lessonId = lessonCard.dataset.lessonId;
+                    trackLessonView(lessonId);
+                }
+            });
+        });
+    });
+    
+    function trackLessonView(lessonId) {
+        const csrftoken = document.querySelector('[name=csrfmiddlewaretoken]').value;
+        
+        fetch(`/courses/section/{{ section.id }}/lesson/${lessonId}/track/`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/x-www-form-urlencoded',
+                'X-CSRFToken': csrftoken
+            },
+            body: 'mark_completed=false'
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                console.log('Lesson view tracked successfully');
+            }
+        })
+        .catch(error => console.error('Error tracking lesson view:', error));
+    }
+    </script>
 {% endblock %}

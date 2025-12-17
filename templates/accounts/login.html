@@ -61,7 +61,7 @@
             border-radius: 25px;
             box-shadow: 0 15px 40px rgba(0, 0, 0, 0.4);
             border: 3px solid rgba(255, 255, 255, 0.2);
-            transition: transform 0.3s ease;
+            transition: transform 0.3s ease, opacity 0.5s ease;
         }
         
         .student-image:hover {
@@ -429,7 +429,7 @@
             <div class="text-center">
                 <!-- Academic student illustration -->
                 <div class="student-image-container">
-                    <img src="https://images.unsplash.com/photo-1522202176988-66273c2fd55f?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1000&q=80" 
+                    <img id="loginImage" src="https://images.unsplash.com/photo-1522202176988-66273c2fd55f?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1000&q=80" 
                          alt="Students studying" 
                          class="student-image">
                 </div>
@@ -518,6 +518,7 @@
         const loginBtn = document.querySelector('.login-btn');
         const logoTitle = document.querySelector('.logo-title');
         const logoSubtitle = document.querySelector('.logo-subtitle');
+        const loginImage = document.getElementById('loginImage');
 
         function updatePlaceholders(userType) {
             if (userType === 'student') {
@@ -525,24 +526,36 @@
                 passwordInput.placeholder = 'Password';
                 selectedUserType.value = 'student';
                 
-                // Switch to student theme
-                body.style.background = 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)';
-                loginBtn.style.background = 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)';
+                // Switch to student theme - Purple/Violet
+                body.style.background = 'linear-gradient(135deg, #4a4a7a 0%, #6b5b8f  50%, #7d6aa8 100%)';
+                loginBtn.style.background = 'linear-gradient(135deg, #4a4a7a 0%, #6b5b8f 50%, #7d6aa8 100%)';
                 loginBtn.innerHTML = '<i class="fas fa-user-graduate"></i> Student Login';
-                logoTitle.innerHTML = '<i class="fas fa-user-graduate"></i> Student Portal';
-                logoSubtitle.textContent = 'Your Academic Journey Starts Here';
+                
+                // Change image to students studying
+                loginImage.style.opacity = '0';
+                setTimeout(() => {
+                    loginImage.src = 'https://images.unsplash.com/photo-1522202176988-66273c2fd55f?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1000&q=80';
+                    loginImage.alt = 'Students studying';
+                    loginImage.style.opacity = '1';
+                }, 300);
                 
             } else {
                 usernameInput.placeholder = 'Employee ID';
                 passwordInput.placeholder = 'Password';
                 selectedUserType.value = 'staff';
                 
-                // Switch to faculty theme
-                body.style.background = 'linear-gradient(135deg, #2c3e50 0%, #e74c3c 100%)';
-                loginBtn.style.background = 'linear-gradient(135deg, #2c3e50 0%, #e74c3c 100%)';
+                // Switch to faculty theme - Navy Blue
+                body.style.background = 'linear-gradient(135deg, #1e3a5f 0%, #2c5282 50%, #3d5a80 100%)';
+                loginBtn.style.background = 'linear-gradient(135deg, #1e3a5f 0%, #2c5282 100%)';
                 loginBtn.innerHTML = '<i class="fas fa-chalkboard-teacher"></i> Faculty Login';
-                logoTitle.innerHTML = '<i class="fas fa-chalkboard-teacher"></i> Faculty Portal';
-                logoSubtitle.textContent = 'Professional Teaching Excellence';
+                
+                // Change image to teacher/faculty
+                loginImage.style.opacity = '0';
+                setTimeout(() => {
+                    loginImage.src = 'https://images.unsplash.com/photo-1524178232363-1fb2b075b655?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1000&q=80';
+                    loginImage.alt = 'Faculty teaching';
+                    loginImage.style.opacity = '1';
+                }, 300);
             }
         }
 

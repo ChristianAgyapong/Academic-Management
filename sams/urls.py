@@ -1,5 +1,5 @@
 """
-URL configuration for sams project.
+URL configuration for C.T.A project.
 
 The `urlpatterns` list routes URLs to views. For more information please see:
     https://docs.djangoproject.com/en/4.2/topics/http/urls/
@@ -26,6 +26,7 @@ urlpatterns = [
     path('grades/', include('grades.urls')),
     path('attendance/', include('attendance.urls')),
     path('calendar/', include('calendar_app.urls')),
+    path('notifications/', include('notifications.urls')),
 ]
 
 # Serve media files during development

@@ -70,3 +70,30 @@ class Teacher(models.Model):
     class Meta:
         verbose_name = "Teacher"
         verbose_name_plural = "Teachers"
+
+
+class MessageOfTheDay(models.Model):
+    """Message of the Day for dashboard"""
+    ROLE_CHOICES = [
+        ('all', 'All Users'),
+        ('student', 'Students'),
+        ('teacher', 'Teachers'),
+        ('admin', 'Administrators'),
+    ]
+    
+    title = models.CharField(max_length=200)
+    message = models.TextField()
+    target_role = models.CharField(max_length=20, choices=ROLE_CHOICES, default='all')
+    is_active = models.BooleanField(default=True)
+    start_date = models.DateField()
+    end_date = models.DateField(null=True, blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+    
+    def __str__(self):
+        return f"{self.title} - {self.get_target_role_display()}"
+    
+    class Meta:
+        verbose_name = "Message of the Day"
+        verbose_name_plural = "Messages of the Day"
+        ordering = ['-created_at']

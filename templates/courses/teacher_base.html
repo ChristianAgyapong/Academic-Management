@@ -1,0 +1,322 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block extra_css %}
+<style>
+    body {
+        background: #f5f5f5;
+        min-height: 100vh;
+    }
+
+    /* Hamburger Menu Styles */
+    .teacher-nav-toggle {
+        position: fixed;
+        top: 70px;
+        left: 20px;
+        z-index: 1050;
+        background: #2e4a7c;
+        color: white;
+        border: none;
+        border-radius: 8px;
+        padding: 12px 16px;
+        cursor: pointer;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-weight: 600;
+    }
+
+    .teacher-nav-toggle:hover {
+        background: #243a5e;
+    }
+
+    .teacher-sidebar {
+        position: fixed;
+        top: 0;
+        left: -320px;
+        width: 300px;
+        height: 100vh;
+        background: white;
+        box-shadow: 2px 0 10px rgba(0,0,0,0.1);
+        transition: left 0.3s ease;
+        z-index: 1100;
+        overflow-y: auto;
+    }
+
+    .teacher-sidebar.open {
+        left: 0;
+    }
+
+    .sidebar-overlay {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100vh;
+        background: rgba(0,0,0,0.5);
+        display: none;
+        z-index: 1090;
+    }
+
+    .sidebar-overlay.show {
+        display: block;
+    }
+
+    .sidebar-header {
+        background: #2e4a7c;
+        color: white;
+        padding: 20px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+
+    .sidebar-header h5 {
+        margin: 0;
+        font-weight: 700;
+        font-size: 1.1rem;
+    }
+
+    .sidebar-close {
+        background: none;
+        border: none;
+        color: white;
+        font-size: 1.5rem;
+        cursor: pointer;
+        padding: 0;
+        width: 30px;
+        height: 30px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .sidebar-section {
+        padding: 15px 0;
+        border-bottom: 1px solid #e8e8e8;
+    }
+
+    .sidebar-section-title {
+        padding: 0 20px 10px;
+        font-size: 0.75rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        color: #999;
+        display: flex;
+        align-items: center;
+        gap: 5px;
+    }
+
+    .sidebar-menu {
+        list-style: none;
+        padding: 0;
+        margin: 0;
+    }
+
+    .sidebar-menu li {
+        margin: 0;
+    }
+
+    .sidebar-menu a {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 12px 20px;
+        color: #333;
+        text-decoration: none;
+        transition: all 0.2s;
+    }
+
+    .sidebar-menu a:hover {
+        background: #f5f5f5;
+        color: #2e4a7c;
+    }
+
+    .sidebar-menu a.active {
+        background: #e8f0fe;
+        color: #2e4a7c;
+        font-weight: 600;
+        border-left: 3px solid #2e4a7c;
+    }
+
+    .sidebar-menu i {
+        width: 20px;
+        font-size: 1.1rem;
+    }
+
+    .pinned-item {
+        background: #fff9e6;
+        border-left: 3px solid #ffc107;
+    }
+
+    .pinned-item .pin-icon {
+        color: #ffc107;
+        margin-left: auto;
+    }
+
+    /* Main Content */
+    .teacher-content {
+        margin-left: 0;
+        padding: 100px 20px 40px 80px;
+        transition: margin-left 0.3s ease;
+    }
+
+    @media (max-width: 768px) {
+        .teacher-content {
+            padding: 100px 15px 30px 15px;
+        }
+        
+        .teacher-nav-toggle {
+            top: 60px;
+            left: 10px;
+        }
+    }
+
+    /* Section Badge */
+    .current-section-badge {
+        background: #e8f0fe;
+        padding: 10px 15px;
+        margin: 10px 20px;
+        border-radius: 8px;
+        border-left: 3px solid #2e4a7c;
+    }
+
+    .current-section-badge .section-code {
+        font-weight: 700;
+        color: #2e4a7c;
+        font-size: 0.95rem;
+    }
+
+    .current-section-badge .section-name {
+        font-size: 0.85rem;
+        color: #666;
+        margin-top: 2px;
+    }
+</style>
+
+{% block teacher_extra_css %}{% endblock %}
+{% endblock %}
+
+{% block content %}
+<!-- Sidebar Overlay -->
+<div class="sidebar-overlay" onclick="closeSidebar()"></div>
+
+<!-- Teacher Sidebar -->
+<div class="teacher-sidebar" id="teacherSidebar">
+    <div class="sidebar-header">
+        <h5>Navigation Menu</h5>
+        <button class="sidebar-close" onclick="closeSidebar()">
+            <i class="fas fa-times"></i>
+        </button>
+    </div>
+
+    <!-- HOME Section -->
+    <div class="sidebar-section">
+        <div class="sidebar-section-title">
+            <i class="fas fa-home"></i> HOME
+        </div>
+        <ul class="sidebar-menu">
+            <li>
+                <a href="{% url 'accounts:dashboard' %}">
+                    <i class="fas fa-tachometer-alt"></i>
+                    <span>Overview</span>
+                </a>
+            </li>
+            <li>
+                <a href="{% url 'accounts:profile' %}">
+                    <i class="fas fa-user"></i>
+                    <span>Profile</span>
+                </a>
+            </li>
+            <li>
+                <a href="{% url 'accounts:dashboard' %}#calendar">
+                    <i class="fas fa-calendar"></i>
+                    <span>Calendar</span>
+                </a>
+            </li>
+        </ul>
+    </div>
+
+    <!-- PINNED Section -->
+    {% if section %}
+    <div class="sidebar-section">
+        <div class="sidebar-section-title">
+            <i class="fas fa-star"></i> PINNED
+        </div>
+        <div class="current-section-badge">
+            <div class="section-code">{{ section.course.code }} {{ section.section_number }}</div>
+            <div class="section-name">{{ section.course.name }}</div>
+        </div>
+    </div>
+
+    <!-- QUICK ACTIONS for Pinned Section -->
+    <div class="sidebar-section">
+        <div class="sidebar-section-title">
+            <i class="fas fa-bolt"></i> QUICK ACTIONS
+        </div>
+        <ul class="sidebar-menu">
+            <li>
+                <a href="{% url 'courses:teacher_students' section.id %}">
+                    <i class="fas fa-users"></i>
+                    <span>View Students</span>
+                </a>
+            </li>
+            <li>
+                <a href="{% url 'courses:gradebook' section.id %}">
+                    <i class="fas fa-list-alt"></i>
+                    <span>Gradebook</span>
+                </a>
+            </li>
+            <li>
+                <a href="{% url 'attendance:section_attendance' section.id %}">
+                    <i class="fas fa-user-check"></i>
+                    <span>Attendance</span>
+                </a>
+            </li>
+            <li>
+                <a href="{% url 'courses:teacher_assignments' section.id %}">
+                    <i class="fas fa-clipboard-list"></i>
+                    <span>Assignments</span>
+                </a>
+            </li>
+            <li>
+                <a href="{% url 'courses:section_announcements' section.id %}">
+                    <i class="fas fa-bullhorn"></i>
+                    <span>Announcements</span>
+                </a>
+            </li>
+        </ul>
+    </div>
+    {% endif %}
+</div>
+
+<!-- Main Content Area -->
+<div class="teacher-content">
+    {% block teacher_content %}{% endblock %}
+</div>
+
+<script>
+function toggleSidebar() {
+    const sidebar = document.getElementById('teacherSidebar');
+    const overlay = document.querySelector('.sidebar-overlay');
+    sidebar.classList.toggle('open');
+    overlay.classList.toggle('show');
+}
+
+function closeSidebar() {
+    const sidebar = document.getElementById('teacherSidebar');
+    const overlay = document.querySelector('.sidebar-overlay');
+    sidebar.classList.remove('open');
+    overlay.classList.remove('show');
+}
+
+// Close sidebar on ESC key
+document.addEventListener('keydown', function(e) {
+    if (e.key === 'Escape') {
+        closeSidebar();
+    }
+});
+</script>
+{% endblock %}

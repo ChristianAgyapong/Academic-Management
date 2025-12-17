@@ -3,11 +3,12 @@
 {% block section_content %}
     <style>
         :root {
-            --ug-red: #8B0000;
-            --ug-gold: #FFD700;
-            --ug-blue: #1e3a8a;
-            --ug-light-blue: #3b82f6;
-            --ug-dark-blue: #0f172a;
+            --primary-color: #4a4a7a;
+            --primary-light: #6b5b8f;
+            --primary-dark: #333355;
+            --bg-card: #ffffff;
+            --text-primary: #333333;
+            --border-color: #e5e5e5;
         }
 
         * {
@@ -24,7 +25,7 @@
 
         /* Header */
         .main-header {
-            background: #1e3a8a;
+            background: linear-gradient(135deg, var(--primary-color), var(--primary-light));
             color: white;
             padding: 0.75rem 1rem;
             display: flex;
@@ -92,7 +93,7 @@
             width: 40px;
             height: 40px;
             border-radius: 50%;
-            background: #3b82f6;
+            background: var(--primary-color);
             color: white;
             display: flex;
             align-items: center;
@@ -127,15 +128,15 @@
         }
 
         .course-title {
-            color: var(--ug-red);
+            color: var(--primary-color);
             font-weight: 700;
             font-size: 1.3rem;
             margin-bottom: 0.25rem;
         }
 
         .course-code {
-            background: linear-gradient(135deg, var(--ug-gold), #fbbf24);
-            color: var(--ug-red);
+            background: linear-gradient(135deg, var(--primary-color), var(--primary-light));
+            color: white;
             padding: 0.25rem 0.75rem;
             border-radius: 15px;
             font-weight: 600;
@@ -172,14 +173,14 @@
 
         .menu-item:hover {
             background: #f3f4f6;
-            color: var(--ug-red);
+            color: var(--primary-color);
             text-decoration: none;
         }
 
         .menu-item.active {
             background: #dbeafe;
-            color: var(--ug-red);
-            border-left: 4px solid var(--ug-red);
+            color: var(--primary-color);
+            border-left: 4px solid var(--primary-color);
         }
 
         .menu-item i {
@@ -265,22 +266,22 @@
             padding: 1rem;
             background: linear-gradient(145deg, #ffffff, #f8f9fa);
             border-radius: 12px;
-            border-left: 4px solid var(--ug-gold);
+            border-left: 4px solid var(--primary-color);
             transition: all 0.3s ease;
         }
 
         .info-item:hover {
             background: linear-gradient(145deg, #f8f9fa, #e9ecef);
             transform: translateY(-2px);
-            box-shadow: 0 8px 20px rgba(139, 0, 0, 0.1);
+            box-shadow: 0 8px 20px rgba(74, 74, 122, 0.1);
         }
 
         .info-icon {
             width: 40px;
             height: 40px;
             border-radius: 50%;
-            background: linear-gradient(135deg, var(--ug-gold), #fbbf24);
-            color: var(--ug-red);
+            background: linear-gradient(135deg, var(--primary-color), var(--primary-light));
+            color: white;
             display: flex;
             align-items: center;
             justify-content: center;
@@ -290,7 +291,7 @@
 
         .info-content h6 {
             font-weight: 700;
-            color: var(--ug-red);
+            color: var(--primary-color);
             margin-bottom: 0.25rem;
         }
 
@@ -300,7 +301,7 @@
         }
 
         .link-btn {
-            color: var(--ug-red);
+            color: var(--primary-color);
             text-decoration: none;
             font-size: 0.9rem;
             padding: 0.25rem 0.5rem;
@@ -312,11 +313,11 @@
         .link-btn:hover {
             background: #f3f4f6;
             text-decoration: none;
-            color: var(--ug-blue);
+            color: var(--primary-light);
         }
 
         .action-btn {
-            background: linear-gradient(135deg, var(--ug-red), var(--ug-blue));
+            background: linear-gradient(135deg, var(--primary-color), var(--primary-light));
             color: white;
             border: none;
             border-radius: 15px;
@@ -333,7 +334,7 @@
 
         .action-btn:hover {
             transform: translateY(-3px);
-            box-shadow: 0 15px 30px rgba(139, 0, 0, 0.3);
+            box-shadow: 0 15px 30px rgba(74, 74, 122, 0.3);
             color: white;
         }
 
@@ -344,12 +345,12 @@
         }
 
         .stat-item {
-            background: linear-gradient(135deg, var(--ug-blue), var(--ug-red));
+            background: linear-gradient(135deg, var(--primary-color), var(--primary-light));
             color: white;
             padding: 1.5rem;
             border-radius: 15px;
             text-align: center;
-            box-shadow: 0 8px 20px rgba(139, 0, 0, 0.3);
+            box-shadow: 0 8px 20px rgba(74, 74, 122, 0.3);
         }
 
         .stat-value {
@@ -368,20 +369,20 @@
             border-radius: 12px;
             padding: 1rem;
             margin-bottom: 1rem;
-            border: 1px solid rgba(255, 215, 0, 0.3);
-            border-left: 4px solid var(--ug-gold);
+            border: 1px solid rgba(74, 74, 122, 0.2);
+            border-left: 4px solid var(--primary-color);
             transition: all 0.3s ease;
         }
 
         .list-item:hover {
             background: linear-gradient(145deg, #f8f9fa, #e9ecef);
             transform: translateY(-2px);
-            box-shadow: 0 8px 20px rgba(139, 0, 0, 0.1);
+            box-shadow: 0 8px 20px rgba(74, 74, 122, 0.1);
         }
 
         .badge-custom {
-            background: linear-gradient(135deg, var(--ug-gold), #fbbf24);
-            color: var(--ug-red);
+            background: linear-gradient(135deg, var(--primary-color), var(--primary-light));
+            color: white;
             padding: 0.3rem 0.8rem;
             border-radius: 15px;
             font-weight: 600;
@@ -444,7 +445,7 @@
             </button>
             <div class="ug-logo">
                 <i class="fas fa-graduation-cap"></i>
-                <span>UNIVERSITY OF GHANA</span>
+                <span>CHRIX TECH ACADEMIC (C.T.A)</span>
             </div>
             <nav class="breadcrumb-nav">
                 <a href="{% url 'accounts:dashboard' %}">Home</a>
@@ -519,7 +520,7 @@
                     <a href="{% url 'courses:section_tests' section.id %}" class="menu-item {% if request.resolver_match.url_name == 'section_tests' %}active{% endif %}">
                         <i class="fas fa-clipboard-check"></i> Tests & Quizzes
                     </a>
-                    <a href="{% url 'courses:section_gradebook' section.id %}" class="menu-item {% if request.resolver_match.url_name == 'section_gradebook' %}active{% endif %}">
+                    <a href="{% url 'courses:gradebook' section.id %}" class="menu-item {% if request.resolver_match.url_name == 'gradebook' %}active{% endif %}">
                         <i class="fas fa-chart-line"></i> Gradebook
                     </a>
                 </div>

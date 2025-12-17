@@ -1,0 +1,909 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}My Grades - {{ section.course.code }}{% endblock %}
+
+{% block extra_css %}
+<style>
+    body {
+        background: #f5f5f5;
+        min-height: 100vh;
+        color: #333;
+    }
+
+    .gradebook-container {
+        max-width: 1200px;
+        margin: 40px auto;
+        padding: 0 20px;
+    }
+
+    .page-header {
+        background: white;
+        padding: 20px 30px;
+        border-radius: 4px;
+        margin-bottom: 20px;
+        border: 1px solid #ddd;
+    }
+
+    .page-header h1 {
+        color: #333;
+        font-size: 1.75rem;
+        font-weight: 600;
+        margin-bottom: 5px;
+    }
+
+    .page-header p {
+        color: #666;
+        margin: 0;
+        font-size: 0.95rem;
+    }
+
+    .grade-summary-card {
+        background: white;
+        padding: 20px;
+        border-radius: 4px;
+        margin-bottom: 20px;
+        border: 1px solid #ddd;
+    }
+
+    .overall-grade {
+        text-align: center;
+        padding: 20px;
+        background: #7c6db0;
+        border-radius: 4px;
+        color: white;
+        margin-bottom: 15px;
+    }
+
+    .overall-grade h2 {
+        font-size: 2rem;
+        font-weight: 700;
+        margin-bottom: 5px;
+    }
+
+    .overall-grade .percentage {
+        font-size: 1.25rem;
+        opacity: 0.9;
+    }
+
+    .grade-components {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+        gap: 12px;
+        margin-bottom: 20px;
+    }
+
+    .component-card {
+        padding: 15px;
+        border-radius: 4px;
+        text-align: center;
+        border: 1px solid #ddd;
+        background: #fafafa;
+    }
+
+    .component-card h4 {
+        color: #555;
+        font-size: 0.75rem;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        margin-bottom: 10px;
+    }
+
+    .component-score {
+        font-size: 1.25rem;
+        font-weight: 700;
+        color: #333;
+        margin-bottom: 3px;
+    }
+
+    .component-percentage {
+        font-size: 0.9rem;
+        color: #666;
+    }
+
+    .progress-bar {
+        height: 6px;
+        background: #e0e0e0;
+        border-radius: 4px;
+        overflow: hidden;
+        margin-top: 8px;
+    }
+
+    .progress-fill {
+        height: 100%;
+        transition: width 0.3s ease;
+        background-color: #888;
+    }
+
+    .assignments-bg { background-color: #e6f2ff; border-color: #0066cc; }
+    .assignments-progress { background-color: #0066cc; }
+    
+    .quizzes-bg { background-color: #f3e6ff; border-color: #9966cc; }
+    .quizzes-progress { background-color: #9966cc; }
+    
+    .exams-bg { background-color: #fff3e6; border-color: #ff9933; }
+    .exams-progress { background-color: #ff9933; }
+
+    .details-section {
+        background: white;
+        padding: 0;
+        border-radius: 4px;
+        margin-bottom: 20px;
+        border: 1px solid #ddd;
+    }
+
+    .details-section h3 {
+        color: #333;
+        font-size: 1.25rem;
+        font-weight: 600;
+        margin-bottom: 0;
+        border-bottom: 2px solid #ddd;
+        padding: 15px 20px;
+        background: #fafafa;
+    }
+
+    .grade-item {
+        display: grid;
+        grid-template-columns: 1fr auto auto;
+        gap: 20px;
+        padding: 15px;
+        border-bottom: 1px solid #e2e8f0;
+        align-items: center;
+    }
+
+    .grade-item:last-child {
+        border-bottom: none;
+    }
+
+    .item-info h5 {
+        color: #2d3748;
+        font-weight: 600;
+        margin-bottom: 5px;
+    }
+
+    .item-info small {
+        color: #718096;
+    }
+
+    .item-score {
+        text-align: right;
+    }
+
+    .score-value {
+        font-size: 1.25rem;
+        font-weight: 700;
+        color: #333;
+    }
+
+    .score-max {
+        color: #666;
+        font-size: 0.875rem;
+    }
+
+    .item-status {
+        text-align: center;
+    }
+
+    .status-badge {
+        display: inline-block;
+        padding: 6px 16px;
+        border-radius: 4px;
+        font-size: 0.875rem;
+        font-weight: 600;
+    }
+
+    .badge-excellent { background-color: #e8e8e8; color: #333; }
+    .badge-good { background-color: #e8e8e8; color: #333; }
+    .badge-fair { background-color: #e8e8e8; color: #333; }
+    .badge-poor { background-color: #e8e8e8; color: #333; }
+    .badge-pending { background-color: #e8e8e8; color: #666; }
+    .badge-missing { background-color: #e8e8e8; color: #666; }
+
+    .back-button {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 10px 20px;
+        background: #7c6db0;
+        color: white;
+        border-radius: 4px;
+        text-decoration: none;
+        font-weight: 600;
+        transition: background 0.2s;
+    }
+
+    .back-button:hover {
+        background: #6b5d9c;
+        color: white;
+    }
+
+    .empty-state {
+        text-align: center;
+        padding: 40px;
+        color: #666;
+    }
+
+    .empty-state i {
+        font-size: 3rem;
+        margin-bottom: 15px;
+        opacity: 0.3;
+        color: #999;
+    }
+
+    /* Gradebook Table */
+    .gradebook-table {
+        width: 100%;
+        border-collapse: collapse;
+        background: white;
+    }
+
+    .gradebook-table thead {
+        background: #f9f9f9;
+        border-bottom: 2px solid #ddd;
+    }
+
+    .gradebook-table th {
+        padding: 15px;
+        color: #333;
+        font-weight: 700;
+        font-size: 0.875rem;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        text-align: left;
+    }
+
+    .grade-row {
+        border-bottom: 1px solid #ddd;
+        cursor: pointer;
+        transition: background 0.2s;
+    }
+
+    .grade-row:hover {
+        background: #f5f5f5;
+    }
+
+    .grade-row td {
+        padding: 15px;
+        color: #333;
+    }
+
+    .item-name-container {
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+    }
+
+    .item-subtitle {
+        font-size: 0.75rem;
+        color: #999;
+        font-weight: normal;
+        margin-left: 40px;
+    }
+
+    .expand-icon {
+        transition: transform 0.3s;
+        color: #a0aec0;
+        font-size: 0.75rem;
+    }
+
+    .expand-icon.expanded {
+        transform: rotate(90deg);
+    }
+
+    .distribution-row {
+        border-bottom: 1px solid #ddd;
+        background: #fafafa;
+    }
+
+    .distribution-content {
+        padding: 30px;
+    }
+
+    .grade-bar-container {
+        max-width: 800px;
+        margin: 0 auto;
+    }
+
+    .grade-bar-label {
+        color: #555;
+        font-weight: 600;
+        margin-bottom: 15px;
+        font-size: 0.875rem;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+    }
+
+    .grade-bar {
+        height: 40px;
+        background: #e0e0e0;
+        border-radius: 4px;
+        overflow: hidden;
+        position: relative;
+        margin-bottom: 20px;
+    }
+
+    .grade-bar-fill {
+        height: 100%;
+        background: #888;
+        transition: width 0.5s ease;
+        display: flex;
+        align-items: center;
+        justify-content: flex-end;
+        padding-right: 15px;
+        min-width: 60px;
+    }
+
+    .grade-bar-fill.assignment-bar { background-color: #0066cc; }
+    .grade-bar-fill.quiz-bar { background-color: #9966cc; }
+    .grade-bar-fill.exam-bar { background-color: #ff9933; }
+
+    .grade-bar-text {
+        color: white;
+        font-weight: 700;
+        font-size: 0.875rem;
+    }
+
+    .grade-details {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+        gap: 15px;
+        padding: 20px;
+        background: #fafafa;
+        border-radius: 4px;
+        border: 1px solid #ddd;
+    }
+
+    .grade-details span {
+        color: #666;
+        font-size: 0.875rem;
+    }
+
+    .grade-details strong {
+        color: #333;
+        margin-left: 5px;
+    }
+
+    .no-grade-message {
+        text-align: center;
+        padding: 40px;
+        color: #666;
+    }
+
+    .no-grade-message i {
+        font-size: 2rem;
+        margin-bottom: 10px;
+        opacity: 0.5;
+        display: block;
+        color: #999;
+    }
+
+    /* Class Distribution Chart */
+    .class-distribution {
+        margin-top: 30px;
+        padding: 25px;
+        background: #fafafa;
+        border-radius: 4px;
+        border: 1px solid #ddd;
+    }
+
+    .distribution-chart-new {
+        display: flex;
+        gap: 20px;
+        padding: 20px;
+        min-height: 300px;
+    }
+
+    .chart-y-axis {
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        align-items: flex-end;
+        padding-right: 15px;
+        border-right: 2px solid #666;
+        position: relative;
+    }
+
+    .y-label {
+        writing-mode: vertical-rl;
+        transform: rotate(180deg);
+        font-weight: 600;
+        color: #555;
+        font-size: 0.875rem;
+        position: absolute;
+        left: -10px;
+        top: 50%;
+        transform: rotate(180deg) translateY(-50%);
+    }
+
+    .y-values {
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        height: 200px;
+        font-size: 11px;
+        color: #666;
+        font-weight: 500;
+        padding-right: 5px;
+    }
+
+    .chart-content {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+    }
+
+    .chart-bars {
+        display: flex;
+        gap: 50px;
+        align-items: flex-end;
+        height: 200px;
+        border-bottom: 2px solid #666;
+        padding: 0 30px;
+        position: relative;
+    }
+
+    .chart-bar-group {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        position: relative;
+        max-width: 80px;
+    }
+
+    .chart-bar {
+        width: 100%;
+        background: #888;
+        border-radius: 0;
+        transition: all 0.3s ease;
+        min-height: 10px;
+    }
+
+    .chart-bar:hover {
+        background: #666;
+        opacity: 0.9;
+    }
+
+    .bar-count {
+        position: absolute;
+        top: -25px;
+        font-size: 11px;
+        font-weight: 700;
+        color: #333;
+    }
+
+    .chart-x-axis {
+        display: flex;
+        justify-content: space-between;
+        padding: 10px 30px;
+        border-left: 2px solid transparent;
+        margin-top: 5px;
+    }
+
+    .x-label {
+        flex: 1;
+        text-align: center;
+        font-size: 11px;
+        color: #666;
+        font-weight: 500;
+    }
+
+    .x-axis-title {
+        text-align: center;
+        font-weight: 600;
+        color: #555;
+        margin-top: 15px;
+        font-size: 0.875rem;
+    }
+
+    /* UG Header Styles */
+    .ug-header {
+        background: #003d7a;
+        padding: 12px 20px;
+        box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        position: sticky;
+        top: 0;
+        z-index: 1000;
+        margin: -40px -20px 30px -20px;
+    }
+
+    .ug-header-content {
+        max-width: 1200px;
+        margin: 0 auto;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+    }
+
+    .ug-logo {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        color: white;
+    }
+
+    .logo-icon {
+        width: 40px;
+        height: 40px;
+        background: white;
+        border-radius: 4px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: 800;
+        color: #003d7a;
+        font-size: 0.75rem;
+        line-height: 1.2;
+        text-align: center;
+        padding: 4px;
+    }
+
+    .ug-logo-text {
+        font-size: 0.875rem;
+        font-weight: 600;
+        line-height: 1.3;
+    }
+
+    .ug-menu-icon {
+        background: none;
+        border: none;
+        color: white;
+        font-size: 1.5rem;
+        cursor: pointer;
+        padding: 5px 10px;
+    }
+
+    .pinned-section {
+        background: white;
+        border-radius: 12px;
+        padding: 20px;
+        margin-bottom: 30px;
+        box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+    }
+
+    .pinned-header {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        margin-bottom: 15px;
+        color: #2d3748;
+        font-weight: 700;
+        font-size: 0.875rem;
+    }
+
+    .pinned-list {
+        list-style: none;
+        padding: 0;
+        margin: 0;
+    }
+
+    .pinned-item {
+        padding: 12px 10px;
+        border-bottom: 1px solid #e2e8f0;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        transition: background 0.2s;
+    }
+
+    .pinned-item:hover {
+        background: #f7fafc;
+    }
+
+    .pinned-item:last-child {
+        border-bottom: none;
+    }
+
+    .pinned-link {
+        color: #003d7a;
+        text-decoration: none;
+        font-size: 0.875rem;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .pinned-link:hover {
+        text-decoration: underline;
+    }
+
+    .pin-icon {
+        color: #4a5568;
+        font-size: 0.875rem;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="gradebook-container">
+    <!-- Page Header -->
+    <div class="page-header">
+        <h1>
+            <i class="fas fa-chart-line"></i>
+            My Grades
+        </h1>
+        <p>{{ section.course.code }} - {{ section.course.name }} (Section {{ section.section_number }})</p>
+    </div>
+
+    <!-- Overall Grade Summary -->
+    <div class="grade-summary-card">
+        <div class="overall-grade">
+            <h2>{{ gradebook.letter_grade }}</h2>
+            <div class="percentage">{{ gradebook.percentage|floatformat:2 }}%</div>
+            <small style="opacity: 0.8;">Overall Grade</small>
+        </div>
+
+        <!-- Grade Components -->
+        <div class="grade-components">
+            <div class="component-card assignments-bg">
+                <h4>Assignments</h4>
+                <div class="component-score">{{ gradebook.assignment_earned|floatformat:1 }}/{{ gradebook.assignment_total|floatformat:1 }}</div>
+                <div class="component-percentage">{{ gradebook.assignment_percentage|floatformat:1 }}%</div>
+                <div class="progress-bar">
+                    <div class="progress-fill assignments-progress" style="width: {{ gradebook.assignment_percentage }}%"></div>
+                </div>
+            </div>
+
+            <div class="component-card quizzes-bg">
+                <h4>Quizzes</h4>
+                <div class="component-score">{{ gradebook.quiz_earned|floatformat:1 }}/{{ gradebook.quiz_total|floatformat:1 }}</div>
+                <div class="component-percentage">{{ gradebook.quiz_percentage|floatformat:1 }}%</div>
+                <div class="progress-bar">
+                    <div class="progress-fill quizzes-progress" style="width: {{ gradebook.quiz_percentage }}%"></div>
+                </div>
+            </div>
+
+            <div class="component-card exams-bg">
+                <h4>Exams</h4>
+                <div class="component-score">{{ gradebook.exam_earned|floatformat:1 }}/{{ gradebook.exam_total|floatformat:1 }}</div>
+                <div class="component-percentage">{{ gradebook.exam_percentage|floatformat:1 }}%</div>
+                <div class="progress-bar">
+                    <div class="progress-fill exams-progress" style="width: {{ gradebook.exam_percentage }}%"></div>
+                </div>
+            </div>
+        </div>
+
+        <div style="text-align: center; color: #718096; margin-top: 20px;">
+            <small>Total: {{ gradebook.total_points_earned|floatformat:1 }} / {{ gradebook.total_points_possible|floatformat:1 }} points</small>
+        </div>
+    </div>
+
+    <!-- Grade Items Table -->
+    <div class="details-section">
+        <h3><i class="fas fa-list"></i> Grade Items</h3>
+        <table class="gradebook-table">
+            <thead>
+                <tr>
+                    <th style="width: 50%;">Gradebook Item</th>
+                    <th style="width: 20%; text-align: center;">Grade</th>
+                    <th style="width: 20%; text-align: center;">Due Date</th>
+                    <th style="width: 10%; text-align: center;">Comments</th>
+                </tr>
+            </thead>
+            <tbody>
+                <!-- Assignments -->
+                {% for stats in assignment_stats %}
+                <tr class="grade-row" onclick="toggleDistribution('assignment-{{ forloop.counter }}')">
+                    <td>
+                        <div class="item-name-container">
+                            <div>
+                                <i class="fas fa-chevron-right expand-icon" id="icon-assignment-{{ forloop.counter }}"></i>
+                                <i class="fas fa-file-alt" style="color: #0066cc; margin: 0 8px;"></i>
+                                {{ stats.submission.assignment.title }}
+                            </div>
+                            <div class="item-subtitle">Assignment</div>
+                        </div>
+                    </td>
+                    <td style="text-align: center;">
+                        {% if stats.submission.grade %}
+                        <strong>{{ stats.submission.grade|floatformat:1 }}/{{ stats.submission.assignment.max_points|floatformat:0 }}</strong>
+                        {% else %}
+                        <span style="color: #999;">-/{{ stats.submission.assignment.max_points|floatformat:0 }}</span>
+                        {% endif %}
+                    </td>
+                    <td style="text-align: center; color: #666;">
+                        {{ stats.submission.assignment.due_date|date:"n/j/y" }}
+                    </td>
+                    <td style="text-align: center;">
+                        <i class="fas fa-comment" style="color: #ccc;"></i>
+                    </td>
+                </tr>
+                <tr id="distribution-assignment-{{ forloop.counter }}" class="distribution-row" style="display: none;">
+                    <td colspan="4">
+                        <div class="distribution-content">
+                            {% if stats.submission.grade %}
+                            <!-- Your Score Section -->
+                            <div class="grade-bar-container" style="margin-bottom: 30px;">
+                                <div class="grade-bar-label">Your Score</div>
+                                {% widthratio stats.submission.grade stats.submission.assignment.max_points 100 as percent %}
+                                <div class="grade-bar">
+                                    <div class="grade-bar-fill assignment-bar" style="width: {{ percent }}%;">
+                                        <span class="grade-bar-text">{{ percent }}%</span>
+                                    </div>
+                                </div>
+                                <div class="grade-details">
+                                    <span>Your Score: <strong>{{ stats.submission.grade|floatformat:1 }}/{{ stats.submission.assignment.max_points }}</strong></span>
+                                    <span>Class Average: <strong>{{ stats.class_avg|floatformat:1 }}</strong></span>
+                                    <span>Class High: <strong>{{ stats.class_high|floatformat:1 }}</strong></span>
+                                    <span>Class Low: <strong>{{ stats.class_low|floatformat:1 }}</strong></span>
+                                </div>
+                            </div>
+                            
+                            <!-- Class Distribution Chart -->
+                            <div class="class-distribution">
+                                <div class="grade-bar-label">Grade Distribution</div>
+                                <div class="distribution-chart-new">
+                                    <div class="chart-y-axis">
+                                        <div class="y-label">Number of Students</div>
+                                        <div class="y-values">
+                                            <span>300</span>
+                                            <span>200</span>
+                                            <span>100</span>
+                                            <span>0</span>
+                                        </div>
+                                    </div>
+                                    <div class="chart-content">
+                                        <div class="chart-bars">
+                                            <div class="chart-bar-group">
+                                                <div class="chart-bar" style="height: {% if stats.total_submissions > 0 %}{% widthratio stats.distribution.poor stats.total_submissions 200 %}{% else %}0{% endif %}px; background: #0066cc;"></div>
+                                                <span class="bar-count">{{ stats.distribution.poor }}</span>
+                                            </div>
+                                            <div class="chart-bar-group">
+                                                <div class="chart-bar" style="height: {% if stats.total_submissions > 0 %}{% widthratio stats.distribution.fair stats.total_submissions 200 %}{% else %}0{% endif %}px; background: #0066cc;"></div>
+                                                <span class="bar-count">{{ stats.distribution.fair }}</span>
+                                            </div>
+                                            <div class="chart-bar-group">
+                                                <div class="chart-bar" style="height: {% if stats.total_submissions > 0 %}{% widthratio stats.distribution.good stats.total_submissions 200 %}{% else %}0{% endif %}px; background: #0066cc;"></div>
+                                                <span class="bar-count">{{ stats.distribution.good }}</span>
+                                            </div>
+                                            <div class="chart-bar-group">
+                                                <div class="chart-bar" style="height: {% if stats.total_submissions > 0 %}{% widthratio stats.distribution.excellent stats.total_submissions 200 %}{% else %}0{% endif %}px; background: #0066cc;"></div>
+                                                <span class="bar-count">{{ stats.distribution.excellent }}</span>
+                                            </div>
+                                        </div>
+                                        <div class="chart-x-axis">
+                                            <span class="x-label">0-50</span>
+                                            <span class="x-label">50-60</span>
+                                            <span class="x-label">60-70</span>
+                                            <span class="x-label">70-80</span>
+                                            <span class="x-label">80-90</span>
+                                            <span class="x-label">90-100</span>
+                                        </div>
+                                        <div class="x-axis-title">Percentage Scored</div>
+                                    </div>
+                                </div>
+                            </div>
+                            {% else %}
+                            <div class="no-grade-message">
+                                <i class="fas fa-info-circle"></i>
+                                {% if stats.submission %}
+                                Submission pending grading
+                                {% else %}
+                                Not yet submitted
+                                {% endif %}
+                            </div>
+                            {% endif %}
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+
+                <!-- Quizzes -->
+                {% for stats in quiz_stats %}
+                <tr class="grade-row" onclick="toggleDistribution('quiz-{{ forloop.counter }}')">
+                    <td>
+                        <div class="item-name-container">
+                            <div>
+                                <i class="fas fa-chevron-right expand-icon" id="icon-quiz-{{ forloop.counter }}"></i>
+                                <i class="fas fa-question-circle" style="color: #9966cc; margin: 0 8px;"></i>
+                                {{ stats.attempt.quiz.title }}
+                            </div>
+                            <div class="item-subtitle">Quiz</div>
+                        </div>
+                    </td>
+                    <td style="text-align: center;">
+                        <strong>{{ stats.attempt.score|floatformat:1 }}/{{ stats.attempt.quiz.total_points|floatformat:2 }}</strong>
+                    </td>
+                    <td style="text-align: center; color: #666;">
+                        {{ stats.attempt.submitted_at|date:"n/j/y" }}
+                    </td>
+                    <td style="text-align: center;">
+                        <i class="fas fa-comment" style="color: #ccc;"></i>
+                    </td>
+                </tr>
+                <tr id="distribution-quiz-{{ forloop.counter }}" class="distribution-row" style="display: none;">
+                    <td colspan="4">
+                        <div class="distribution-content">
+                            <!-- Your Score Section -->
+                            <div class="grade-bar-container" style="margin-bottom: 30px;">
+                                <div class="grade-bar-label">Your Score</div>
+                                <div class="grade-bar">
+                                    <div class="grade-bar-fill quiz-bar" style="width: {{ stats.attempt.percentage }}%;">
+                                        <span class="grade-bar-text">{{ stats.attempt.percentage|floatformat:1 }}%</span>
+                                    </div>
+                                </div>
+                                <div class="grade-details">
+                                    <span>Your Score: <strong>{{ stats.attempt.score|floatformat:1 }}/{{ stats.attempt.quiz.total_points }}</strong></span>
+                                    <span>Class Average: <strong>{{ stats.class_avg|floatformat:1 }}</strong></span>
+                                    <span>Class High: <strong>{{ stats.class_high|floatformat:1 }}</strong></span>
+                                    <span>Class Low: <strong>{{ stats.class_low|floatformat:1 }}</strong></span>
+                                    <span>Status: <strong>{% if stats.attempt.passed %}<span style="color: #38a169;">Passed</span>{% else %}<span style="color: #e53e3e;">Not Passed</span>{% endif %}</strong></span>
+                                </div>
+                            </div>
+                            
+                            <!-- Class Distribution Chart -->
+                            <div class="class-distribution">
+                                <div class="grade-bar-label">Grade Distribution</div>
+                                <div class="distribution-chart-new">
+                                    <div class="chart-y-axis">
+                                        <div class="y-label">Number of Students</div>
+                                        <div class="y-values">
+                                            <span>300</span>
+                                            <span>200</span>
+                                            <span>100</span>
+                                            <span>0</span>
+                                        </div>
+                                    </div>
+                                    <div class="chart-content">
+                                        <div class="chart-bars">
+                                            <div class="chart-bar-group">
+                                                <div class="chart-bar" style="height: {% if stats.total_attempts > 0 %}{% widthratio stats.distribution.poor stats.total_attempts 200 %}{% else %}0{% endif %}px; background: #9966cc;"></div>
+                                                <span class="bar-count">{{ stats.distribution.poor }}</span>
+                                            </div>
+                                            <div class="chart-bar-group">
+                                                <div class="chart-bar" style="height: {% if stats.total_attempts > 0 %}{% widthratio stats.distribution.fair stats.total_attempts 200 %}{% else %}0{% endif %}px; background: #9966cc;"></div>
+                                                <span class="bar-count">{{ stats.distribution.fair }}</span>
+                                            </div>
+                                            <div class="chart-bar-group">
+                                                <div class="chart-bar" style="height: {% if stats.total_attempts > 0 %}{% widthratio stats.distribution.good stats.total_attempts 200 %}{% else %}0{% endif %}px; background: #9966cc;"></div>
+                                                <span class="bar-count">{{ stats.distribution.good }}</span>
+                                            </div>
+                                            <div class="chart-bar-group">
+                                                <div class="chart-bar" style="height: {% if stats.total_attempts > 0 %}{% widthratio stats.distribution.excellent stats.total_attempts 200 %}{% else %}0{% endif %}px; background: #9966cc;"></div>
+                                                <span class="bar-count">{{ stats.distribution.excellent }}</span>
+                                            </div>
+                                        </div>
+                                        <div class="chart-x-axis">
+                                            <span class="x-label">0-50</span>
+                                            <span class="x-label">50-60</span>
+                                            <span class="x-label">60-70</span>
+                                            <span class="x-label">70-80</span>
+                                            <span class="x-label">80-90</span>
+                                            <span class="x-label">90-100</span>
+                                        </div>
+                                        <div class="x-axis-title">Percentage Scored</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <!-- Back Button -->
+    <div style="text-align: center; margin-top: 30px;">
+        <a href="{% url 'courses:section_overview' section.id %}" class="back-button">
+            <i class="fas fa-arrow-left"></i>
+            Back to Course
+        </a>
+    </div>
+</div>
+
+<script>
+function toggleDistribution(id) {
+    const row = document.getElementById('distribution-' + id);
+    const icon = document.getElementById('icon-' + id);
+    
+    if (row.style.display === 'none') {
+        row.style.display = 'table-row';
+        icon.classList.add('expanded');
+    } else {
+        row.style.display = 'none';
+        icon.classList.remove('expanded');
+    }
+}
+</script>
+{% endblock %}

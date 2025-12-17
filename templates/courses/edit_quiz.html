@@ -1,0 +1,804 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Edit Quiz - {{ quiz.title }}{% endblock %}
+
+{% block content %}
+<div class="container mt-4 mb-5">
+    <div class="row">
+        <div class="col-md-10 offset-md-1">
+            <!-- Header -->
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <div>
+                    <h2 class="page-title">Edit Quiz</h2>
+                    <p class="course-info">{{ section.course.code }} - {{ section.course.name }} ({{ section.semester }})</p>
+                </div>
+                <a href="{% url 'courses:teacher_assignments' section.id %}" class="btn btn-back">
+                    <i class="fas fa-arrow-left"></i> Back to Assignments
+                </a>
+            </div>
+
+            <!-- Quiz Settings Card -->
+            <div class="card quiz-card mb-4">
+                <div class="card-header quiz-header">
+                    <h5 class="mb-0"><i class="fas fa-cog"></i> Quiz Settings</h5>
+                </div>
+                <div class="card-body form-body">
+                    <form method="post" id="quizSettingsForm">
+                        {% csrf_token %}
+                        <input type="hidden" name="action" value="update_quiz">
+                        
+                        <!-- Quiz Title -->
+                        <div class="form-group mb-3">
+                            <label for="title" class="form-label">Quiz Title <span class="text-danger">*</span></label>
+                            <input type="text" 
+                                   class="form-control" 
+                                   id="title"
+                                   name="title" 
+                                   value="{{ quiz.title }}" 
+                                   placeholder="e.g., Midterm Quiz, Chapter 5 Assessment"
+                                   required
+                                   maxlength="200">
+                            <small class="form-text text-muted">Enter a clear, descriptive title for the quiz</small>
+                        </div>
+
+                        <!-- Description -->
+                        <div class="form-group mb-3">
+                            <label for="description" class="form-label">Description</label>
+                            <textarea class="form-control" 
+                                      id="description"
+                                      name="description" 
+                                      rows="4"
+                                      placeholder="Provide instructions and details about the quiz...">{{ quiz.description }}</textarea>
+                            <small class="form-text text-muted">Include instructions, topics covered, and any special notes</small>
+                        </div>
+
+                        <!-- Date and Time Settings -->
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="form-group mb-3">
+                                    <label for="start_date" class="form-label">Start Date & Time</label>
+                                    <input type="datetime-local" 
+                                           class="form-control" 
+                                           id="start_date"
+                                           name="start_date" 
+                                           value="{{ quiz.start_date|date:'Y-m-d\TH:i' }}">
+                                    <small class="form-text text-muted">When students can begin taking the quiz</small>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="form-group mb-3">
+                                    <label for="end_date" class="form-label">End Date & Time</label>
+                                    <input type="datetime-local" 
+                                           class="form-control" 
+                                           id="end_date"
+                                           name="end_date" 
+                                           value="{{ quiz.end_date|date:'Y-m-d\TH:i' }}">
+                                    <small class="form-text text-muted">Quiz closes after this date</small>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Quiz Parameters -->
+                        <div class="row">
+                            <div class="col-md-4">
+                                <div class="form-group mb-3">
+                                    <label for="duration_minutes" class="form-label">Duration (minutes)</label>
+                                    <input type="number" 
+                                           class="form-control" 
+                                           id="duration_minutes"
+                                           name="duration_minutes" 
+                                           min="1"
+                                           placeholder="e.g., 60"
+                                           value="{{ quiz.time_limit }}">
+                                    <small class="form-text text-muted">Time limit (leave blank for unlimited)</small>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="form-group mb-3">
+                                    <label for="max_attempts" class="form-label">Max Attempts <span class="text-danger">*</span></label>
+                                    <input type="number" 
+                                           class="form-control" 
+                                           id="max_attempts"
+                                           name="max_attempts" 
+                                           min="1"
+                                           value="{{ quiz.max_attempts }}" 
+                                           required>
+                                    <small class="form-text text-muted">Number of times students can attempt</small>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="form-group mb-3">
+                                    <label for="passing_score" class="form-label">Passing Score (%) <span class="text-danger">*</span></label>
+                                    <input type="number" 
+                                           class="form-control" 
+                                           id="passing_score"
+                                           name="passing_score" 
+                                           min="0"
+                                           max="100"
+                                           value="{{ quiz.passing_score }}" 
+                                           required>
+                                    <small class="form-text text-muted">Minimum score to pass</small>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Additional Settings -->
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="form-group mb-3">
+                                    <div class="form-check">
+                                        <input class="form-check-input" 
+                                               type="checkbox" 
+                                               id="is_visible" 
+                                               name="is_visible"
+                                               {% if quiz.is_visible %}checked{% endif %}>
+                                        <label class="form-check-label" for="is_visible">
+                                            <i class="fas fa-eye"></i> <strong>Visible to Students</strong>
+                                        </label>
+                                    </div>
+                                    <small class="form-text text-muted">When unchecked, students cannot see or attempt this quiz</small>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="form-group mb-3">
+                                    <div class="form-check">
+                                        <input class="form-check-input" 
+                                               type="checkbox" 
+                                               id="show_correct_answers" 
+                                               name="show_correct_answers"
+                                               {% if quiz.show_correct_answers %}checked{% endif %}>
+                                        <label class="form-check-label" for="show_correct_answers">
+                                            <i class="fas fa-check-circle"></i> <strong>Show Correct Answers</strong>
+                                        </label>
+                                    </div>
+                                    <small class="form-text text-muted">Show correct answers after quiz completion</small>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="form-group mb-3">
+                                    <div class="form-check">
+                                        <input class="form-check-input" 
+                                               type="checkbox" 
+                                               id="randomize_questions" 
+                                               name="randomize_questions"
+                                               {% if quiz.randomize_questions %}checked{% endif %}>
+                                        <label class="form-check-label" for="randomize_questions">
+                                            <i class="fas fa-random"></i> <strong>Randomize Question Order</strong>
+                                        </label>
+                                    </div>
+                                    <small class="form-text text-muted">Present questions in random order for each attempt</small>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="form-group mb-3">
+                                    <div class="form-check">
+                                        <input class="form-check-input" 
+                                               type="checkbox" 
+                                               id="allow_backtrack" 
+                                               name="allow_backtrack"
+                                               {% if quiz.allow_backtrack %}checked{% endif %}>
+                                        <label class="form-check-label" for="allow_backtrack">
+                                            <i class="fas fa-arrow-left"></i> <strong>Allow Back Navigation</strong>
+                                        </label>
+                                    </div>
+                                    <small class="form-text text-muted">Allow students to go back to previous questions</small>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Form Actions -->
+                        <div class="d-flex justify-content-end mt-3">
+                            <button type="submit" class="btn btn-submit">
+                                <i class="fas fa-save"></i> Update Quiz Settings
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Quiz Questions Card -->
+            <div class="card questions-card">
+                <div class="card-header questions-header">
+                    <h5 class="mb-0"><i class="fas fa-question-circle"></i> Quiz Questions</h5>
+                </div>
+                <div class="card-body form-body">
+                    <!-- Existing Questions -->
+                    {% if quiz.questions.all %}
+                    <div class="existing-questions mb-4">
+                        <h6 class="section-title">Current Questions ({{ quiz.questions.count }})</h6>
+                        <div class="questions-list">
+                            {% for question in quiz.questions.all %}
+                            <div class="question-item">
+                                <div class="d-flex justify-content-between align-items-start">
+                                    <div class="question-content flex-grow-1">
+                                        <span class="question-number">Q{{ forloop.counter }}</span>
+                                        <div class="question-text">{{ question.question_text }}</div>
+                                        <div class="question-meta mt-2">
+                                            <span class="badge badge-type">{{ question.get_question_type_display }}</span>
+                                            <span class="badge badge-points ms-2">{{ question.points }} points</span>
+                                        </div>
+                                        
+                                        <!-- Display choices for multiple choice and true/false -->
+                                        {% if question.question_type == 'multiple_choice' or question.question_type == 'true_false' %}
+                                        <div class="choices-list mt-3">
+                                            {% for choice in question.choices.all %}
+                                            <div class="choice-item {% if choice.is_correct %}correct-choice{% endif %}">
+                                                {% if choice.is_correct %}
+                                                <i class="fas fa-check-circle text-success"></i>
+                                                {% else %}
+                                                <i class="fas fa-circle text-muted"></i>
+                                                {% endif %}
+                                                {{ choice.choice_text }}
+                                            </div>
+                                            {% endfor %}
+                                        </div>
+                                        {% elif question.question_type == 'fill_in_blank' %}
+                                        <div class="correct-answer mt-3">
+                                            <strong>Correct Answer(s):</strong> {{ question.correct_answer }}
+                                            {% if question.case_sensitive %}
+                                            <span class="badge badge-info ms-2">Case Sensitive</span>
+                                            {% endif %}
+                                        </div>
+                                        {% endif %}
+                                    </div>
+                                    <div class="question-actions">
+                                        <form method="post" style="display: inline;" onsubmit="return confirm('Are you sure you want to delete this question?');">
+                                            {% csrf_token %}
+                                            <input type="hidden" name="action" value="delete_question">
+                                            <input type="hidden" name="question_id" value="{{ question.id }}">
+                                            <button type="submit" class="btn btn-sm btn-action-delete" title="Delete Question">
+                                                <i class="fas fa-trash"></i>
+                                            </button>
+                                        </form>
+                                    </div>
+                                </div>
+                            </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                    {% else %}
+                    <div class="empty-questions mb-4">
+                        <div class="text-center py-4">
+                            <i class="fas fa-clipboard-list empty-icon"></i>
+                            <p class="text-muted mb-0">No questions added yet. Add your first question below.</p>
+                        </div>
+                    </div>
+                    {% endif %}
+
+                    <hr class="section-divider">
+
+                    <!-- Add New Question Form -->
+                    <div class="add-question-section">
+                        <h6 class="section-title mb-3"><i class="fas fa-plus-circle"></i> Add New Question</h6>
+                        <form method="post" id="addQuestionForm">
+                            {% csrf_token %}
+                            <input type="hidden" name="action" value="add_question">
+                            
+                            <div class="form-group mb-3">
+                                <label for="question_text" class="form-label">Question Text <span class="text-danger">*</span></label>
+                                <textarea class="form-control" 
+                                          id="question_text"
+                                          name="question_text" 
+                                          rows="4" 
+                                          placeholder="Enter your question here..."
+                                          required></textarea>
+                                <small class="form-text text-muted">Write a clear, specific question</small>
+                            </div>
+                            
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="form-group mb-3">
+                                        <label for="question_type" class="form-label">Question Type <span class="text-danger">*</span></label>
+                                        <select class="form-control" id="question_type" name="question_type" required onchange="toggleQuestionType()">
+                                            <option value="multiple_choice">Multiple Choice</option>
+                                            <option value="true_false">True/False</option>
+                                            <option value="fill_in_blank">Fill in the Blank</option>
+                                        </select>
+                                        <small class="form-text text-muted">Select the type of question</small>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="form-group mb-3">
+                                        <label for="points" class="form-label">Points <span class="text-danger">*</span></label>
+                                        <input type="number" 
+                                               class="form-control" 
+                                               id="points"
+                                               name="points" 
+                                               min="1" 
+                                               value="1" 
+                                               placeholder="e.g., 5"
+                                               required>
+                                        <small class="form-text text-muted">Points awarded for correct answer</small>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <!-- Multiple Choice Options -->
+                            <div id="multipleChoiceSection" class="question-type-section">
+                                <div class="alert alert-info">
+                                    <i class="fas fa-info-circle"></i> Add at least 2 choices and mark the correct one(s)
+                                </div>
+                                <div id="choicesContainer">
+                                    <div class="choice-row mb-3">
+                                        <div class="d-flex align-items-center gap-2">
+                                            <input type="checkbox" name="correct_choice[]" value="0" class="form-check-input mt-0">
+                                            <input type="text" name="choice_text[]" class="form-control" placeholder="Choice 1" required>
+                                            <button type="button" class="btn btn-sm btn-outline-danger" onclick="removeChoice(this)" style="display: none;">
+                                                <i class="fas fa-times"></i>
+                                            </button>
+                                        </div>
+                                        <small class="form-text text-muted ms-4">Check the box if this is the correct answer</small>
+                                    </div>
+                                    <div class="choice-row mb-3">
+                                        <div class="d-flex align-items-center gap-2">
+                                            <input type="checkbox" name="correct_choice[]" value="1" class="form-check-input mt-0">
+                                            <input type="text" name="choice_text[]" class="form-control" placeholder="Choice 2" required>
+                                            <button type="button" class="btn btn-sm btn-outline-danger" onclick="removeChoice(this)" style="display: none;">
+                                                <i class="fas fa-times"></i>
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+                                <button type="button" class="btn btn-sm btn-outline-primary" onclick="addChoice()">
+                                    <i class="fas fa-plus"></i> Add Another Choice
+                                </button>
+                            </div>
+                            
+                            <!-- True/False Options -->
+                            <div id="trueFalseSection" class="question-type-section" style="display: none;">
+                                <div class="form-group">
+                                    <label class="form-label">Correct Answer <span class="text-danger">*</span></label>
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="radio" name="true_false_answer" id="answerTrue" value="True" checked>
+                                        <label class="form-check-label" for="answerTrue">True</label>
+                                    </div>
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="radio" name="true_false_answer" id="answerFalse" value="False">
+                                        <label class="form-check-label" for="answerFalse">False</label>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <!-- Fill in the Blank Options -->
+                            <div id="fillInBlankSection" class="question-type-section" style="display: none;">
+                                <div class="form-group mb-3">
+                                    <label for="correct_answer" class="form-label">Correct Answer(s) <span class="text-danger">*</span></label>
+                                    <input type="text" 
+                                           class="form-control" 
+                                           id="correct_answer"
+                                           name="correct_answer" 
+                                           placeholder="Enter correct answer(s), separate multiple answers with semicolons">
+                                    <small class="form-text text-muted">Example: "Paris" or "Paris;paris" for multiple accepted answers</small>
+                                </div>
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" name="case_sensitive" id="case_sensitive">
+                                    <label class="form-check-label" for="case_sensitive">
+                                        Case sensitive (e.g., "Paris" ≠ "paris")
+                                    </label>
+                                </div>
+                            </div>
+                            
+                            <div class="d-flex justify-content-end mt-4">
+                                <button type="submit" class="btn btn-add">
+                                    <i class="fas fa-plus"></i> Add Question
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    body {
+        background-color: #f8f9fa;
+    }
+
+    .page-title {
+        color: #1f2937;
+        font-size: 28px;
+        font-weight: 600;
+        margin-bottom: 8px;
+    }
+
+    .course-info {
+        color: #6b7280;
+        font-size: 14px;
+        margin-bottom: 0;
+    }
+
+    .btn-back {
+        background-color: #ffffff;
+        border: 1px solid #d1d5db;
+        color: #374151;
+        padding: 8px 16px;
+        border-radius: 6px;
+        font-size: 14px;
+        transition: all 0.2s ease;
+    }
+
+    .btn-back:hover {
+        background-color: #f3f4f6;
+        border-color: #9ca3af;
+        color: #1f2937;
+        text-decoration: none;
+    }
+
+    .quiz-card, .questions-card {
+        border: 1px solid #e5e7eb;
+        border-radius: 8px;
+        background-color: #ffffff;
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+    }
+
+    .quiz-header, .questions-header {
+        background-color: #1e3a8a;
+        color: #ffffff;
+        border-bottom: none;
+        border-radius: 8px 8px 0 0 !important;
+        padding: 16px 20px;
+    }
+
+    .quiz-header h5, .questions-header h5 {
+        font-size: 18px;
+        font-weight: 600;
+        margin-bottom: 0;
+    }
+
+    .form-body {
+        padding: 30px;
+        background-color: #ffffff;
+    }
+
+    .form-label {
+        font-weight: 600;
+        color: #1f2937;
+        font-size: 14px;
+        margin-bottom: 8px;
+        display: block;
+    }
+
+    .text-danger {
+        color: #dc2626 !important;
+    }
+
+    .form-control {
+        border: 1px solid #d1d5db;
+        border-radius: 6px;
+        padding: 10px 12px;
+        font-size: 14px;
+        color: #1f2937;
+        background-color: #ffffff;
+        transition: all 0.2s ease;
+        width: 100%;
+    }
+
+    .form-control:focus {
+        border-color: #3b82f6;
+        box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+        outline: none;
+        background-color: #ffffff;
+    }
+
+    .form-control::placeholder {
+        color: #9ca3af;
+    }
+
+    .form-text {
+        color: #6b7280;
+        font-size: 13px;
+        margin-top: 4px;
+        display: block;
+    }
+
+    textarea.form-control {
+        resize: vertical;
+        min-height: 100px;
+    }
+
+    .section-title {
+        color: #374151;
+        font-size: 16px;
+        font-weight: 600;
+        margin-bottom: 16px;
+    }
+
+    .section-divider {
+        border-top: 2px solid #e5e7eb;
+        margin: 30px 0;
+    }
+
+    /* Question Items */
+    .questions-list {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+    }
+
+    .question-item {
+        padding: 20px;
+        background-color: #f9fafb;
+        border: 1px solid #e5e7eb;
+        border-radius: 8px;
+        transition: all 0.2s ease;
+    }
+
+    .question-item:hover {
+        border-color: #d1d5db;
+        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+    }
+
+    .question-number {
+        display: inline-block;
+        background-color: #1e3a8a;
+        color: #ffffff;
+        width: 32px;
+        height: 32px;
+        border-radius: 50%;
+        text-align: center;
+        line-height: 32px;
+        font-weight: 600;
+        font-size: 13px;
+        margin-right: 12px;
+        vertical-align: top;
+    }
+
+    .question-content {
+        flex: 1;
+    }
+
+    .question-text {
+        color: #1f2937;
+        font-size: 15px;
+        line-height: 1.6;
+        margin-top: 8px;
+        margin-bottom: 8px;
+    }
+
+    .question-meta {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .badge {
+        padding: 4px 10px;
+        border-radius: 12px;
+        font-size: 12px;
+        font-weight: 500;
+    }
+
+    .badge-type {
+        background-color: #e0e7ff;
+        color: #4338ca;
+    }
+
+    .badge-points {
+        background-color: #dbeafe;
+        color: #1e40af;
+    }
+
+    .question-actions {
+        display: flex;
+        gap: 8px;
+    }
+
+    .btn-action-edit, .btn-action-delete {
+        background-color: #ffffff;
+        border: 1px solid #d1d5db;
+        color: #374151;
+        padding: 6px 10px;
+        border-radius: 6px;
+        font-size: 13px;
+        transition: all 0.2s ease;
+    }
+
+    .btn-action-edit:hover {
+        background-color: #dbeafe;
+        border-color: #3b82f6;
+        color: #1e40af;
+    }
+
+    .btn-action-delete:hover {
+        background-color: #fee2e2;
+        border-color: #dc2626;
+        color: #991b1b;
+    }
+
+    .empty-questions {
+        padding: 20px;
+        background-color: #f9fafb;
+        border: 2px dashed #d1d5db;
+        border-radius: 8px;
+    }
+
+    .empty-icon {
+        font-size: 48px;
+        color: #d1d5db;
+        margin-bottom: 12px;
+    }
+
+    .btn-submit, .btn-add {
+        background-color: #f7941d;
+        border: 1px solid #f7941d;
+        color: #ffffff;
+        padding: 10px 24px;
+        border-radius: 6px;
+        font-size: 14px;
+        font-weight: 500;
+        transition: all 0.2s ease;
+    }
+
+    .btn-submit:hover, .btn-add:hover {
+        background-color: #e67e0d;
+        border-color: #e67e0d;
+        color: #ffffff;
+        transform: translateY(-1px);
+        box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+    }
+
+    .row {
+        margin-left: -12px;
+        margin-right: -12px;
+    }
+
+    .row > [class*='col-'] {
+        padding-left: 12px;
+        padding-right: 12px;
+    }
+    
+    .choices-list {
+        padding: 10px 15px;
+        background-color: #f8f9fa;
+        border-radius: 6px;
+        border-left: 3px solid #1e3a8a;
+    }
+    
+    .choice-item {
+        padding: 8px 0;
+        border-bottom: 1px solid #e0e0e0;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+    
+    .choice-item:last-child {
+        border-bottom: none;
+    }
+    
+    .choice-item.correct-choice {
+        font-weight: 600;
+        color: #198754;
+    }
+    
+    .correct-answer {
+        padding: 10px 15px;
+        background-color: #e7f3e7;
+        border-radius: 6px;
+        border-left: 3px solid #198754;
+    }
+    
+    .badge-info {
+        background-color: #0dcaf0;
+        color: #000;
+        font-size: 0.75rem;
+        padding: 3px 8px;
+    }
+    
+    .choice-row {
+        position: relative;
+    }
+    
+    .choice-row .gap-2 {
+        gap: 0.5rem !important;
+    }
+    
+    .question-type-section {
+        padding: 20px;
+        background-color: #f8f9fa;
+        border-radius: 8px;
+        margin-top: 20px;
+        border: 1px solid #dee2e6;
+    }
+</style>
+
+<script>
+    let choiceCount = 2;
+
+    function toggleQuestionType() {
+        const questionType = document.getElementById('question_type').value;
+        
+        // Hide all sections
+        document.getElementById('multipleChoiceSection').style.display = 'none';
+        document.getElementById('trueFalseSection').style.display = 'none';
+        document.getElementById('fillInBlankSection').style.display = 'none';
+        
+        // Show the selected section
+        if (questionType === 'multiple_choice') {
+            document.getElementById('multipleChoiceSection').style.display = 'block';
+            // Make choice inputs required
+            document.querySelectorAll('#choicesContainer input[name="choice_text[]"]').forEach(input => {
+                input.required = true;
+            });
+            // Make correct answer optional
+            document.getElementById('correct_answer').required = false;
+        } else if (questionType === 'true_false') {
+            document.getElementById('trueFalseSection').style.display = 'block';
+            // Make choice inputs not required
+            document.querySelectorAll('#choicesContainer input[name="choice_text[]"]').forEach(input => {
+                input.required = false;
+            });
+            // Make correct answer optional
+            document.getElementById('correct_answer').required = false;
+        } else if (questionType === 'fill_in_blank') {
+            document.getElementById('fillInBlankSection').style.display = 'block';
+            // Make choice inputs not required
+            document.querySelectorAll('#choicesContainer input[name="choice_text[]"]').forEach(input => {
+                input.required = false;
+            });
+            // Make correct answer required
+            document.getElementById('correct_answer').required = true;
+        }
+    }
+
+    function addChoice() {
+        const container = document.getElementById('choicesContainer');
+        const newChoice = document.createElement('div');
+        newChoice.className = 'choice-row mb-3';
+        newChoice.innerHTML = `
+            <div class="d-flex align-items-center gap-2">
+                <input type="checkbox" name="correct_choice[]" value="${choiceCount}" class="form-check-input mt-0">
+                <input type="text" name="choice_text[]" class="form-control" placeholder="Choice ${choiceCount + 1}" required>
+                <button type="button" class="btn btn-sm btn-outline-danger" onclick="removeChoice(this)">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+        `;
+        container.appendChild(newChoice);
+        choiceCount++;
+        
+        // Show remove buttons when more than 2 choices
+        updateRemoveButtons();
+    }
+
+    function removeChoice(button) {
+        const choiceRow = button.closest('.choice-row');
+        choiceRow.remove();
+        
+        // Update checkbox values
+        const checkboxes = document.querySelectorAll('#choicesContainer input[type="checkbox"]');
+        checkboxes.forEach((checkbox, index) => {
+            checkbox.value = index;
+        });
+        
+        // Update placeholder text
+        const textInputs = document.querySelectorAll('#choicesContainer input[type="text"]');
+        textInputs.forEach((input, index) => {
+            input.placeholder = `Choice ${index + 1}`;
+        });
+        
+        updateRemoveButtons();
+    }
+
+    function updateRemoveButtons() {
+        const choiceRows = document.querySelectorAll('#choicesContainer .choice-row');
+        const removeButtons = document.querySelectorAll('#choicesContainer .btn-outline-danger');
+        
+        // Show/hide remove buttons based on number of choices
+        removeButtons.forEach(button => {
+            button.style.display = choiceRows.length > 2 ? 'inline-block' : 'none';
+        });
+    }
+
+    // Initialize on page load
+    document.addEventListener('DOMContentLoaded', function() {
+        toggleQuestionType();
+    });
+</script>
+{% endblock %}

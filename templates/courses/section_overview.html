@@ -1,87 +1,90 @@
 {% extends 'courses/section_base.html' %}
+{% load static %}
+
+{% block page_title %}Overview{% endblock %}
 
 {% block section_content %}
-<!-- Course Info Card -->
-<div class="content-card">
-    <div class="card-header">
-        Course Information
+<div style="padding: 1.5rem; background: #ffffff;">
+    <!-- Course Title -->
+    <h3 style="color: #f39c12; font-size: 1.3rem; font-weight: 600; margin-bottom: 1rem;">{{ section.course.name }}</h3>
+    
+    <!-- Course Info -->
+    <div style="margin-bottom: 1.5rem; line-height: 1.8;">
+        <p style="margin: 0.25rem 0;"><strong style="color: #333;">Course Code:</strong> <span style="color: #f39c12;">{{ section.course.code }}</span></p>
+        <p style="margin: 0.25rem 0;"><strong style="color: #333;">Semester:</strong> <span style="color: #f39c12;">{{ semester_name }}</span></p>
+        <p style="margin: 0.25rem 0;"><strong style="color: #333;">Credit Hours:</strong> <span style="color: #f39c12;">{{ section.course.credits }} Credits</span></p>
+        <p style="margin: 0.25rem 0;"><strong style="color: #333;">Lecturer:</strong> {{ section.teacher.user.get_full_name }}</p>
+        <p style="margin: 0.25rem 0;"><strong style="color: #333;">Office:</strong> Room {{ section.teacher.department|default:"TBA" }}</p>
+        <p style="margin: 0.25rem 0;"><strong style="color: #333;">Office Hours:</strong> Monday 10:00 am-5:00 pm to Friday 10:00 am-5:00 pm</p>
+        <p style="margin: 0.25rem 0;"><strong style="color: #333;">E-mail:</strong> <a href="mailto:{{ section.teacher.user.email }}" style="color: #0f6cbf;">{{ section.teacher.user.email }}</a></p>
+        <p style="margin: 0.25rem 0;"><strong style="color: #333;">Contact Number:</strong> {{ section.teacher.phone|default:"N/A" }}</p>
     </div>
-    <div class="card-body">
-        <table class="table table-borderless">
-            <tr>
-                <td width="120"><strong>Course Title:</strong></td>
-                <td>{{ section.course.title }}</td>
-            </tr>
-            <tr>
-                <td><strong>Course Code:</strong></td>
-                <td>{{ section.course.code }}</td>
-            </tr>
-            <tr>
-                <td><strong>Credits:</strong></td>
-                <td>{{ section.course.credits|default:"3" }}</td>
-            </tr>
-            <tr>
-                <td><strong>Instructor:</strong></td>
-                <td>{{ section.teacher.profile.user.get_full_name|default:section.teacher.profile.user.username }}</td>
-            </tr>
-            <tr>
-                <td><strong>Section:</strong></td>
-                <td>{{ section.section_number|default:"001" }}</td>
-            </tr>
-        </table>
-    </div>
-</div>
 
-<!-- Course Description -->
-<div class="content-card">
-    <div class="card-header">
-        Course Description
+    <!-- Course Description -->
+    {% if section.course.description %}
+    <div style="margin-bottom: 1.5rem;">
+        <h4 style="color: #333; font-size: 1rem; font-weight: 700; margin-bottom: 0.75rem; text-transform: uppercase;">Course Description</h4>
+        <p style="line-height: 1.7; color: #444; font-size: 0.9rem; text-align: justify;">{{ section.course.description }}</p>
     </div>
-    <div class="card-body">
-        <p>{{ section.course.description|default:"Welcome to this course. Please check announcements and resources regularly for updates." }}</p>
-    </div>
-</div>
+    {% endif %}
 
-<!-- Quick Stats -->
-<div class="row">
-    <div class="col-md-4">
-        <div class="content-card">
-            <div class="card-header">Students Enrolled</div>
-            <div class="card-body text-center">
-                <h3>{{ total_students|default:25 }}</h3>
-            </div>
+    <!-- Announcements -->
+    <div style="margin-bottom: 1.5rem;">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem;">
+            <h4 style="color: #333; font-size: 1rem; font-weight: 700; margin: 0; text-transform: uppercase;">
+                Announcements
+                <small style="color: #666; font-weight: 400; font-size: 0.8rem; text-transform: none;">(viewing announcements from the last 365 days)</small>
+            </h4>
+            <a href="{% url 'courses:section_announcements' section.id %}" style="color: #0f6cbf; font-size: 0.85rem; text-decoration: none; text-transform: uppercase;">View All</a>
         </div>
-    </div>
-    <div class="col-md-4">
-        <div class="content-card">
-            <div class="card-header">Assignments</div>
-            <div class="card-body text-center">
-                <h3>{{ total_assignments|default:8 }}</h3>
+        
+        {% if recent_announcements %}
+            <div style="overflow-x: auto;">
+                <table class="table table-bordered mb-0" style="font-size: 0.85rem; background: #ffffff; border: 1px solid #ddd;">
+                    <thead style="background: #f5f5f5;">
+                        <tr>
+                            <th style="padding: 0.6rem 0.75rem; font-weight: 600; color: #333; border: 1px solid #ddd;">Subject</th>
+                            <th style="padding: 0.6rem 0.75rem; font-weight: 600; color: #333; border: 1px solid #ddd;">Saved By</th>
+                            <th style="padding: 0.6rem 0.75rem; font-weight: 600; color: #333; border: 1px solid #ddd;">Modified Date</th>
+                            <th style="padding: 0.6rem 0.75rem; font-weight: 600; color: #333; border: 1px solid #ddd;">For</th>
+                            <th style="padding: 0.6rem 0.75rem; font-weight: 600; color: #333; border: 1px solid #ddd;">Beginning Date</th>
+                            <th style="padding: 0.6rem 0.75rem; font-weight: 600; color: #333; border: 1px solid #ddd;">Ending Date</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for announcement in recent_announcements %}
+                        <tr>
+                            <td style="padding: 0.6rem 0.75rem; border: 1px solid #ddd;">
+                                <a href="#" style="color: #0f6cbf; text-decoration: none;">{{ announcement.title }}</a>
+                            </td>
+                            <td style="padding: 0.6rem 0.75rem; color: #444; border: 1px solid #ddd;">{{ announcement.section.teacher.user.get_full_name|upper }}</td>
+                            <td style="padding: 0.6rem 0.75rem; color: #444; border: 1px solid #ddd;">{{ announcement.upload_date|date:"M d, Y, g:i a" }}</td>
+                            <td style="padding: 0.6rem 0.75rem; color: #444; border: 1px solid #ddd;">site</td>
+                            <td style="padding: 0.6rem 0.75rem; color: #444; border: 1px solid #ddd;">{{ announcement.upload_date|date:"M d, Y, g:i a" }}</td>
+                            <td style="padding: 0.6rem 0.75rem; color: #444; border: 1px solid #ddd;">-</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
             </div>
-        </div>
-    </div>
-    <div class="col-md-4">
-        <div class="content-card">
-            <div class="card-header">Announcements</div>
-            <div class="card-body text-center">
-                <h3>{{ total_announcements|default:12 }}</h3>
+        {% else %}
+            <div style="padding: 2.5rem; text-align: center; background: #f9f9f9; border: 1px solid #ddd;">
+                <i class="fas fa-inbox" style="font-size: 2.5rem; margin-bottom: 1rem; color: #ccc;"></i>
+                <p class="mb-0" style="font-size: 0.9rem; color: #777;">No recent announcements</p>
             </div>
-        </div>
+        {% endif %}
     </div>
-</div>
 
-<!-- Recent Activity -->
-<div class="content-card">
-    <div class="card-header">
-        Recent Activity
-    </div>
-    <div class="card-body">
-        <ul class="list-unstyled mb-0">
-            <li class="py-1"><small class="text-muted">Today</small> - Assignment 3 due date reminder posted</li>
-            <li class="py-1"><small class="text-muted">Yesterday</small> - New resource uploaded: Lecture Notes Chapter 5</li>
-            <li class="py-1"><small class="text-muted">2 days ago</small> - Quiz 2 results published</li>
-            <li class="py-1"><small class="text-muted">3 days ago</small> - Discussion forum: Mid-term preparation opened</li>
-        </ul>
+    <!-- Calendar -->
+    <div style="margin-bottom: 1.5rem;">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem;">
+            <h4 style="color: #333; font-size: 1rem; font-weight: 700; margin: 0; text-transform: uppercase;">Calendar</h4>
+            <a href="{% url 'courses:section_calendar' section.id %}" style="color: #0f6cbf; font-size: 0.85rem; text-decoration: none; text-transform: uppercase;">Link</a>
+        </div>
+        <div style="padding: 2.5rem; text-align: center; background: #f9f9f9; border: 1px solid #ddd;">
+            <i class="far fa-calendar-alt" style="font-size: 3rem; color: #ccc; margin-bottom: 1rem;"></i>
+            <p class="mb-0" style="color: #777; font-size: 0.9rem;">Calendar integration coming soon</p>
+        </div>
     </div>
 </div>
 {% endblock %}

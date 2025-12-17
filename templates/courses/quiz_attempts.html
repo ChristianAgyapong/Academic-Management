@@ -1,0 +1,436 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Quiz Attempts - {{ quiz.title }}{% endblock %}
+
+{% block content %}
+<div class="container mt-4 mb-5">
+    <div class="row">
+        <div class="col-md-12">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <div>
+                    <h2 class="page-title">Quiz Attempts</h2>
+                    <p class="course-info">{{ section.course.code }} - {{ section.course.name }} ({{ section.semester }})</p>
+                </div>
+                <a href="{% url 'courses:teacher_assignments' section.id %}" class="btn btn-back">
+                    <i class="fas fa-arrow-left"></i> Back
+                </a>
+            </div>
+
+            <div class="card quiz-info-card mb-4">
+                <div class="card-header quiz-header">
+                    <h5 class="mb-0"><i class="fas fa-question-circle"></i> {{ quiz.title }}</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-7">
+                            <p class="mb-2"><strong>Description:</strong></p>
+                            <p class="text-muted">{{ quiz.description|default:"No description provided" }}</p>
+                        </div>
+                        <div class="col-md-5">
+                            <div class="quiz-details">
+                                <p class="mb-2"><strong>Duration:</strong> <span class="badge badge-info-custom">{{ quiz.time_limit|default:"Unlimited" }} minutes</span></p>
+                                <p class="mb-2"><strong>Max Attempts:</strong> <span class="badge badge-warning-custom">{{ quiz.max_attempts }}</span></p>
+                                <p class="mb-0"><strong>Passing Score:</strong> <span class="badge badge-success-custom">{{ quiz.passing_score }}%</span></p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="row mb-4">
+                <div class="col-md-3">
+                    <div class="stat-card">
+                        <div class="stat-icon total">
+                            <i class="fas fa-users"></i>
+                        </div>
+                        <div class="stat-content">
+                            <h3>{{ attempts.count }}</h3>
+                            <p>Total Attempts</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="stat-card">
+                        <div class="stat-icon avg">
+                            <i class="fas fa-chart-line"></i>
+                        </div>
+                        <div class="stat-content">
+                            <h3>{{ average_score|floatformat:1|default:"N/A" }}%</h3>
+                            <p>Average Score</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="stat-card">
+                        <div class="stat-icon high">
+                            <i class="fas fa-arrow-up"></i>
+                        </div>
+                        <div class="stat-content">
+                            <h3>{{ highest_score|floatformat:1|default:"N/A" }}%</h3>
+                            <p>Highest Score</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="stat-card">
+                        <div class="stat-icon low">
+                            <i class="fas fa-arrow-down"></i>
+                        </div>
+                        <div class="stat-content">
+                            <h3>{{ lowest_score|floatformat:1|default:"N/A" }}%</h3>
+                            <p>Lowest Score</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card attempts-card">
+                <div class="card-header table-header">
+                    <h5 class="mb-0"><i class="fas fa-list"></i> Student Attempts</h5>
+                </div>
+                <div class="card-body p-0">
+                    {% if attempts %}
+                    <div class="table-responsive">
+                        <table class="table table-hover attempts-table mb-0">
+                            <thead>
+                                <tr>
+                                    <th>Student Name</th>
+                                    <th>Student ID</th>
+                                    <th>Attempt Date</th>
+                                    <th>Score</th>
+                                    <th>Status</th>
+                                    <th>Time Taken</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for attempt in attempts %}
+                                <tr>
+                                    <td>
+                                        <div class="student-info">
+                                            <div class="student-avatar">
+                                                <i class="fas fa-user"></i>
+                                            </div>
+                                            <strong>{{ attempt.student.profile.user.get_full_name }}</strong>
+                                        </div>
+                                    </td>
+                                    <td><span class="student-id-badge">{{ attempt.student.student_id }}</span></td>
+                                    <td>
+                                        <span class="date-display">{{ attempt.start_time|date:"M d, Y" }}</span><br>
+                                        <small class="time-display">{{ attempt.start_time|date:"h:i A" }}</small>
+                                    </td>
+                                    <td>
+                                        <span class="score-badge {% if attempt.score >= quiz.passing_score %}score-passing{% else %}score-failing{% endif %}">
+                                            {{ attempt.score|floatformat:1 }}%
+                                        </span>
+                                    </td>
+                                    <td>
+                                        {% if attempt.is_completed %}
+                                        <span class="badge badge-completed"><i class="fas fa-check-circle me-1"></i>Completed</span>
+                                        {% else %}
+                                        <span class="badge badge-in-progress"><i class="fas fa-clock me-1"></i>In Progress</span>
+                                        {% endif %}
+                                    </td>
+                                    <td><span class="time-taken-badge">{{ attempt.time_taken|default:"N/A" }} min</span></td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    {% else %}
+                    <div class="empty-state">
+                        <i class="fas fa-inbox"></i>
+                        <h4>No Attempts Yet</h4>
+                        <p>Students haven't attempted this quiz yet.</p>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    body { 
+        background-color: #f5f7fa; 
+    }
+    
+    .page-title { 
+        color: #2d3748; 
+        font-size: 28px; 
+        font-weight: 700; 
+        margin-bottom: 8px; 
+    }
+    
+    .course-info { 
+        color: #718096; 
+        font-size: 14px; 
+        margin-bottom: 0; 
+    }
+    
+    .btn-back { 
+        background-color: #ffffff; 
+        border: 1px solid #cbd5e0; 
+        color: #4a5568; 
+        padding: 10px 20px; 
+        border-radius: 8px; 
+        font-size: 14px; 
+        font-weight: 500;
+        transition: all 0.3s ease; 
+        text-decoration: none;
+    }
+    
+    .btn-back:hover { 
+        background-color: #edf2f7; 
+        border-color: #a0aec0; 
+        color: #2d3748; 
+        transform: translateY(-1px);
+        box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    }
+    
+    .quiz-info-card, .attempts-card { 
+        border: none;
+        border-radius: 12px; 
+        background-color: #ffffff; 
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08), 0 1px 2px rgba(0, 0, 0, 0.06); 
+        overflow: hidden;
+    }
+    
+    .quiz-header { 
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: #ffffff; 
+        border-bottom: none; 
+        padding: 20px 24px; 
+    }
+    
+    .quiz-header h5 { 
+        font-size: 18px; 
+        font-weight: 600; 
+        margin: 0;
+    }
+    
+    .card-body {
+        padding: 24px;
+    }
+    
+    .card-body p {
+        color: #4a5568;
+        line-height: 1.6;
+    }
+    
+    .card-body strong {
+        color: #2d3748;
+        font-weight: 600;
+    }
+    
+    /* Stat Cards */
+    .stat-card { 
+        background: linear-gradient(135deg, #ffffff 0%, #f7fafc 100%);
+        border: 1px solid #e2e8f0; 
+        border-radius: 12px; 
+        padding: 24px; 
+        display: flex; 
+        align-items: center; 
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06); 
+        transition: all 0.3s ease; 
+        height: 100%;
+    }
+    
+    .stat-card:hover { 
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1); 
+        transform: translateY(-4px);
+        border-color: #cbd5e0;
+    }
+    
+    .stat-icon { 
+        width: 64px; 
+        height: 64px; 
+        border-radius: 12px; 
+        display: flex; 
+        align-items: center; 
+        justify-content: center; 
+        font-size: 26px; 
+        margin-right: 20px; 
+        flex-shrink: 0;
+    }
+    
+    .stat-icon.total { 
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: #ffffff;
+        box-shadow: 0 4px 8px rgba(102, 126, 234, 0.3);
+    }
+    
+    .stat-icon.avg { 
+        background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+        color: #ffffff;
+        box-shadow: 0 4px 8px rgba(240, 147, 251, 0.3);
+    }
+    
+    .stat-icon.high { 
+        background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+        color: #ffffff;
+        box-shadow: 0 4px 8px rgba(79, 172, 254, 0.3);
+    }
+    
+    .stat-icon.low { 
+        background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%);
+        color: #ffffff;
+        box-shadow: 0 4px 8px rgba(67, 233, 123, 0.3);
+    }
+    
+    .stat-content h3 { 
+        font-size: 32px; 
+        font-weight: 700; 
+        color: #2d3748; 
+        margin-bottom: 4px; 
+        line-height: 1;
+    }
+    
+    .stat-content p { 
+        font-size: 14px; 
+        color: #718096; 
+        margin-bottom: 0; 
+        font-weight: 500;
+    }
+    
+    /* Table Styling */
+    .table-header { 
+        background: linear-gradient(135deg, #f7fafc 0%, #edf2f7 100%);
+        border-bottom: 2px solid #e2e8f0; 
+        padding: 18px 24px; 
+    }
+    
+    .table-header h5 { 
+        font-size: 16px; 
+        font-weight: 600; 
+        color: #2d3748; 
+        margin: 0;
+    }
+    
+    .attempts-table { 
+        font-size: 14px; 
+        margin-bottom: 0;
+    }
+    
+    .attempts-table thead { 
+        background: linear-gradient(135deg, #f7fafc 0%, #edf2f7 100%);
+    }
+    
+    .attempts-table thead th { 
+        font-weight: 600; 
+        color: #4a5568; 
+        padding: 14px 20px; 
+        border: none; 
+        font-size: 12px; 
+        text-transform: uppercase; 
+        letter-spacing: 0.8px; 
+        border-bottom: 2px solid #e2e8f0;
+    }
+    
+    .attempts-table tbody td { 
+        padding: 18px 20px; 
+        vertical-align: middle; 
+        color: #2d3748; 
+        border-bottom: 1px solid #f0f4f8; 
+    }
+    
+    .attempts-table tbody tr { 
+        transition: all 0.2s ease;
+        background-color: #ffffff;
+    }
+    
+    .attempts-table tbody tr:hover { 
+        background: linear-gradient(90deg, #f7fafc 0%, #ffffff 100%);
+        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.04);
+        transform: translateX(2px);
+    }
+    
+    .student-info { 
+        display: flex; 
+        align-items: center; 
+    }
+    
+    .student-info i {
+        font-size: 20px;
+        color: #667eea;
+        margin-right: 10px;
+    }
+    
+    .student-info strong {
+        color: #2d3748;
+        font-weight: 600;
+    }
+    
+    /* Score Badge */
+    .score-badge { 
+        padding: 6px 14px; 
+        border-radius: 20px; 
+        font-weight: 600; 
+        font-size: 13px; 
+        display: inline-block;
+        min-width: 60px;
+        text-align: center;
+    }
+    
+    .score-badge.passing { 
+        background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%);
+        color: #ffffff;
+        box-shadow: 0 2px 4px rgba(67, 233, 123, 0.3);
+    }
+    
+    .score-badge.failing { 
+        background: linear-gradient(135deg, #fa709a 0%, #fee140 100%);
+        color: #ffffff;
+        box-shadow: 0 2px 4px rgba(250, 112, 154, 0.3);
+    }
+    
+    /* Status Badges */
+    .badge { 
+        padding: 6px 12px; 
+        border-radius: 16px; 
+        font-size: 12px; 
+        font-weight: 600; 
+        display: inline-block;
+    }
+    
+    .badge-completed { 
+        background-color: #c6f6d5; 
+        color: #22543d; 
+    }
+    
+    .badge-pending { 
+        background-color: #feebc8; 
+        color: #7c2d12; 
+    }
+    
+    /* Empty State */
+    .empty-state { 
+        text-align: center; 
+        padding: 80px 20px; 
+        background: linear-gradient(135deg, #f7fafc 0%, #ffffff 100%);
+    }
+    
+    .empty-state i { 
+        font-size: 72px; 
+        color: #cbd5e0; 
+        margin-bottom: 24px; 
+    }
+    
+    .empty-state h4 { 
+        color: #2d3748; 
+        font-size: 20px; 
+        font-weight: 600; 
+        margin-bottom: 8px; 
+    }
+    
+    .empty-state p { 
+        color: #718096; 
+        font-size: 14px; 
+    }
+    
+    /* Text Colors */
+    .text-muted {
+        color: #a0aec0 !important;
+    }
+</style>
+{% endblock %}

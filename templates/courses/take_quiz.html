@@ -1,0 +1,1382 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{{ quiz.title }} - Take Quiz{% endblock %}
+
+{% block extra_css %}
+<style>
+    body {
+        background-color: #f4f4f4;
+    }
+    
+    .quiz-container {
+        max-width: 900px;
+        margin: 2rem auto;
+        padding: 0 20px;
+    }
+    
+    /* C.T.A Moodle Style Header */
+    .quiz-header {
+        background: white;
+        border-radius: 0;
+        padding: 1.5rem;
+        margin-bottom: 1.5rem;
+        box-shadow: 0 1px 2px rgba(0,0,0,0.1);
+        border-top: 3px solid #0066cc;
+    }
+    
+    .quiz-header h2 {
+        color: #495057;
+        margin-bottom: 0.5rem;
+        font-size: 1.5rem;
+        font-weight: 400;
+    }
+    
+    .quiz-header .description {
+        color: #6c757d;
+        font-size: 0.9rem;
+        margin-top: 0.5rem;
+    }
+    
+    /* Return Button */
+    .return-button {
+        display: inline-block;
+        padding: 0.4rem 0.8rem;
+        background: #f8f9fa;
+        border: 1px solid #dee2e6;
+        border-radius: 4px;
+        color: #495057;
+        text-decoration: none;
+        font-size: 0.875rem;
+        margin-bottom: 1rem;
+    }
+    
+    .return-button:hover {
+        background: #e9ecef;
+        color: #495057;
+    }
+    
+    /* Part Header */
+    .part-header {
+        background: white;
+        padding: 1rem 1.5rem;
+        margin-bottom: 1.5rem;
+        border-left: 4px solid #0066cc;
+        box-shadow: 0 1px 2px rgba(0,0,0,0.1);
+    }
+    
+    .part-title {
+        color: #495057;
+        font-weight: 600;
+        font-size: 1.1rem;
+        margin: 0;
+    }
+    
+    .part-points {
+        display: inline-block;
+        background: #6c757d;
+        color: white;
+        padding: 0.2rem 0.6rem;
+        border-radius: 12px;
+        font-size: 0.75rem;
+        font-weight: 600;
+        margin-left: 0.5rem;
+    }
+    
+    /* Question Card */
+    .question-card {
+        background: white;
+        border-radius: 0;
+        padding: 0;
+        margin-bottom: 1.5rem;
+        box-shadow: 0 1px 2px rgba(0,0,0,0.1);
+        border: 1px solid #dee2e6;
+    }
+    
+    .question-header {
+        background: #f8f9fa;
+        padding: 0.75rem 1.5rem;
+        border-bottom: 1px solid #dee2e6;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+    
+    .question-number {
+        color: #495057;
+        font-weight: 600;
+        font-size: 0.9rem;
+    }
+    
+    .question-points {
+        color: #6c757d;
+        font-size: 0.85rem;
+    }
+    
+    .question-content {
+        padding: 1.5rem;
+    }
+    
+    .question-text {
+        color: #212529;
+        font-size: 0.95rem;
+        line-height: 1.6;
+        margin-bottom: 1.5rem;
+    }
+    
+    /* Choices */
+    .choices-container {
+        margin-top: 1rem;
+    }
+    
+    .choice-option {
+        display: flex;
+        align-items: flex-start;
+        padding: 0.5rem 0;
+        margin-bottom: 0.5rem;
+    }
+    
+    .choice-option input[type="radio"] {
+        margin-right: 0.75rem;
+        margin-top: 0.25rem;
+        width: 18px;
+        height: 18px;
+        cursor: pointer;
+        flex-shrink: 0;
+    }
+    
+    .choice-option label {
+        cursor: pointer;
+        margin: 0;
+        color: #212529;
+        font-size: 0.9rem;
+        line-height: 1.5;
+    }
+    
+    .choice-letter {
+        font-weight: 600;
+        margin-right: 0.5rem;
+    }
+    
+    /* Fill in Blank */
+    .fill-blank-input {
+        width: 100%;
+        padding: 0.5rem;
+        border: 1px solid #ced4da;
+        border-radius: 4px;
+        font-size: 0.9rem;
+        color: #495057;
+    }
+    
+    .fill-blank-input:focus {
+        outline: none;
+        border-color: #80bdff;
+        box-shadow: 0 0 0 0.2rem rgba(0,123,255,.25);
+    }
+    
+    /* Submit Section */
+    .submit-section {
+        background: white;
+        border-radius: 0;
+        padding: 1.5rem;
+        box-shadow: 0 1px 2px rgba(0,0,0,0.1);
+        text-align: center;
+        border: 1px solid #dee2e6;
+    }
+    
+    .btn-submit-quiz {
+        background: #0066cc;
+        color: white;
+        border: none;
+        padding: 0.5rem 2rem;
+        border-radius: 4px;
+        font-size: 0.95rem;
+        font-weight: 400;
+        cursor: pointer;
+        transition: background 0.2s;
+    }
+    
+    .btn-submit-quiz:hover {
+        background: #0056b3;
+    }
+    
+    .btn-cancel {
+        background: #6c757d;
+        color: white;
+        border: none;
+        padding: 0.5rem 1.5rem;
+        border-radius: 4px;
+        font-size: 0.95rem;
+        cursor: pointer;
+        margin-left: 0.5rem;
+        text-decoration: none;
+        display: inline-block;
+    }
+    
+    .btn-cancel:hover {
+        background: #5a6268;
+        color: white;
+    }
+    
+    .alert-info {
+        background: #d1ecf1;
+        border: 1px solid #bee5eb;
+        padding: 1rem;
+        margin-bottom: 1.5rem;
+        border-radius: 4px;
+        color: #0c5460;
+        font-size: 0.9rem;
+    }
+    
+    .choice-option {
+        border: 2px solid #e2e8f0;
+        padding: 1rem;
+        margin-bottom: 0.75rem;
+        border-radius: 6px;
+        cursor: pointer;
+        transition: all 0.2s;
+    }
+    
+    .choice-option:hover {
+        border-color: #667eea;
+        background: #f7fafc;
+    }
+    
+    .choice-option input[type="radio"] {
+        margin-right: 1rem;
+        width: 20px;
+        height: 20px;
+        cursor: pointer;
+    }
+    
+    .choice-option label {
+        cursor: pointer;
+        margin: 0;
+        color: #2d3748;
+        flex-grow: 1;
+    }
+    
+    .fill-blank-input {
+        width: 100%;
+        padding: 0.75rem;
+        border: 2px solid #e2e8f0;
+        border-radius: 6px;
+        font-size: 1rem;
+        color: #2d3748;
+        transition: border-color 0.2s;
+    }
+    
+    .fill-blank-input:focus {
+        outline: none;
+        border-color: #667eea;
+    }
+    
+    .submit-section {
+        background: white;
+        border-radius: 8px;
+        padding: 2rem;
+        box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        text-align: center;
+    }
+    
+    .btn-submit-quiz {
+        background: #667eea;
+        color: white;
+        border: none;
+        padding: 0.75rem 3rem;
+        border-radius: 6px;
+        font-size: 1.1rem;
+        font-weight: 600;
+        cursor: pointer;
+        transition: background 0.2s;
+    }
+    
+    .btn-submit-quiz:hover {
+        background: #5568d3;
+    }
+    
+    .btn-cancel {
+        background: #e2e8f0;
+        color: #4a5568;
+        border: none;
+        padding: 0.75rem 2rem;
+        border-radius: 6px;
+        font-size: 1rem;
+        font-weight: 500;
+        cursor: pointer;
+        margin-left: 1rem;
+        text-decoration: none;
+        display: inline-block;
+    }
+    
+    .btn-cancel:hover {
+        background: #cbd5e0;
+        color: #4a5568;
+    }
+    
+    .timer-warning {
+        background: #fff3cd;
+        border-left: 4px solid #ffc107;
+        padding: 1rem;
+        margin-bottom: 1.5rem;
+        border-radius: 4px;
+        color: #856404;
+    }
+    
+    .alert-info {
+        background: #d1ecf1;
+        border-left: 4px solid #17a2b8;
+        padding: 1rem;
+        margin-bottom: 1.5rem;
+        border-radius: 4px;
+        color: #0c5460;
+    }
+    
+    /* Timer Display */
+    .timer-container {
+        position: sticky;
+        top: 0;
+        z-index: 1000;
+        background: white;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+        margin-bottom: 1.5rem;
+        border-radius: 8px;
+        overflow: hidden;
+    }
+    
+    .timer-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 1rem 1.5rem;
+        transition: background-color 0.3s ease;
+    }
+    
+    .timer-header.time-good {
+        background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+        color: white;
+    }
+    
+    .timer-header.time-warning {
+        background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+        color: white;
+    }
+    
+    .timer-header.time-critical {
+        background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+        color: white;
+        animation: pulse 1s infinite;
+    }
+    
+    @keyframes pulse {
+        0%, 100% { opacity: 1; }
+        50% { opacity: 0.85; }
+    }
+    
+    .timer-section {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+    
+    .timer-label {
+        font-size: 0.875rem;
+        font-weight: 500;
+        opacity: 0.9;
+    }
+    
+    .timer-value {
+        font-size: 1.5rem;
+        font-weight: 700;
+        font-family: 'Courier New', monospace;
+    }
+    
+    .timer-icon {
+        font-size: 1.5rem;
+        margin-right: 0.5rem;
+    }
+    
+    .progress-bar-container {
+        height: 6px;
+        background: rgba(255, 255, 255, 0.3);
+        overflow: hidden;
+    }
+    
+    .progress-bar {
+        height: 100%;
+        transition: width 1s linear, background-color 0.3s ease;
+    }
+    
+    .progress-bar.time-good {
+        background: #10b981;
+    }
+    
+    .progress-bar.time-warning {
+        background: #f59e0b;
+    }
+    
+    .progress-bar.time-critical {
+        background: #ef4444;
+    }
+
+    /* Question Navigation Styles */
+    .quiz-progress {
+        background: white;
+        border: 1px solid #dee2e6;
+        border-radius: 8px;
+        padding: 1.5rem;
+        margin-bottom: 1.5rem;
+        box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    }
+
+    .progress-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 1rem;
+    }
+
+    .progress-title {
+        font-size: 1rem;
+        font-weight: 600;
+        color: #2d3748;
+    }
+
+    .progress-stats {
+        display: flex;
+        gap: 1.5rem;
+        font-size: 0.9rem;
+    }
+
+    .stat-item {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    .stat-answered {
+        color: #10b981;
+        font-weight: 600;
+    }
+
+    .stat-unanswered {
+        color: #6b7280;
+        font-weight: 600;
+    }
+
+    .question-indicators {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.5rem;
+        margin-top: 1rem;
+    }
+
+    .question-indicator {
+        width: 40px;
+        height: 40px;
+        border: 2px solid #e2e8f0;
+        border-radius: 6px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: 600;
+        font-size: 0.9rem;
+        cursor: pointer;
+        transition: all 0.2s;
+        background: white;
+        color: #6b7280;
+    }
+
+    .question-indicator:hover {
+        border-color: #667eea;
+        transform: translateY(-2px);
+    }
+
+    .question-indicator.current {
+        border-color: #667eea;
+        background: #667eea;
+        color: white;
+        box-shadow: 0 4px 6px rgba(102, 126, 234, 0.3);
+    }
+
+    .question-indicator.answered {
+        border-color: #10b981;
+        background: #d1fae5;
+        color: #047857;
+    }
+
+    .question-indicator.answered.current {
+        border-color: #667eea;
+        background: #667eea;
+        color: white;
+    }
+
+    .question-indicator i {
+        font-size: 0.75rem;
+        margin-left: 0.25rem;
+    }
+
+    .navigation-buttons {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-top: 2rem;
+        padding: 1.5rem;
+        background: white;
+        border: 1px solid #dee2e6;
+        border-radius: 8px;
+    }
+
+    .btn-nav {
+        padding: 0.75rem 2rem;
+        border-radius: 6px;
+        font-size: 1rem;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.2s;
+        border: none;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    .btn-previous {
+        background: #f3f4f6;
+        color: #4b5563;
+    }
+
+    .btn-previous:hover:not(:disabled) {
+        background: #e5e7eb;
+    }
+
+    .btn-previous:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+    }
+
+    .btn-next {
+        background: #667eea;
+        color: white;
+    }
+
+    .btn-next:hover {
+        background: #5568d3;
+    }
+
+    .btn-submit-final {
+        background: #10b981;
+        color: white;
+    }
+
+    .btn-submit-final:hover {
+        background: #059669;
+    }
+
+    .question-card {
+        display: none;
+    }
+
+    .question-card.active {
+        display: block;
+    }
+
+    .current-question-info {
+        text-align: center;
+        color: #6b7280;
+        font-size: 0.9rem;
+    }
+
+    /* Question List Dropdown */
+    .stat-item {
+        position: relative;
+        cursor: pointer;
+        padding: 0.5rem 0.75rem;
+        border-radius: 6px;
+        transition: background 0.2s;
+    }
+
+    .stat-item:hover {
+        background: #f3f4f6;
+    }
+
+    .question-list-dropdown {
+        position: absolute;
+        top: 100%;
+        right: 0;
+        margin-top: 0.5rem;
+        background: white;
+        border: 2px solid #e2e8f0;
+        border-radius: 8px;
+        box-shadow: 0 10px 25px rgba(0, 0, 0, 0.15);
+        min-width: 280px;
+        max-height: 400px;
+        overflow-y: auto;
+        z-index: 1000;
+        display: none;
+    }
+
+    .question-list-dropdown.show {
+        display: block;
+        animation: dropdownSlide 0.2s ease-out;
+    }
+
+    @keyframes dropdownSlide {
+        from {
+            opacity: 0;
+            transform: translateY(-10px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    .dropdown-header {
+        padding: 1rem;
+        border-bottom: 2px solid #e2e8f0;
+        font-weight: 600;
+        color: #2d3748;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        background: #f7fafc;
+    }
+
+    .dropdown-close {
+        cursor: pointer;
+        color: #6b7280;
+        font-size: 1.2rem;
+        transition: color 0.2s;
+    }
+
+    .dropdown-close:hover {
+        color: #ef4444;
+    }
+
+    .question-list {
+        padding: 0.5rem;
+    }
+
+    .question-list-item {
+        padding: 0.75rem 1rem;
+        margin-bottom: 0.25rem;
+        border-radius: 6px;
+        cursor: pointer;
+        transition: all 0.2s;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        border: 1px solid transparent;
+    }
+
+    .question-list-item:hover {
+        background: #f7fafc;
+        border-color: #667eea;
+        transform: translateX(4px);
+    }
+
+    .question-list-item.current-item {
+        background: #ede9fe;
+        border-color: #667eea;
+        font-weight: 600;
+    }
+
+    .question-list-item.disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+    }
+
+    .question-list-item.disabled:hover {
+        background: transparent;
+        border-color: transparent;
+        transform: none;
+    }
+
+    .question-list-text {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        flex-grow: 1;
+    }
+
+    .question-list-number {
+        width: 32px;
+        height: 32px;
+        border-radius: 6px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: 700;
+        font-size: 0.9rem;
+    }
+
+    .question-list-item.answered-item .question-list-number {
+        background: #d1fae5;
+        color: #047857;
+        border: 2px solid #10b981;
+    }
+
+    .question-list-item.unanswered-item .question-list-number {
+        background: #f3f4f6;
+        color: #6b7280;
+        border: 2px solid #d1d5db;
+    }
+
+    .question-list-status {
+        font-size: 0.85rem;
+        color: #6b7280;
+    }
+
+    .no-questions-msg {
+        padding: 2rem 1rem;
+        text-align: center;
+        color: #9ca3af;
+        font-size: 0.9rem;
+    }
+
+    .stat-item .fas {
+        pointer-events: none;
+    }
+
+    /* Loading Overlay */
+    .question-loading-overlay {
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: rgba(255, 255, 255, 0.95);
+        display: none;
+        align-items: center;
+        justify-content: center;
+        z-index: 9999;
+        backdrop-filter: blur(4px);
+    }
+
+    .question-loading-overlay.show {
+        display: flex;
+    }
+
+    .loading-content {
+        text-align: center;
+        animation: fadeInScale 0.3s ease-out;
+    }
+
+    @keyframes fadeInScale {
+        from {
+            opacity: 0;
+            transform: scale(0.9);
+        }
+        to {
+            opacity: 1;
+            transform: scale(1);
+        }
+    }
+
+    .loading-spinner {
+        width: 60px;
+        height: 60px;
+        border: 4px solid #e2e8f0;
+        border-top-color: #667eea;
+        border-radius: 50%;
+        animation: spin 0.8s linear infinite;
+        margin: 0 auto 1rem;
+    }
+
+    @keyframes spin {
+        to { transform: rotate(360deg); }
+    }
+
+    .loading-text {
+        color: #4b5563;
+        font-size: 1rem;
+        font-weight: 600;
+        margin-top: 1rem;
+    }
+
+    .loading-subtext {
+        color: #9ca3af;
+        font-size: 0.875rem;
+        margin-top: 0.5rem;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<!-- Loading Overlay -->
+<div class="question-loading-overlay" id="questionLoader">
+    <div class="loading-content">
+        <div class="loading-spinner"></div>
+        <div class="loading-text">Loading Question...</div>
+        <div class="loading-subtext">Please wait</div>
+    </div>
+</div>
+
+<div class="quiz-container">
+    <!-- Return Button -->
+    <a href="{% url 'courses:section_tests' section.id %}" class="return-button">
+        Return to Assessment List
+    </a>
+    
+    <!-- Quiz Header -->
+    <div class="quiz-header">
+        <h2>{{ quiz.title }}</h2>
+        {% if quiz.description %}
+        <p class="description">{{ quiz.description }}</p>
+        {% endif %}
+        {% if not quiz.allow_backtrack %}
+        <div class="alert-info" style="margin-top: 1rem;">
+            <i class="fas fa-info-circle"></i> <strong>Note:</strong> You cannot go back to previous questions once you click Next. Please review your answers carefully before proceeding.
+        </div>
+        {% endif %}
+    </div>
+
+    <!-- Timer Display -->
+    {% if quiz.time_limit %}
+    <div class="timer-container">
+        <div class="timer-header time-good" id="timerHeader">
+            <div class="timer-section">
+                <i class="fas fa-clock timer-icon"></i>
+                <div>
+                    <div class="timer-label">Time Elapsed</div>
+                    <div class="timer-value" id="timeElapsed">00:00</div>
+                </div>
+            </div>
+            <div class="timer-section">
+                <div style="text-align: right;">
+                    <div class="timer-label">Time Remaining</div>
+                    <div class="timer-value" id="timeRemaining">{{ quiz.time_limit }}:00</div>
+                </div>
+                <i class="fas fa-hourglass-half timer-icon"></i>
+            </div>
+        </div>
+        <div class="progress-bar-container">
+            <div class="progress-bar time-good" id="progressBar" style="width: 100%;"></div>
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- Part Header -->
+    <div class="part-header">
+        <span class="part-title">Part 1 of 1</span>
+        <span class="part-points">{{ quiz.total_points }} Points</span>
+    </div>
+
+    <!-- Quiz Progress Tracker -->
+    <div class="quiz-progress">
+        <div class="progress-header">
+            <div class="progress-title">
+                <i class="fas fa-list-check"></i> Quiz Progress
+            </div>
+            <div class="progress-stats">
+                <div class="stat-item" onclick="toggleQuestionList('answered')" title="Click to see answered questions">
+                    <i class="fas fa-check-circle stat-answered"></i>
+                    <span class="stat-answered"><span id="answeredCount">0</span> Answered</span>
+                    <div class="question-list-dropdown" id="answeredDropdown">
+                        <div class="dropdown-header">
+                            <span><i class="fas fa-check-circle" style="color: #10b981;"></i> Answered Questions</span>
+                            <span class="dropdown-close" onclick="event.stopPropagation(); closeAllDropdowns();">×</span>
+                        </div>
+                        <div class="question-list" id="answeredList">
+                            <div class="no-questions-msg">No questions answered yet</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="stat-item" onclick="toggleQuestionList('unanswered')" title="Click to see unanswered questions">
+                    <i class="fas fa-circle stat-unanswered"></i>
+                    <span class="stat-unanswered"><span id="unansweredCount">{{ questions.count }}</span> Unanswered</span>
+                    <div class="question-list-dropdown" id="unansweredDropdown">
+                        <div class="dropdown-header">
+                            <span><i class="fas fa-circle" style="color: #6b7280;"></i> Unanswered Questions</span>
+                            <span class="dropdown-close" onclick="event.stopPropagation(); closeAllDropdowns();">×</span>
+                        </div>
+                        <div class="question-list" id="unansweredList">
+                            <div class="no-questions-msg">All questions answered!</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="question-indicators" id="questionIndicators">
+            {% for question in questions %}
+            <div class="question-indicator" 
+                 data-question="{{ forloop.counter0 }}"
+                 onclick="{% if quiz.allow_backtrack %}goToQuestion({{ forloop.counter0 }}){% endif %}"
+                 style="{% if not quiz.allow_backtrack %}cursor: default;{% endif %}">
+                {{ forloop.counter }}
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+
+    <!-- Quiz Form -->
+    <form method="post" id="quizForm">
+        {% csrf_token %}
+        
+        {% for question in questions %}
+        <div class="question-card" data-question-index="{{ forloop.counter0 }}" data-question-id="{{ question.id }}">
+            <div class="question-header">
+                <span class="question-number">Question {{ forloop.counter }} of {{ questions.count }}</span>
+                <span class="question-points">{{ question.points }} Point{{ question.points|floatformat:0|pluralize }}</span>
+            </div>
+            
+            <div class="question-content">
+                <div class="question-text">{{ question.question_text }}</div>
+                
+                {% if question.question_type == 'fill_in_blank' %}
+                    <!-- Fill in the Blank -->
+                    <div class="choices-container">
+                        <input type="text" 
+                               name="question_{{ question.id }}" 
+                               class="fill-blank-input"
+                               placeholder="Type your answer here..."
+                               required>
+                    </div>
+                    
+                {% else %}
+                    <!-- Multiple Choice or True/False -->
+                    <div class="choices-container">
+                        {% for choice in question.choices.all %}
+                        <div class="choice-option">
+                            <input type="radio" 
+                                   name="question_{{ question.id }}" 
+                                   id="choice_{{ choice.id }}"
+                                   value="{{ choice.id }}"
+                                   required>
+                            <label for="choice_{{ choice.id }}">
+                                <span class="choice-letter">
+                                    {% if forloop.counter == 1 %}A.{% elif forloop.counter == 2 %}B.{% elif forloop.counter == 3 %}C.{% elif forloop.counter == 4 %}D.{% elif forloop.counter == 5 %}E.{% elif forloop.counter == 6 %}F.{% endif %}
+                                </span>
+                                {{ choice.choice_text }}
+                            </label>
+                        </div>
+                        {% endfor %}
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+        {% endfor %}
+
+        <!-- Navigation Buttons -->
+        <div class="navigation-buttons">
+            {% if quiz.allow_backtrack %}
+            <button type="button" class="btn-nav btn-previous" id="btnPrevious" onclick="previousQuestion()">
+                <i class="fas fa-arrow-left"></i> Previous
+            </button>
+            {% else %}
+            <button type="button" class="btn-nav btn-previous" id="btnPrevious" disabled style="opacity: 0.3; cursor: not-allowed;" title="Going back to previous questions is disabled for this quiz">
+                <i class="fas fa-arrow-left"></i> Previous
+            </button>
+            {% endif %}
+            
+            <div class="current-question-info">
+                Question <span id="currentQuestionNum">1</span> of {{ questions.count }}
+            </div>
+
+            <button type="button" class="btn-nav btn-next" id="btnNext" onclick="nextQuestion()">
+                Next <i class="fas fa-arrow-right"></i>
+            </button>
+
+            <button type="submit" class="btn-nav btn-submit-final" id="btnSubmit" style="display: none;" onclick="return confirmSubmit()">
+                <i class="fas fa-paper-plane"></i> Submit Quiz
+            </button>
+        </div>
+    </form>
+</div>
+
+<script>
+    // Question Navigation System
+    let currentQuestion = 0;
+    const totalQuestions = {{ questions.count }};
+    const answeredQuestions = new Set();
+    const allowBacktrack = {{ quiz.allow_backtrack|yesno:"true,false" }};
+
+    function updateQuestionDisplay() {
+        // Hide all questions
+        document.querySelectorAll('.question-card').forEach(card => {
+            card.classList.remove('active');
+        });
+
+        // Show current question
+        const currentCard = document.querySelector(`[data-question-index="${currentQuestion}"]`);
+        if (currentCard) {
+            currentCard.classList.add('active');
+        }
+
+        // Update question number display
+        document.getElementById('currentQuestionNum').textContent = currentQuestion + 1;
+
+        // Update indicators
+        updateIndicators();
+
+        // Update navigation buttons
+        updateNavigationButtons();
+    }
+
+    function updateIndicators() {
+        const indicators = document.querySelectorAll('.question-indicator');
+        indicators.forEach((indicator, index) => {
+            indicator.classList.remove('current', 'answered');
+            
+            if (index === currentQuestion) {
+                indicator.classList.add('current');
+            }
+            
+            if (answeredQuestions.has(index)) {
+                indicator.classList.add('answered');
+                // Add checkmark icon if not already present
+                if (!indicator.querySelector('i')) {
+                    indicator.innerHTML = indicator.textContent + ' <i class="fas fa-check"></i>';
+                }
+            } else {
+                // Remove checkmark icon if present
+                const icon = indicator.querySelector('i');
+                if (icon) {
+                    indicator.innerHTML = indicator.textContent.trim().split(' ')[0];
+                }
+            }
+        });
+
+        // Update stats
+        document.getElementById('answeredCount').textContent = answeredQuestions.size;
+        document.getElementById('unansweredCount').textContent = totalQuestions - answeredQuestions.size;
+        
+        // Update question lists in dropdowns
+        updateQuestionLists();
+    }
+
+    function updateQuestionLists() {
+        const answeredList = document.getElementById('answeredList');
+        const unansweredList = document.getElementById('unansweredList');
+        
+        // Clear existing lists
+        answeredList.innerHTML = '';
+        unansweredList.innerHTML = '';
+        
+        // Build answered questions list
+        const answeredArray = Array.from(answeredQuestions).sort((a, b) => a - b);
+        if (answeredArray.length === 0) {
+            answeredList.innerHTML = '<div class="no-questions-msg">No questions answered yet</div>';
+        } else {
+            answeredArray.forEach(index => {
+                const canNavigate = allowBacktrack || index >= currentQuestion;
+                const isDisabled = !canNavigate;
+                const isCurrent = index === currentQuestion;
+                
+                const item = document.createElement('div');
+                item.className = `question-list-item answered-item ${isCurrent ? 'current-item' : ''} ${isDisabled ? 'disabled' : ''}`;
+                item.innerHTML = `
+                    <div class="question-list-text">
+                        <div class="question-list-number">${index + 1}</div>
+                        <div>
+                            <div>Question ${index + 1}</div>
+                            ${isCurrent ? '<div class="question-list-status">Current</div>' : ''}
+                            ${isDisabled ? '<div class="question-list-status">Cannot go back</div>' : ''}
+                        </div>
+                    </div>
+                    <i class="fas fa-check-circle" style="color: #10b981;"></i>
+                `;
+                
+                if (canNavigate) {
+                    item.onclick = () => {
+                        goToQuestion(index);
+                        closeAllDropdowns();
+                    };
+                }
+                
+                answeredList.appendChild(item);
+            });
+        }
+        
+        // Build unanswered questions list
+        const unansweredArray = [];
+        for (let i = 0; i < totalQuestions; i++) {
+            if (!answeredQuestions.has(i)) {
+                unansweredArray.push(i);
+            }
+        }
+        
+        if (unansweredArray.length === 0) {
+            unansweredList.innerHTML = '<div class="no-questions-msg"><i class="fas fa-check-double" style="color: #10b981; font-size: 2rem; margin-bottom: 0.5rem;"></i><br>All questions answered!</div>';
+        } else {
+            unansweredArray.forEach(index => {
+                const canNavigate = allowBacktrack || index >= currentQuestion;
+                const isDisabled = !canNavigate;
+                const isCurrent = index === currentQuestion;
+                
+                const item = document.createElement('div');
+                item.className = `question-list-item unanswered-item ${isCurrent ? 'current-item' : ''} ${isDisabled ? 'disabled' : ''}`;
+                item.innerHTML = `
+                    <div class="question-list-text">
+                        <div class="question-list-number">${index + 1}</div>
+                        <div>
+                            <div>Question ${index + 1}</div>
+                            ${isCurrent ? '<div class="question-list-status">Current</div>' : ''}
+                            ${isDisabled ? '<div class="question-list-status">Cannot go back</div>' : ''}
+                        </div>
+                    </div>
+                    <i class="fas fa-circle" style="color: #d1d5db;"></i>
+                `;
+                
+                if (canNavigate) {
+                    item.onclick = () => {
+                        goToQuestion(index);
+                        closeAllDropdowns();
+                    };
+                }
+                
+                unansweredList.appendChild(item);
+            });
+        }
+    }
+
+    function toggleQuestionList(type) {
+        const dropdown = document.getElementById(type + 'Dropdown');
+        const otherDropdown = document.getElementById(type === 'answered' ? 'unansweredDropdown' : 'answeredDropdown');
+        
+        // Close the other dropdown
+        otherDropdown.classList.remove('show');
+        
+        // Toggle current dropdown
+        dropdown.classList.toggle('show');
+        
+        // Update lists when opening
+        if (dropdown.classList.contains('show')) {
+            updateQuestionLists();
+        }
+    }
+
+    function closeAllDropdowns() {
+        document.getElementById('answeredDropdown').classList.remove('show');
+        document.getElementById('unansweredDropdown').classList.remove('show');
+    }
+
+    function updateNavigationButtons() {
+        const btnPrevious = document.getElementById('btnPrevious');
+        const btnNext = document.getElementById('btnNext');
+        const btnSubmit = document.getElementById('btnSubmit');
+
+        // Previous button
+        if (allowBacktrack) {
+            btnPrevious.disabled = currentQuestion === 0;
+        } else {
+            btnPrevious.disabled = true;
+        }
+
+        // Next/Submit buttons
+        if (currentQuestion === totalQuestions - 1) {
+            btnNext.style.display = 'none';
+            btnSubmit.style.display = 'flex';
+        } else {
+            btnNext.style.display = 'flex';
+            btnSubmit.style.display = 'none';
+        }
+    }
+
+    function showLoading(callback) {
+        const loader = document.getElementById('questionLoader');
+        loader.classList.add('show');
+        
+        // Simulate brief loading (300ms) for smooth transition
+        setTimeout(() => {
+            if (callback) callback();
+            loader.classList.remove('show');
+        }, 300);
+    }
+
+    function nextQuestion() {
+        if (currentQuestion < totalQuestions - 1) {
+            showLoading(() => {
+                currentQuestion++;
+                updateQuestionDisplay();
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            });
+        }
+    }
+
+    function previousQuestion() {
+        if (allowBacktrack && currentQuestion > 0) {
+            showLoading(() => {
+                currentQuestion--;
+                updateQuestionDisplay();
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            });
+        }
+    }
+
+    function goToQuestion(index) {
+        if (index >= 0 && index < totalQuestions) {
+            // If backtracking is disabled, only allow moving forward
+            if (!allowBacktrack && index <= currentQuestion) {
+                return;
+            }
+            showLoading(() => {
+                currentQuestion = index;
+                updateQuestionDisplay();
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            });
+        }
+    }
+
+    function checkIfAnswered(questionIndex) {
+        const questionCard = document.querySelector(`[data-question-index="${questionIndex}"]`);
+        if (!questionCard) return false;
+
+        const questionId = questionCard.dataset.questionId;
+        
+        // Check for radio buttons (multiple choice)
+        const radioInputs = questionCard.querySelectorAll(`input[type="radio"][name="question_${questionId}"]`);
+        for (let radio of radioInputs) {
+            if (radio.checked) return true;
+        }
+
+        // Check for text input (fill in blank)
+        const textInput = questionCard.querySelector(`input[type="text"][name="question_${questionId}"]`);
+        if (textInput && textInput.value.trim() !== '') return true;
+
+        return false;
+    }
+
+    function updateAnsweredStatus() {
+        // Check all questions for answers
+        for (let i = 0; i < totalQuestions; i++) {
+            if (checkIfAnswered(i)) {
+                answeredQuestions.add(i);
+            } else {
+                answeredQuestions.delete(i);
+            }
+        }
+        updateIndicators();
+    }
+
+    function confirmSubmit() {
+        const unanswered = totalQuestions - answeredQuestions.size;
+        
+        if (unanswered > 0) {
+            return confirm(`You have ${unanswered} unanswered question${unanswered > 1 ? 's' : ''}. Are you sure you want to submit?`);
+        }
+        
+        return confirm('Are you sure you want to submit this quiz? You cannot change your answers after submission.');
+    }
+
+    // Add event listeners to all inputs to track answers
+    document.addEventListener('DOMContentLoaded', function() {
+        // Initialize display
+        updateQuestionDisplay();
+        
+        // Close dropdowns when clicking outside
+        document.addEventListener('click', function(e) {
+            if (!e.target.closest('.stat-item') && !e.target.closest('.question-list-dropdown')) {
+                closeAllDropdowns();
+            }
+        });
+
+        // Listen for changes on all radio buttons and text inputs
+        const form = document.getElementById('quizForm');
+        
+        form.addEventListener('change', function(e) {
+            if (e.target.type === 'radio') {
+                updateAnsweredStatus();
+            }
+        });
+
+        form.addEventListener('input', function(e) {
+            if (e.target.type === 'text') {
+                updateAnsweredStatus();
+            }
+        });
+
+        // Keyboard navigation
+        document.addEventListener('keydown', function(e) {
+            // Prevent navigation when typing in text inputs
+            if (e.target.type === 'text') return;
+
+            if (e.key === 'ArrowRight' || e.key === 'ArrowDown') {
+                e.preventDefault();
+                nextQuestion();
+            } else if (allowBacktrack && (e.key === 'ArrowLeft' || e.key === 'ArrowUp')) {
+                e.preventDefault();
+                previousQuestion();
+            }
+        });
+    });
+</script>
+
+{% if quiz.time_limit %}
+<script>
+    // Timer functionality with visual updates
+    const totalTimeLimit = {{ quiz.time_limit }} * 60; // Convert to seconds
+    let timeRemaining = totalTimeLimit;
+    let timeElapsed = 0;
+    let timerInterval;
+    
+    function formatTime(seconds) {
+        const mins = Math.floor(seconds / 60);
+        const secs = seconds % 60;
+        return `${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
+    }
+    
+    function updateTimerDisplay() {
+        // Update time displays
+        document.getElementById('timeElapsed').textContent = formatTime(timeElapsed);
+        document.getElementById('timeRemaining').textContent = formatTime(timeRemaining);
+        
+        // Calculate percentage remaining
+        const percentRemaining = (timeRemaining / totalTimeLimit) * 100;
+        
+        // Update progress bar
+        const progressBar = document.getElementById('progressBar');
+        progressBar.style.width = percentRemaining + '%';
+        
+        // Update colors based on time remaining
+        const timerHeader = document.getElementById('timerHeader');
+        
+        if (percentRemaining > 50) {
+            // Green - plenty of time
+            timerHeader.className = 'timer-header time-good';
+            progressBar.className = 'progress-bar time-good';
+        } else if (percentRemaining > 20) {
+            // Orange - warning
+            timerHeader.className = 'timer-header time-warning';
+            progressBar.className = 'progress-bar time-warning';
+        } else {
+            // Red - critical
+            timerHeader.className = 'timer-header time-critical';
+            progressBar.className = 'progress-bar time-critical';
+        }
+    }
+    
+    function startTimer() {
+        // Initial display update
+        updateTimerDisplay();
+        
+        timerInterval = setInterval(function() {
+            timeRemaining--;
+            timeElapsed++;
+            
+            updateTimerDisplay();
+            
+            if (timeRemaining <= 0) {
+                clearInterval(timerInterval);
+                alert('Time is up! Your quiz will be submitted automatically.');
+                document.getElementById('quizForm').submit();
+            }
+        }, 1000);
+    }
+    
+    // Start timer when page loads
+    startTimer();
+    
+    // Clean up timer on page unload
+    window.addEventListener('beforeunload', function() {
+        clearInterval(timerInterval);
+    });
+    
+    // Warn user if they try to leave
+    window.addEventListener('beforeunload', function(e) {
+        e.preventDefault();
+        e.returnValue = 'Are you sure you want to leave? Your quiz progress may be lost.';
+    });
+</script>
+{% endif %}
+{% endblock %}

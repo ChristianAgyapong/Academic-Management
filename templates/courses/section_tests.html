@@ -1,330 +1,508 @@
-{% extends 'courses/section_base.html' %}
+{% extends 'base.html' %}
+{% load static %}
 
-{% block section_content %}
-    <!-- Tests and Quizzes Card -->
-    <div class="content-card">
-        <div class="d-flex align-items-center justify-content-between card-title">
-            <span>
-                <i class="fas fa-clipboard-check me-2"></i>
-                Tests & Quizzes
-            </span>
-            <a href="#" class="link-btn">
-                <i class="fas fa-link"></i> Link
+{% block title %}Tests & Quizzes - {{ section.course.name }}{% endblock %}
+
+{% block extra_css %}
+<style>
+    body {
+        background-color: #2d3748;
+    }
+    
+    .container {
+        max-width: 1200px;
+    }
+    
+    .page-header {
+        background: white;
+        border-radius: 8px;
+        padding: 1.5rem;
+        margin-bottom: 1.5rem;
+        box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    }
+    
+    .page-header h2 {
+        color: #2d3748;
+        font-size: 1.75rem;
+        font-weight: 600;
+        margin: 0;
+    }
+    
+    .page-header p {
+        color: #718096;
+        margin: 0.5rem 0 0 0;
+    }
+    
+    .section-card {
+        background: white;
+        border-radius: 8px;
+        padding: 1.5rem;
+        margin-bottom: 1.5rem;
+        box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    }
+    
+    .section-title {
+        font-size: 1.25rem;
+        font-weight: 600;
+        color: #2d3748;
+        margin-bottom: 1rem;
+        padding-bottom: 0.75rem;
+        border-bottom: 2px solid #e2e8f0;
+    }
+    
+    .quiz-item {
+        border: 1px solid #e2e8f0;
+        border-radius: 6px;
+        padding: 1.25rem;
+        margin-bottom: 1rem;
+        background: #f7fafc;
+        transition: all 0.2s ease;
+    }
+    
+    .quiz-item:hover {
+        border-color: #cbd5e0;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+    }
+    
+    .quiz-item h5 {
+        color: #2d3748;
+        font-size: 1.1rem;
+        font-weight: 600;
+        margin-bottom: 0.5rem;
+    }
+    
+    .quiz-meta {
+        display: flex;
+        gap: 1.5rem;
+        margin: 1rem 0;
+        flex-wrap: wrap;
+    }
+    
+    .meta-item {
+        display: flex;
+        align-items: center;
+        gap: 0.4rem;
+        color: #4a5568;
+        font-size: 0.875rem;
+    }
+    
+    .meta-item i {
+        color: #667eea;
+    }
+    
+    .quiz-actions {
+        display: flex;
+        gap: 0.75rem;
+        align-items: center;
+        margin-top: 1rem;
+    }
+    
+    .btn-take-quiz {
+        background: #667eea;
+        color: white;
+        border: none;
+        padding: 0.5rem 1.25rem;
+        border-radius: 5px;
+        font-weight: 500;
+        font-size: 0.9rem;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        transition: background 0.2s;
+    }
+    
+    .btn-take-quiz:hover {
+        background: #5568d3;
+        color: white;
+    }
+    
+    .btn-disabled {
+        background: #cbd5e0;
+        color: #718096;
+        cursor: not-allowed;
+    }
+    
+    .btn-disabled:hover {
+        background: #cbd5e0;
+        color: #718096;
+    }
+    
+    .status-badge {
+        padding: 0.25rem 0.75rem;
+        border-radius: 4px;
+        font-size: 0.8rem;
+        font-weight: 500;
+    }
+    
+    .badge-available {
+        background: #c6f6d5;
+        color: #22543d;
+    }
+    
+    .badge-closed {
+        background: #fed7d7;
+        color: #742a2a;
+    }
+    
+    .badge-passed {
+        background: #c6f6d5;
+        color: #22543d;
+    }
+    
+    .badge-failed {
+        background: #fed7d7;
+        color: #742a2a;
+    }
+    
+    .attempts-table {
+        margin-top: 0;
+        overflow-x: auto;
+    }
+    
+    .attempts-table table {
+        width: 100%;
+        border-collapse: collapse;
+        background: white;
+    }
+    
+    .attempts-table th {
+        background: #f7fafc;
+        padding: 0.75rem;
+        text-align: left;
+        font-weight: 600;
+        color: #2d3748;
+        border-bottom: 2px solid #e2e8f0;
+        font-size: 0.875rem;
+    }
+    
+    .attempts-table td {
+        padding: 0.75rem;
+        border-bottom: 1px solid #e2e8f0;
+        color: #4a5568;
+        font-size: 0.875rem;
+    }
+    
+    .attempts-table tr:last-child td {
+        border-bottom: none;
+    }
+    
+    .score-display {
+        font-weight: 600;
+        font-size: 1rem;
+    }
+    
+    .score-excellent {
+        color: #38a169;
+    }
+    
+    .score-good {
+        color: #3182ce;
+    }
+    
+    .score-fair {
+        color: #d69e2e;
+    }
+    
+    .score-poor {
+        color: #e53e3e;
+    }
+    
+    .empty-state {
+        text-align: center;
+        padding: 3rem 1rem;
+        color: #718096;
+    }
+    
+    .empty-state i {
+        font-size: 3rem;
+        margin-bottom: 1rem;
+        opacity: 0.3;
+        color: #a0aec0;
+    }
+    
+    .btn-back {
+        background: white;
+        color: #2d3748;
+        border: 1px solid #e2e8f0;
+        padding: 0.5rem 1rem;
+        border-radius: 5px;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        font-weight: 500;
+        transition: all 0.2s;
+    }
+    
+    .btn-back:hover {
+        background: #f7fafc;
+        color: #2d3748;
+        border-color: #cbd5e0;
+    }
+    
+    .btn-view-feedback {
+        background: transparent;
+        color: #667eea;
+        border: 1px solid #667eea;
+        padding: 0.35rem 0.75rem;
+        border-radius: 4px;
+        font-size: 0.85rem;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.4rem;
+        transition: all 0.2s;
+    }
+    
+    .btn-view-feedback:hover {
+        background: #667eea;
+        color: white;
+    }
+    
+    .best-score-info {
+        background: #edf2f7;
+        border-left: 3px solid #667eea;
+        padding: 0.75rem;
+        margin-top: 1rem;
+        border-radius: 4px;
+    }
+    
+    .best-score-info span {
+        color: #2d3748;
+        font-size: 0.9rem;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container my-4">
+    <!-- Header -->
+    <div class="page-header">
+        <div class="d-flex justify-content-between align-items-center">
+            <div>
+                <h2>Tests & Quizzes</h2>
+                <p>{{ section.course.name }} - {{ section.name }}</p>
+            </div>
+            <a href="{% url 'courses:section_detail' section.id %}" class="btn-back">
+                <i class="fas fa-arrow-left"></i>Back to Course
             </a>
         </div>
-        
-        <div class="card-content">
-            <div class="d-flex gap-3 mb-3">
-                <button class="btn btn-sm btn-outline-primary active">All Tests</button>
-                <button class="btn btn-sm btn-outline-success">Completed</button>
-                <button class="btn btn-sm btn-outline-warning">Upcoming</button>
-                <button class="btn btn-sm btn-outline-danger">Overdue</button>
-            </div>
-
-            <div class="tests-container">
-                <h4 class="h5 mb-3">Available Tests & Quizzes 
-                    <small class="text-muted">(4 items)</small>
-                </h4>
-                
-                <!-- Test Item 1 - Completed -->
-                <div class="list-item">
-                    <div class="row align-items-center">
-                        <div class="col-md-1 text-center">
-                            <i class="fas fa-clipboard-check fa-2x text-success"></i>
-                        </div>
-                        <div class="col-md-7">
-                            <div class="d-flex align-items-center mb-2">
-                                <h6 class="mb-0 me-3">Quiz 1: Introduction to Computer Architecture</h6>
-                                <span class="badge bg-success">Completed</span>
-                            </div>
-                            <p class="text-muted mb-2">
-                                Basic concepts of computer organization and architecture fundamentals.
-                            </p>
-                            <div class="row text-sm">
-                                <div class="col-sm-4">
-                                    <small class="text-muted">
-                                        <i class="fas fa-clock me-1"></i>
-                                        Duration: 30 minutes
-                                    </small>
-                                </div>
-                                <div class="col-sm-4">
-                                    <small class="text-muted">
-                                        <i class="fas fa-question-circle me-1"></i>
-                                        Questions: 15
-                                    </small>
-                                </div>
-                                <div class="col-sm-4">
-                                    <small class="text-muted">
-                                        <i class="fas fa-star me-1"></i>
-                                        Points: 50
-                                    </small>
-                                </div>
-                            </div>
-                        </div>
-                        <div class="col-md-2 text-center">
-                            <div class="h4 text-success mb-1">95/100</div>
-                            <small class="text-muted">Score</small>
-                        </div>
-                        <div class="col-md-2 text-end">
-                            <button class="btn btn-sm btn-outline-info mb-1">
-                                <i class="fas fa-eye"></i> View Results
-                            </button>
-                            <br>
-                            <small class="text-muted">Completed: Oct 28</small>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Test Item 2 - Upcoming -->
-                <div class="list-item">
-                    <div class="row align-items-center">
-                        <div class="col-md-1 text-center">
-                            <i class="fas fa-clipboard-list fa-2x text-primary"></i>
-                        </div>
-                        <div class="col-md-7">
-                            <div class="d-flex align-items-center mb-2">
-                                <h6 class="mb-0 me-3">Midterm Examination</h6>
-                                <span class="badge bg-warning text-dark">Scheduled</span>
-                            </div>
-                            <p class="text-muted mb-2">
-                                Comprehensive examination covering chapters 1-6. Includes multiple choice, short answers, and problem-solving questions.
-                            </p>
-                            <div class="row text-sm">
-                                <div class="col-sm-4">
-                                    <small class="text-muted">
-                                        <i class="fas fa-clock me-1"></i>
-                                        Duration: 2 hours
-                                    </small>
-                                </div>
-                                <div class="col-sm-4">
-                                    <small class="text-muted">
-                                        <i class="fas fa-question-circle me-1"></i>
-                                        Questions: 50
-                                    </small>
-                                </div>
-                                <div class="col-sm-4">
-                                    <small class="text-muted">
-                                        <i class="fas fa-star me-1"></i>
-                                        Points: 200
-                                    </small>
-                                </div>
-                            </div>
-                        </div>
-                        <div class="col-md-2 text-center">
-                            <div class="h5 text-warning mb-1">Nov 15</div>
-                            <small class="text-muted">2:00 PM</small>
-                        </div>
-                        <div class="col-md-2 text-end">
-                            <button class="btn btn-sm btn-primary mb-1">
-                                <i class="fas fa-book"></i> Study Guide
-                            </button>
-                            <br>
-                            <small class="text-muted">Room: LH-204</small>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Test Item 3 - Available -->
-                <div class="list-item">
-                    <div class="row align-items-center">
-                        <div class="col-md-1 text-center">
-                            <i class="fas fa-play-circle fa-2x text-info"></i>
-                        </div>
-                        <div class="col-md-7">
-                            <div class="d-flex align-items-center mb-2">
-                                <h6 class="mb-0 me-3">Quiz 2: Memory Systems</h6>
-                                <span class="badge bg-info">Available</span>
-                            </div>
-                            <p class="text-muted mb-2">
-                                Quiz covering cache memory, virtual memory, and memory hierarchy concepts.
-                            </p>
-                            <div class="row text-sm">
-                                <div class="col-sm-4">
-                                    <small class="text-muted">
-                                        <i class="fas fa-clock me-1"></i>
-                                        Duration: 45 minutes
-                                    </small>
-                                </div>
-                                <div class="col-sm-4">
-                                    <small class="text-muted">
-                                        <i class="fas fa-question-circle me-1"></i>
-                                        Questions: 20
-                                    </small>
-                                </div>
-                                <div class="col-sm-4">
-                                    <small class="text-muted">
-                                        <i class="fas fa-star me-1"></i>
-                                        Points: 75
-                                    </small>
-                                </div>
-                            </div>
-                        </div>
-                        <div class="col-md-2 text-center">
-                            <div class="h5 text-info mb-1">Due</div>
-                            <small class="text-muted">Nov 20, 11:59 PM</small>
-                        </div>
-                        <div class="col-md-2 text-end">
-                            <button class="btn btn-sm btn-success mb-1">
-                                <i class="fas fa-play"></i> Start Quiz
-                            </button>
-                            <br>
-                            <small class="text-success">2 attempts allowed</small>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Test Item 4 - Future -->
-                <div class="list-item">
-                    <div class="row align-items-center">
-                        <div class="col-md-1 text-center">
-                            <i class="fas fa-lock fa-2x text-secondary"></i>
-                        </div>
-                        <div class="col-md-7">
-                            <div class="d-flex align-items-center mb-2">
-                                <h6 class="mb-0 me-3">Final Examination</h6>
-                                <span class="badge bg-secondary">Locked</span>
-                            </div>
-                            <p class="text-muted mb-2">
-                                Comprehensive final exam covering all course materials. Will be available closer to the exam date.
-                            </p>
-                            <div class="row text-sm">
-                                <div class="col-sm-4">
-                                    <small class="text-muted">
-                                        <i class="fas fa-clock me-1"></i>
-                                        Duration: 3 hours
-                                    </small>
-                                </div>
-                                <div class="col-sm-4">
-                                    <small class="text-muted">
-                                        <i class="fas fa-question-circle me-1"></i>
-                                        Questions: TBA
-                                    </small>
-                                </div>
-                                <div class="col-sm-4">
-                                    <small class="text-muted">
-                                        <i class="fas fa-star me-1"></i>
-                                        Points: 300
-                                    </small>
-                                </div>
-                            </div>
-                        </div>
-                        <div class="col-md-2 text-center">
-                            <div class="h5 text-secondary mb-1">Dec 10</div>
-                            <small class="text-muted">9:00 AM</small>
-                        </div>
-                        <div class="col-md-2 text-end">
-                            <button class="btn btn-sm btn-outline-secondary mb-1" disabled>
-                                <i class="fas fa-lock"></i> Locked
-                            </button>
-                            <br>
-                            <small class="text-muted">Available Dec 8</small>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
     </div>
 
-    <!-- Test Performance Summary -->
-    <div class="content-card">
-        <div class="card-title">
-            <i class="fas fa-chart-line me-2"></i>
-            Test Performance Summary
+    {% if messages %}
+        {% for message in messages %}
+        <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+            {{ message }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
         </div>
+        {% endfor %}
+    {% endif %}
+
+    <!-- Available Assessments Section -->
+    <div class="section-card">
+        <div class="section-title">
+            <i class="fas fa-clipboard-list me-2"></i>Take an Assessment
+        </div>
+
+        {% with has_available=False %}
+            {% for data in quiz_data %}
+                {% if data.can_attempt %}
+                    {% if not has_available %}
+                        {% with has_available=True %}{% endwith %}
+                    {% endif %}
+                <div class="quiz-item">
+                    <div class="d-flex justify-content-between align-items-start mb-2">
+                        <h5>{{ data.quiz.title }}</h5>
+                        {% if data.is_active %}
+                            <span class="status-badge badge-available">
+                                <i class="fas fa-check-circle"></i> Available
+                            </span>
+                        {% else %}
+                            <span class="status-badge badge-closed">
+                                <i class="fas fa-times-circle"></i> Not Available
+                            </span>
+                        {% endif %}
+                    </div>
+                    
+                    {% if data.quiz.description %}
+                    <p class="text-muted mb-2">{{ data.quiz.description }}</p>
+                    {% endif %}
+                    
+                    <div class="quiz-meta">
+                        {% if data.quiz.time_limit %}
+                        <div class="meta-item">
+                            <i class="fas fa-clock"></i>
+                            <span>{{ data.quiz.time_limit }} minutes</span>
+                        </div>
+                        {% endif %}
+                        
+                        <div class="meta-item">
+                            <i class="fas fa-question-circle"></i>
+                            <span>{{ data.quiz.total_points }} points</span>
+                        </div>
+                        
+                        {% if data.quiz.max_attempts > 0 %}
+                        <div class="meta-item">
+                            <i class="fas fa-redo"></i>
+                            <span>{{ data.total_attempts }} of {{ data.quiz.max_attempts }} attempts used</span>
+                        </div>
+                        {% else %}
+                        <div class="meta-item">
+                            <i class="fas fa-infinity"></i>
+                            <span>Unlimited attempts</span>
+                        </div>
+                        {% endif %}
+                        
+                        {% if data.quiz.start_date or data.quiz.end_date %}
+                        <div class="meta-item">
+                            <i class="fas fa-calendar"></i>
+                            <span>
+                                {% if data.quiz.start_date %}
+                                    {{ data.quiz.start_date|date:"M d, Y" }}
+                                {% endif %}
+                                {% if data.quiz.end_date %}
+                                    - {{ data.quiz.end_date|date:"M d, Y" }}
+                                {% endif %}
+                            </span>
+                        </div>
+                        {% endif %}
+                    </div>
+                    
+                    {% if data.best_attempt %}
+                    <div class="best-score-info">
+                        <span class="text-muted">Best Score: </span>
+                        <span class="score-display {% if data.best_attempt.passed %}score-excellent{% else %}score-fair{% endif %}">
+                            {{ data.best_attempt.score }}/{{ data.quiz.total_points }} ({{ data.best_attempt.percentage|floatformat:1 }}%)
+                        </span>
+                        {% if data.best_attempt.passed %}
+                            <span class="status-badge badge-passed ms-2">
+                                <i class="fas fa-check"></i> Passed
+                            </span>
+                        {% endif %}
+                    </div>
+                    {% endif %}
+                    
+                    <div class="quiz-actions">
+                        {% if data.is_active %}
+                            <a href="{% url 'courses:take_quiz' section.id data.quiz.id %}" class="btn-take-quiz">
+                                <i class="fas fa-play"></i>
+                                {% if data.total_attempts > 0 %}Retake Assessment{% else %}Take Assessment{% endif %}
+                            </a>
+                        {% else %}
+                            <button class="btn-take-quiz btn-disabled" disabled>
+                                <i class="fas fa-lock"></i>Not Available
+                            </button>
+                        {% endif %}
+                    </div>
+                </div>
+                {% endif %}
+            {% endfor %}
+        {% endwith %}
         
-        <div class="card-content">
-            <div class="row text-center mb-3">
-                <div class="col-md-3">
-                    <div class="p-3">
-                        <div class="h3 text-primary mb-1">4</div>
-                        <small class="text-muted">Total Tests</small>
-                    </div>
-                </div>
-                <div class="col-md-3">
-                    <div class="p-3">
-                        <div class="h3 text-success mb-1">1</div>
-                        <small class="text-muted">Completed</small>
-                    </div>
-                </div>
-                <div class="col-md-3">
-                    <div class="p-3">
-                        <div class="h3 text-warning mb-1">2</div>
-                        <small class="text-muted">Upcoming</small>
-                    </div>
-                </div>
-                <div class="col-md-3">
-                    <div class="p-3">
-                        <div class="h3 text-info mb-1">95%</div>
-                        <small class="text-muted">Average Score</small>
-                    </div>
-                </div>
+        {% if not quiz_data %}
+            <div class="empty-state">
+                <i class="fas fa-inbox"></i>
+                <p>No assessments available at this time.</p>
             </div>
-            
-            <!-- Progress Bar -->
-            <div class="mt-3">
-                <div class="d-flex justify-content-between mb-2">
-                    <span>Test Completion Progress</span>
-                    <span>25% (1/4)</span>
-                </div>
-                <div class="progress" style="height: 10px;">
-                    <div class="progress-bar bg-success" role="progressbar" style="width: 25%"></div>
-                </div>
-            </div>
-        </div>
+        {% endif %}
     </div>
 
-    <!-- Test Tips and Guidelines -->
-    <div class="content-card">
-        <div class="card-title">
-            <i class="fas fa-lightbulb me-2"></i>
-            Test Tips & Guidelines
+    <!-- Submitted Assessments Section -->
+    <div class="section-card">
+        <div class="section-title">
+            <i class="fas fa-check-circle me-2"></i>Submitted Assessments
         </div>
-        
-        <div class="card-content">
-            <div class="row">
-                <div class="col-md-6">
-                    <h6>Before Taking a Test</h6>
-                    <ul class="list-unstyled">
-                        <li class="mb-2">
-                            <i class="fas fa-check text-success me-2"></i>
-                            Review study materials and notes
-                        </li>
-                        <li class="mb-2">
-                            <i class="fas fa-check text-success me-2"></i>
-                            Ensure stable internet connection
-                        </li>
-                        <li class="mb-2">
-                            <i class="fas fa-check text-success me-2"></i>
-                            Find a quiet environment
-                        </li>
-                        <li class="mb-2">
-                            <i class="fas fa-check text-success me-2"></i>
-                            Check system requirements
-                        </li>
-                    </ul>
+
+        {% with has_submissions=False %}
+            {% for data in quiz_data %}
+                {% if data.attempts %}
+                    {% if not has_submissions %}
+                        {% with has_submissions=True %}
+                        <div class="attempts-table">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>Title</th>
+                                        <th>Attempt</th>
+                                        <th>Recorded Score</th>
+                                        <th>Percentage</th>
+                                        <th>Status</th>
+                                        <th>Time Taken</th>
+                                        <th>Submitted</th>
+                                        <th>Feedback</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                        {% endwith %}
+                    {% endif %}
+                    {% for attempt in data.attempts %}
+                    <tr>
+                        <td><strong>{{ data.quiz.title }}</strong></td>
+                        <td>Attempt {{ attempt.attempt_number }}</td>
+                        <td>
+                            <span class="score-display 
+                                {% if attempt.percentage >= 90 %}score-excellent
+                                {% elif attempt.percentage >= 75 %}score-good
+                                {% elif attempt.percentage >= 60 %}score-fair
+                                {% else %}score-poor{% endif %}">
+                                {{ attempt.score }}/{{ data.quiz.total_points }}
+                            </span>
+                        </td>
+                        <td>
+                            <span class="score-display 
+                                {% if attempt.percentage >= 90 %}score-excellent
+                                {% elif attempt.percentage >= 75 %}score-good
+                                {% elif attempt.percentage >= 60 %}score-fair
+                                {% else %}score-poor{% endif %}">
+                                {{ attempt.percentage|floatformat:1 }}%
+                            </span>
+                        </td>
+                        <td>
+                            {% if attempt.passed %}
+                                <span class="status-badge badge-passed">
+                                    <i class="fas fa-check"></i> Passed
+                                </span>
+                            {% else %}
+                                <span class="status-badge badge-failed">
+                                    <i class="fas fa-times"></i> Failed
+                                </span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if attempt.time_taken %}
+                                {{ attempt.time_taken }}
+                            {% else %}
+                                -
+                            {% endif %}
+                        </td>
+                        <td>{{ attempt.submitted_at|date:"M d, Y, g:i A" }}</td>
+                        <td>
+                            {% if data.quiz.show_correct_answers %}
+                            <a href="{% url 'courses:quiz_feedback' section.id attempt.id %}" class="btn-view-feedback">
+                                <i class="fas fa-eye"></i> View
+                            </a>
+                            {% else %}
+                            <span class="text-muted" style="font-size: 0.85rem;">
+                                <i class="fas fa-lock"></i> Not available
+                            </span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                {% endif %}
+            {% endfor %}
+            {% if has_submissions %}
+                                </tbody>
+                            </table>
+                        </div>
+            {% else %}
+                <div class="empty-state">
+                    <i class="fas fa-inbox"></i>
+                    <p>No submitted assessments yet.</p>
                 </div>
-                <div class="col-md-6">
-                    <h6>During the Test</h6>
-                    <ul class="list-unstyled">
-                        <li class="mb-2">
-                            <i class="fas fa-info text-info me-2"></i>
-                            Read questions carefully
-                        </li>
-                        <li class="mb-2">
-                            <i class="fas fa-info text-info me-2"></i>
-                            Manage your time effectively
-                        </li>
-                        <li class="mb-2">
-                            <i class="fas fa-info text-info me-2"></i>
-                            Save answers frequently
-                        </li>
-                        <li class="mb-2">
-                            <i class="fas fa-info text-info me-2"></i>
-                            Review answers before submission
-                        </li>
-                    </ul>
-                </div>
-            </div>
-        </div>
+            {% endif %}
+        {% endwith %}
     </div>
+</div>
 {% endblock %}

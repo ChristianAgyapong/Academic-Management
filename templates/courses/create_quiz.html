@@ -1,0 +1,121 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Create Quiz - {{ section.course.code }}{% endblock %}
+
+{% block content %}
+<div class="container mt-4 mb-5">
+    <div class="row">
+        <div class="col-md-10 offset-md-1">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <div>
+                    <h2 class="page-title">Create New Quiz</h2>
+                    <p class="course-info">{{ section.course.code }} - {{ section.course.name }} ({{ section.semester }})</p>
+                </div>
+                <a href="{% url 'courses:teacher_assignments' section.id %}" class="btn btn-back">
+                    <i class="fas fa-arrow-left"></i> Back
+                </a>
+            </div>
+
+            <div class="card quiz-card">
+                <div class="card-header quiz-header">
+                    <h5 class="mb-0"><i class="fas fa-plus-circle"></i> Quiz Details</h5>
+                </div>
+                <div class="card-body form-body">
+                    <form method="post" id="createQuizForm">
+                        {% csrf_token %}
+                        
+                        <div class="form-group mb-3">
+                            <label for="title" class="form-label">Quiz Title <span class="text-danger">*</span></label>
+                            <input type="text" class="form-control" id="title" name="title" required maxlength="200">
+                        </div>
+
+                        <div class="form-group mb-3">
+                            <label for="description" class="form-label">Description</label>
+                            <textarea class="form-control" id="description" name="description" rows="4"></textarea>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="form-group mb-3">
+                                    <label for="start_date" class="form-label">Start Date & Time</label>
+                                    <input type="datetime-local" class="form-control" id="start_date" name="start_date">
+                                    <small class="form-text text-muted">Leave blank for immediate availability</small>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="form-group mb-3">
+                                    <label for="end_date" class="form-label">End Date & Time</label>
+                                    <input type="datetime-local" class="form-control" id="end_date" name="end_date">
+                                    <small class="form-text text-muted">Leave blank for no end date</small>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-4">
+                                <div class="form-group mb-3">
+                                    <label for="duration_minutes" class="form-label">Duration (minutes)</label>
+                                    <input type="number" class="form-control" id="duration_minutes" name="duration_minutes" min="1" placeholder="e.g., 60">
+                                    <small class="form-text text-muted">Leave blank for no time limit</small>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="form-group mb-3">
+                                    <label for="max_attempts" class="form-label">Max Attempts <span class="text-danger">*</span></label>
+                                    <input type="number" class="form-control" id="max_attempts" name="max_attempts" min="1" value="1" required>
+                                    <small class="form-text text-muted">Number of attempts allowed</small>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="form-group mb-3">
+                                    <label for="passing_score" class="form-label">Passing Score (%) <span class="text-danger">*</span></label>
+                                    <input type="number" class="form-control" id="passing_score" name="passing_score" min="0" max="100" value="50" required>
+                                    <small class="form-text text-muted">Minimum score to pass</small>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="alert alert-info">
+                            <i class="fas fa-info-circle"></i> <strong>Note:</strong> After creating the quiz, you'll be able to add questions on the edit page.
+                        </div>
+
+                        <div class="d-flex justify-content-end gap-2 mt-4">
+                            <a href="{% url 'courses:teacher_assignments' section.id %}" class="btn btn-cancel">
+                                <i class="fas fa-times"></i> Cancel
+                            </a>
+                            <button type="submit" class="btn btn-submit">
+                                <i class="fas fa-check"></i> Create Quiz
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    body { background-color: #f8f9fa; }
+    .page-title { color: #1f2937; font-size: 28px; font-weight: 600; margin-bottom: 8px; }
+    .course-info { color: #6b7280; font-size: 14px; margin-bottom: 0; }
+    .btn-back { background-color: #ffffff; border: 1px solid #d1d5db; color: #374151; padding: 8px 16px; border-radius: 6px; font-size: 14px; transition: all 0.2s ease; }
+    .btn-back:hover { background-color: #f3f4f6; border-color: #9ca3af; color: #1f2937; text-decoration: none; }
+    .quiz-card { border: 1px solid #e5e7eb; border-radius: 8px; background-color: #ffffff; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1); }
+    .quiz-header { background-color: #1e3a8a; color: #ffffff; border-bottom: none; border-radius: 8px 8px 0 0 !important; padding: 16px 20px; }
+    .quiz-header h5 { font-size: 18px; font-weight: 600; }
+    .form-body { padding: 30px; background-color: #ffffff; }
+    .form-label { font-weight: 600; color: #1f2937; font-size: 14px; margin-bottom: 8px; }
+    .text-danger { color: #dc2626 !important; }
+    .form-control { border: 1px solid #d1d5db; border-radius: 6px; padding: 10px 12px; font-size: 14px; color: #1f2937; background-color: #ffffff; transition: all 0.2s ease; }
+    .form-control:focus { border-color: #3b82f6; box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1); outline: none; }
+    .form-text { color: #6b7280; font-size: 13px; margin-top: 4px; }
+    .alert-info { background-color: #eff6ff; border: 1px solid #bfdbfe; border-radius: 6px; color: #1e40af; padding: 12px 16px; margin-top: 20px; }
+    .alert-info i { color: #3b82f6; }
+    .btn-cancel { background-color: #ffffff; border: 1px solid #d1d5db; color: #374151; padding: 10px 20px; border-radius: 6px; font-size: 14px; font-weight: 500; transition: all 0.2s ease; }
+    .btn-cancel:hover { background-color: #f3f4f6; border-color: #9ca3af; color: #1f2937; text-decoration: none; }
+    .btn-submit { background-color: #f7941d; border: 1px solid #f7941d; color: #ffffff; padding: 10px 24px; border-radius: 6px; font-size: 14px; font-weight: 500; transition: all 0.2s ease; }
+    .btn-submit:hover { background-color: #e67e0d; border-color: #e67e0d; color: #ffffff; transform: translateY(-1px); box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1); }
+    .gap-2 { gap: 0.5rem !important; }
+</style>
+{% endblock %}

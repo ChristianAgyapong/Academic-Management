@@ -1,0 +1,305 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Quiz Feedback - {{ quiz.title }}{% endblock %}
+
+{% block extra_css %}
+<style>
+    body {
+        background-color: #f4f4f4;
+    }
+    
+    .feedback-container {
+        max-width: 900px;
+        margin: 2rem auto;
+        padding: 0 20px;
+    }
+    
+    /* C.T.A Moodle Style Header */
+    .feedback-header {
+        background: white;
+        border-radius: 0;
+        padding: 1.5rem;
+        margin-bottom: 1.5rem;
+        box-shadow: 0 1px 2px rgba(0,0,0,0.1);
+        border-top: 3px solid #0066cc;
+    }
+    
+    .feedback-header h2 {
+        color: #495057;
+        margin-bottom: 0.5rem;
+        font-size: 1.5rem;
+        font-weight: 400;
+    }
+    
+    .feedback-header .description {
+        color: #6c757d;
+        font-size: 0.85rem;
+        margin-top: 0.5rem;
+    }
+    
+    /* Score Summary */
+    .score-summary {
+        display: flex;
+        gap: 1.5rem;
+        margin-top: 1.5rem;
+        flex-wrap: wrap;
+    }
+    
+    .score-item {
+        flex: 1;
+        min-width: 150px;
+        padding: 1rem;
+        background: #f8f9fa;
+        border-radius: 4px;
+        text-align: center;
+        border: 1px solid #dee2e6;
+    }
+    
+    .score-label {
+        color: #6c757d;
+        font-size: 0.8rem;
+        margin-bottom: 0.5rem;
+        font-weight: 500;
+    }
+    
+    .score-value {
+        font-size: 1.5rem;
+        font-weight: 600;
+        color: #495057;
+    }
+    
+    .score-excellent {
+        color: #28a745 !important;
+    }
+    
+    .score-good {
+        color: #17a2b8 !important;
+    }
+    
+    .score-poor {
+        color: #dc3545 !important;
+    }
+    
+    /* Question Feedback Card */
+    .question-feedback {
+        background: white;
+        border-radius: 0;
+        padding: 0;
+        margin-bottom: 1.5rem;
+        box-shadow: 0 1px 2px rgba(0,0,0,0.1);
+        border: 1px solid #dee2e6;
+    }
+    
+    .question-header {
+        background: #f8f9fa;
+        padding: 0.75rem 1.5rem;
+        border-bottom: 1px solid #dee2e6;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+    
+    .question-number {
+        color: #495057;
+        font-weight: 600;
+        font-size: 0.9rem;
+    }
+    
+    .question-points {
+        color: #6c757d;
+        font-size: 0.85rem;
+    }
+    
+    .question-content {
+        padding: 1.5rem;
+    }
+    
+    .question-text {
+        color: #212529;
+        font-size: 0.95rem;
+        line-height: 1.6;
+        margin-bottom: 1.5rem;
+    }
+    
+    /* Answer Section */
+    .answer-section {
+        margin-top: 1rem;
+    }
+    
+    .answer-label {
+        font-weight: 600;
+        color: #495057;
+        margin-bottom: 0.5rem;
+        display: block;
+        font-size: 0.85rem;
+    }
+    
+    .choice-item {
+        padding: 0.75rem;
+        margin-bottom: 0.5rem;
+        border-radius: 4px;
+        background: #fff;
+        border: 1px solid #dee2e6;
+        font-size: 0.9rem;
+        color: #212529;
+    }
+    
+    .choice-item.student-selected {
+        background: #fff3cd;
+        border-color: #ffc107;
+    }
+    
+    .choice-item.correct-answer {
+        background: #d4edda;
+        border-color: #28a745;
+        font-weight: 600;
+    }
+    
+    .choice-item.student-correct {
+        background: #d4edda;
+        border-color: #28a745;
+        font-weight: 600;
+    }
+    
+    .choice-letter {
+        font-weight: 600;
+        margin-right: 0.5rem;
+    }
+    
+    .answer-key-label {
+        color: #dc3545;
+        font-weight: 600;
+        font-size: 0.85rem;
+        margin-top: 1rem;
+        display: block;
+    }
+    
+    .answer-key-text {
+        color: #28a745;
+        font-weight: 600;
+    }
+    
+    .student-answer {
+        padding: 0.75rem;
+        background: #f8f9fa;
+        border-radius: 4px;
+        margin-bottom: 1rem;
+        border: 1px solid #dee2e6;
+    }
+    
+    .student-answer.correct {
+        background: #d4edda;
+        border-color: #28a745;
+    }
+    
+    .student-answer.incorrect {
+        background: #f8d7da;
+        border-color: #dc3545;
+    }
+    
+    /* Return Button */
+    .return-button {
+        display: inline-block;
+        padding: 0.4rem 0.8rem;
+        background: #f8f9fa;
+        border: 1px solid #dee2e6;
+        border-radius: 4px;
+        color: #495057;
+        text-decoration: none;
+        font-size: 0.875rem;
+        margin-bottom: 1rem;
+    }
+    
+    .return-button:hover {
+        background: #e9ecef;
+        color: #495057;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="feedback-container">
+    <!-- Return Button -->
+    <a href="{% url 'courses:section_tests' section.id %}" class="return-button">
+        Return to Assessment List
+    </a>
+    
+    <!-- Header with Score Summary -->
+    <div class="feedback-header">
+        <h2>{{ quiz.title }}</h2>
+        <p class="description">Attempt {{ attempt.attempt_number }} • Submitted: {{ attempt.submitted_at|date:"M d, Y, g:i A" }}</p>
+        
+        <div class="score-summary">
+            <div class="score-item">
+                <div class="score-label">Your Score</div>
+                <div class="score-value {% if attempt.percentage >= 90 %}score-excellent{% elif attempt.percentage >= 60 %}score-good{% else %}score-poor{% endif %}">
+                    {{ attempt.score }}/{{ quiz.total_points }}
+                </div>
+            </div>
+            
+            <div class="score-item">
+                <div class="score-label">Percentage</div>
+                <div class="score-value {% if attempt.percentage >= 90 %}score-excellent{% elif attempt.percentage >= 60 %}score-good{% else %}score-poor{% endif %}">
+                    {{ attempt.percentage|floatformat:1 }}%
+                </div>
+            </div>
+            
+            <div class="score-item">
+                <div class="score-label">Result</div>
+                <div class="score-value {% if attempt.passed %}score-excellent{% else %}score-poor{% endif %}">
+                    {% if attempt.passed %}Passed{% else %}Failed{% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Question-by-Question Feedback -->
+    {% for data in feedback_data %}
+    <div class="question-feedback">
+        <div class="question-header">
+            <span class="question-number">Question {{ forloop.counter }} of {{ feedback_data|length }}</span>
+            <span class="question-points">{{ data.question.points }} Point{{ data.question.points|floatformat:0|pluralize }}</span>
+        </div>
+        
+        <div class="question-content">
+            <div class="question-text">{{ data.question.question_text }}</div>
+            
+            {% if data.question.question_type == 'fill_in_blank' %}
+                <!-- Fill in the Blank Feedback -->
+                <div class="answer-section">
+                    <div class="student-answer {% if data.is_correct %}correct{% else %}incorrect{% endif %}">
+                        {{ data.student_answer|default:"(No answer provided)" }}
+                    </div>
+                    
+                    {% if not data.is_correct %}
+                    <span class="answer-key-label">Answer Key: <span class="answer-key-text">{{ data.correct_answer }}</span></span>
+                    {% endif %}
+                </div>
+                
+            {% else %}
+                <!-- Multiple Choice/True-False Feedback -->
+                <div class="answer-section">
+                    {% for choice in data.all_choices %}
+                    <div class="choice-item 
+                        {% if choice == data.student_choice and data.is_correct %}student-correct
+                        {% elif choice == data.student_choice %}student-selected
+                        {% elif choice.is_correct %}correct-answer
+                        {% endif %}">
+                        <span class="choice-letter">
+                            {% if forloop.counter == 1 %}A.{% elif forloop.counter == 2 %}B.{% elif forloop.counter == 3 %}C.{% elif forloop.counter == 4 %}D.{% elif forloop.counter == 5 %}E.{% elif forloop.counter == 6 %}F.{% endif %}
+                        </span>
+                        {{ choice.choice_text }}
+                    </div>
+                    {% endfor %}
+                    
+                    {% if not data.is_correct and data.correct_choice %}
+                    <span class="answer-key-label">Answer Key: <span class="answer-key-text">{{ data.correct_choice.choice_text }}</span></span>
+                    {% endif %}
+                </div>
+            {% endif %}
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% endblock %}

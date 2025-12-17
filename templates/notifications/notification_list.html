@@ -1,0 +1,98 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Notifications{% endblock %}
+
+{% block content %}
+<div class="container mt-4 mb-5" style="background: #f8f9fa; min-height: 100vh; padding: 2rem 0;">
+    <div class="row">
+        <div class="col-lg-8 offset-lg-2">
+            <div class="d-flex justify-content-between align-items-center mb-4" style="background: white; padding: 1.5rem; border-radius: 8px; box-shadow: 0 1px 3px rgba(0,0,0,0.1);">
+                <h2 style="color: #2c3e50; margin: 0; font-weight: 600;"><i class="fas fa-bell" style="color: #6c757d;"></i> Notifications</h2>
+                {% if unread_count > 0 %}
+                <a href="{% url 'notifications:mark_all_read' %}" class="btn btn-sm" style="background: #6c757d; color: white; border: none; padding: 0.5rem 1rem; border-radius: 6px;">
+                    <i class="fas fa-check-double"></i> Mark All as Read
+                </a>
+                {% endif %}
+            </div>
+
+            {% if notifications %}
+            <div style="background: white; border-radius: 8px; box-shadow: 0 1px 3px rgba(0,0,0,0.1); overflow: hidden;">
+                {% for notification in notifications %}
+                <a href="{% url 'notifications:mark_read' notification.id %}" 
+                   style="display: block; text-decoration: none; color: inherit; padding: 1.25rem; border-bottom: 1px solid #e9ecef; {% if not notification.is_read %}background: #f8f9fa;{% else %}background: white;{% endif %} transition: background 0.2s;"
+                   onmouseover="this.style.background='#f1f3f5'" 
+                   onmouseout="this.style.background='{% if not notification.is_read %}#f8f9fa{% else %}white{% endif %}'">
+                    <div class="d-flex w-100 justify-content-between align-items-start">
+                        <div class="d-flex">
+                            <div class="notification-icon me-3">
+                                <i class="fas fa-{{ notification.icon }}" style="font-size: 2rem; color: #6c757d;"></i>
+                            </div>
+                            <div>
+                                <h5 class="mb-1" style="color: #2c3e50; font-size: 1.1rem; font-weight: 600;">
+                                    {{ notification.title }}
+                                    {% if not notification.is_read %}
+                                    <span style="background: #6c757d; color: white; padding: 0.25rem 0.5rem; border-radius: 4px; font-size: 0.75rem; margin-left: 0.5rem;">New</span>
+                                    {% endif %}
+                                </h5>
+                                <p class="mb-1" style="color: #495057; font-size: 0.95rem;">{{ notification.message }}</p>
+                                <small style="color: #6c757d; font-size: 0.85rem;">
+                                    <i class="fas fa-clock"></i> {{ notification.created_at|timesince }} ago
+                                    {% if notification.sender %}
+                                    | <i class="fas fa-user"></i> {{ notification.sender.get_full_name }}
+                                    {% endif %}
+                                </small>
+                            </div>
+                        </div>
+                        <div>
+                            <i class="fas fa-chevron-right" style="color: #adb5bd;"></i>
+                        </div>
+                    </div>
+                </a>
+                {% endfor %}
+            </div>
+
+            <!-- Pagination -->
+            {% if notifications.has_other_pages %}
+            <nav aria-label="Notification pagination" class="mt-4">
+                <ul class="pagination justify-content-center">
+                    {% if notifications.has_previous %}
+                    <li class="page-item">
+                        <a class="page-link" href="?page={{ notifications.previous_page_number }}">Previous</a>
+                    </li>
+                    {% endif %}
+                    
+                    {% for num in notifications.paginator.page_range %}
+                    <li class="page-item {% if notifications.number == num %}active{% endif %}">
+                        <a class="page-link" href="?page={{ num }}">{{ num }}</a>
+                    </li>
+                    {% endfor %}
+                    
+                    {% if notifications.has_next %}
+                    <li class="page-item">
+                        <a class="page-link" href="?page={{ notifications.next_page_number }}">Next</a>
+                    </li>
+                    {% endif %}
+                </ul>
+            </nav>
+            {% endif %}
+            {% else %}
+            <div style="text-align: center; padding: 4rem 2rem; background: white; border-radius: 8px; box-shadow: 0 1px 3px rgba(0,0,0,0.1);">
+                <i class="fas fa-inbox" style="font-size: 4rem; color: #dee2e6; margin-bottom: 1rem;"></i>
+                <h4 style="color: #495057; font-weight: 600;">No Notifications</h4>
+                <p style="color: #6c757d;">You're all caught up!</p>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<style>
+    .notification-icon {
+        width: 50px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+</style>
+{% endblock %}

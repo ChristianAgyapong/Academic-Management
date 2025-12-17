@@ -1,115 +1,132 @@
 {% extends 'courses/section_base.html' %}
 
 {% block section_content %}
-<!-- Announcements Filter -->
-<div class="content-card">
-    <div class="card-header">
-        View Announcements
-    </div>
-    <div class="card-body">
-        <div class="row">
-            <div class="col-md-6">
-                <select class="form-control form-control-sm">
-                    <option>All announcements</option>
-                    <option>Last 30 days</option>
-                    <option>Last 60 days</option>
-                    <option>Last 365 days</option>
-                </select>
-            </div>
-            <div class="col-md-6">
-                <button class="btn btn-primary btn-sm">Filter</button>
+    <div class="container-fluid p-4" style="background: #ffffff;">
+        <!-- View Announcements Filter Section -->
+        <div style="background: #f8f9fa; border: 1px solid #ddd; padding: 1.5rem; margin-bottom: 1.5rem;">
+            <h2 style="color: #000; font-size: 1rem; font-weight: bold; margin-bottom: 1rem; text-transform: uppercase;">
+                VIEW ANNOUNCEMENTS
+            </h2>
+            
+            <form method="get" class="row align-items-center">
+                <div class="col-md-9">
+                    <select name="filter" class="form-control" style="background: #1e3a5f; color: white; border: 1px solid #1e3a5f; padding: 0.75rem;">
+                        <option value="all" {% if current_filter == 'all' %}selected{% endif %}>All announcements</option>
+                        <option value="30" {% if current_filter == '30' %}selected{% endif %}>Last 30 days</option>
+                        <option value="60" {% if current_filter == '60' %}selected{% endif %}>Last 60 days</option>
+                        <option value="365" {% if current_filter == '365' %}selected{% endif %}>Last 365 days</option>
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <button type="submit" style="background: #6c63ff; color: white; border: none; padding: 0.75rem 2rem; font-weight: bold; border-radius: 4px; cursor: pointer; width: 100%;">
+                        FILTER
+                    </button>
+                </div>
+            </form>
+        </div>
+
+        <!-- Course Announcements Section -->
+        <div style="background: white; border: 1px solid #ddd; margin-bottom: 1.5rem;">
+            <h2 style="color: #000; font-size: 1rem; font-weight: bold; margin: 0; padding: 1rem; background: #f8f9fa; border-bottom: 1px solid #ddd; text-transform: uppercase;">
+                COURSE ANNOUNCEMENTS
+            </h2>
+            
+            <div style="overflow-x: auto;">
+                <table style="width: 100%; border-collapse: collapse;">
+                    <thead>
+                        <tr style="background: #8b92a5; color: white;">
+                            <th style="padding: 0.75rem; text-align: left; font-weight: bold; border-right: 1px solid #fff;">SUBJECT</th>
+                            <th style="padding: 0.75rem; text-align: left; font-weight: bold; border-right: 1px solid #fff;">FROM</th>
+                            <th style="padding: 0.75rem; text-align: left; font-weight: bold; border-right: 1px solid #fff;">DATE</th>
+                            <th style="padding: 0.75rem; text-align: left; font-weight: bold;">ACTIONS</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% if announcements %}
+                            {% for announcement in announcements %}
+                            <tr style="border-bottom: 1px solid #ddd; {% cycle 'background: #f5f5f5;' 'background: #1e3a5f; color: white;' %}">
+                                <td style="padding: 1rem; border-right: 1px solid #ddd;">
+                                    <strong style="display: block; margin-bottom: 0.25rem;">{{ announcement.subject }}</strong>
+                                    <small style="{% cycle 'color: #666;' 'color: #ccc;' %}">{{ announcement.message|truncatewords:15 }}</small>
+                                </td>
+                                <td style="padding: 1rem; border-right: 1px solid #ddd;">
+                                    {{ announcement.posted_by.profile.user.get_full_name|default:announcement.posted_by.profile.user.username }}
+                                </td>
+                                <td style="padding: 1rem; border-right: 1px solid #ddd;">
+                                    <small>
+                                        {{ announcement.posted_date|date:"M d, Y" }}<br>
+                                        {{ announcement.posted_date|date:"g:i A" }}
+                                    </small>
+                                </td>
+                                <td style="padding: 1rem;">
+                                    <button onclick="viewAnnouncement({{ announcement.id }})" style="background: transparent; color: {% cycle '#0066cc' 'white' %}; border: 2px solid {% cycle '#0066cc' 'white' %}; padding: 0.5rem 1.5rem; font-weight: bold; border-radius: 4px; cursor: pointer;">
+                                        VIEW
+                                    </button>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        {% else %}
+                            <tr>
+                                <td colspan="4" style="padding: 2rem; text-align: center; color: #666;">
+                                    <i class="fas fa-bullhorn" style="font-size: 3rem; color: #ddd; margin-bottom: 1rem; display: block;"></i>
+                                    <p style="margin: 0; font-size: 1.1rem;">No announcements available</p>
+                                    <small style="color: #999;">Check back later for updates from your instructor.</small>
+                                </td>
+                            </tr>
+                        {% endif %}
+                    </tbody>
+                </table>
             </div>
         </div>
     </div>
-</div>
 
-<!-- Announcements List -->
-<div class="content-card">
-    <div class="card-header">
-        Course Announcements
-    </div>
-    <div class="card-body p-0">
-
-        <table class="table table-striped mb-0">
-            <thead>
-                <tr>
-                    <th>Subject</th>
-                    <th>From</th>
-                    <th>Date</th>
-                    <th>Actions</th>
-                </tr>
-            </thead>
-            <tbody>
-                <tr>
-                    <td>
-                        <strong>Welcome to {{ section.course.code }}!</strong>
-                        <br><small class="text-muted">Welcome to the new semester! Please familiarize yourself with the course syllabus...</small>
-                    </td>
-                    <td>{{ section.teacher.profile.user.get_full_name|default:section.teacher.profile.user.username }}</td>
-                    <td><small>Jan 15, 2024<br>9:00 AM</small></td>
-                    <td>
-                        <button class="btn btn-outline-primary btn-sm">View</button>
-                    </td>
-                </tr>
-
-                <tr>
-                    <td>
-                        <strong>Midterm Examination Schedule</strong>
-                        <br><small class="text-muted">The midterm examination is scheduled for November 15, 2024...</small>
-                    </td>
-                    <td>{{ section.teacher.profile.user.get_full_name|default:section.teacher.profile.user.username }}</td>
-                    <td><small>Nov 1, 2024<br>2:30 PM</small></td>
-                    <td>
-                        <button class="btn btn-outline-primary btn-sm">View</button>
-                    </td>
-                </tr>
-                <tr>
-                    <td>
-                        <strong>Assignment 3 Due Date Extended</strong>
-                        <br><small class="text-muted">Due to technical difficulties, the due date has been extended...</small>
-                    </td>
-                    <td>{{ section.teacher.profile.user.get_full_name|default:section.teacher.profile.user.username }}</td>
-                    <td><small>Oct 28, 2024<br>4:15 PM</small></td>
-                    <td>
-                        <button class="btn btn-outline-primary btn-sm">View</button>
-                    </td>
-                </tr>
-                <tr>
-                    <td>
-                        <strong>Guest Lecture This Friday</strong>
-                        <br><small class="text-muted">Special guest lecturer discussing industry applications...</small>
-                    </td>
-                    <td>{{ section.teacher.profile.user.get_full_name|default:section.teacher.profile.user.username }}</td>
-                    <td><small>Oct 25, 2024<br>10:00 AM</small></td>
-                    <td>
-                        <button class="btn btn-outline-primary btn-sm">View</button>
-                    </td>
-                </tr>
-            </tbody>
-        </table>
-    </div>
-</div>
-
-<!-- Add New Announcement (For Instructors) -->
-{% if user.profile.role == 'teacher' %}
-<div class="content-card">
-    <div class="card-header">
-        Post New Announcement
-    </div>
-    <div class="card-body">
-        <form>
-            <div class="form-group mb-3">
-                <label for="announcementSubject">Subject</label>
-                <input type="text" class="form-control form-control-sm" id="announcementSubject" placeholder="Announcement subject">
+    <!-- Modal for viewing full announcement -->
+    <div id="announcementModal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 9999; padding: 2rem;">
+        <div style="background: white; max-width: 800px; margin: 2rem auto; border-radius: 8px; box-shadow: 0 4px 20px rgba(0,0,0,0.3); max-height: 80vh; overflow-y: auto;">
+            <div style="background: #1e3a5f; color: white; padding: 1.5rem; border-radius: 8px 8px 0 0;">
+                <h3 style="margin: 0; font-size: 1.25rem;" id="modalSubject"></h3>
+                <small id="modalMeta"></small>
             </div>
-            <div class="form-group mb-3">
-                <label for="announcementBody">Message</label>
-                <textarea class="form-control form-control-sm" id="announcementBody" rows="4" placeholder="Enter your announcement here..."></textarea>
+            <div style="padding: 2rem;" id="modalMessage"></div>
+            <div style="padding: 1rem 2rem; border-top: 1px solid #ddd; text-align: right;">
+                <button onclick="closeModal()" style="background: #6c757d; color: white; border: none; padding: 0.5rem 2rem; font-weight: bold; border-radius: 4px; cursor: pointer;">
+                    CLOSE
+                </button>
             </div>
-            <button type="submit" class="btn btn-primary btn-sm">Post Announcement</button>
-            <button type="button" class="btn btn-secondary btn-sm ml-2">Cancel</button>
-        </form>
+        </div>
     </div>
-</div>
-{% endif %}
+
+    <script>
+        const announcements = {
+            {% for announcement in announcements %}
+            {{ announcement.id }}: {
+                subject: "{{ announcement.subject|escapejs }}",
+                message: "{{ announcement.message|escapejs }}",
+                from: "{{ announcement.posted_by.profile.user.get_full_name|default:announcement.posted_by.profile.user.username|escapejs }}",
+                date: "{{ announcement.posted_date|date:'M d, Y g:i A' }}"
+            }{% if not forloop.last %},{% endif %}
+            {% endfor %}
+        };
+
+        function viewAnnouncement(id) {
+            const announcement = announcements[id];
+            if (announcement) {
+                document.getElementById('modalSubject').textContent = announcement.subject;
+                document.getElementById('modalMeta').textContent = `From: ${announcement.from} | ${announcement.date}`;
+                document.getElementById('modalMessage').innerHTML = announcement.message.replace(/\n/g, '<br>');
+                document.getElementById('announcementModal').style.display = 'block';
+            }
+        }
+
+        function closeModal() {
+            document.getElementById('announcementModal').style.display = 'none';
+        }
+
+        // Close modal when clicking outside
+        document.getElementById('announcementModal')?.addEventListener('click', function(e) {
+            if (e.target === this) {
+                closeModal();
+            }
+        });
+    </script>
 {% endblock %}

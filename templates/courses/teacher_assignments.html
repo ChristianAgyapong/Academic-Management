@@ -1,0 +1,544 @@
+{% extends 'courses/teacher_base.html' %}
+{% load static %}
+
+{% block title %}Assignments - {{ section.course.code }}{% endblock %}
+
+{% block teacher_extra_css %}
+<style>
+    /* Clean Student-Style Design */
+    .page-header {
+        background: linear-gradient(135deg, #2e4a7c 0%, #1a2845 100%);
+        color: white;
+        padding: 2rem;
+        border-radius: 12px;
+        margin-bottom: 2rem;
+        box-shadow: 0 2px 10px rgba(46, 74, 124, 0.1);
+    }
+
+    .page-header h1 {
+        font-size: 1.75rem;
+        font-weight: 700;
+        margin-bottom: 0.5rem;
+    }
+
+    .page-header p {
+        margin: 0;
+        opacity: 0.9;
+        font-size: 0.95rem;
+    }
+
+    /* Stats Cards */
+    .stats-container {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 1.5rem;
+        margin-bottom: 2rem;
+    }
+
+    .stat-card {
+        background: white;
+        border: 1px solid #e9ecef;
+        border-radius: 10px;
+        padding: 1.5rem;
+        text-align: center;
+        box-shadow: 0 2px 10px rgba(46, 74, 124, 0.1);
+    }
+
+    .stat-icon {
+        background: linear-gradient(135deg, #2e4a7c 0%, #1a2845 100%);
+        color: white;
+        width: 60px;
+        height: 60px;
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0 auto 1rem;
+    }
+
+    .stat-number {
+        font-size: 2rem;
+        font-weight: 700;
+        color: #2e4a7c;
+        margin: 0.5rem 0;
+    }
+
+    .stat-label {
+        color: #666;
+        font-size: 0.9rem;
+        font-weight: 600;
+    }
+
+    /* Assignment Cards */
+    .assignments-section {
+        background: white;
+        border-radius: 12px;
+        border: 1px solid #e9ecef;
+        box-shadow: 0 2px 10px rgba(46, 74, 124, 0.1);
+        overflow: hidden;
+        margin-bottom: 2rem;
+    }
+
+    .section-header {
+        background: linear-gradient(135deg, #2e4a7c 0%, #1a2845 100%);
+        color: white;
+        padding: 1.25rem 1.5rem;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+
+    .section-header h3 {
+        margin: 0;
+        font-size: 1.1rem;
+        font-weight: 700;
+    }
+
+    .admin-btn {
+        padding: 8px 16px;
+        border-radius: 6px;
+        font-weight: 600;
+        font-size: 0.85rem;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        border: none;
+        cursor: pointer;
+        transition: all 0.2s ease;
+    }
+
+    .admin-btn-add {
+        background: #28a745;
+        color: white;
+    }
+
+    .admin-btn-add:hover {
+        background: #218838;
+        color: white;
+    }
+
+    .assignment-list {
+        list-style: none;
+        padding: 0;
+        margin: 0;
+    }
+
+    .assignment-item {
+        padding: 1.5rem;
+        border-bottom: 1px solid #e9ecef;
+        transition: background 0.2s ease;
+    }
+
+    .assignment-item:last-child {
+        border-bottom: none;
+    }
+
+    .assignment-item:hover {
+        background: #f5f5f5;
+    }
+
+    .assignment-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: start;
+        margin-bottom: 1rem;
+    }
+
+    .assignment-title-group {
+        flex: 1;
+    }
+
+    .assignment-type-badge {
+        padding: 4px 12px;
+        border-radius: 4px;
+        font-size: 0.75rem;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        margin-bottom: 0.5rem;
+        display: inline-block;
+    }
+
+    .type-assignment {
+        background: #e8f0fe;
+        color: #0066cc;
+    }
+
+    .type-quiz {
+        background: #f3e8ff;
+        color: #9966cc;
+    }
+
+    .type-exam {
+        background: #fff3e6;
+        color: #ff9933;
+    }
+
+    .assignment-name {
+        font-size: 1.1rem;
+        font-weight: 700;
+        color: #333;
+        margin: 0.25rem 0;
+    }
+
+    .assignment-meta {
+        display: flex;
+        align-items: center;
+        gap: 15px;
+        font-size: 0.85rem;
+        color: #666;
+        flex-wrap: wrap;
+    }
+
+    .meta-item {
+        display: flex;
+        align-items: center;
+        gap: 5px;
+    }
+
+    .assignment-stats {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+        gap: 1rem;
+        margin-bottom: 1rem;
+    }
+
+    .stat-item {
+        text-align: center;
+        padding: 0.75rem;
+        background: #f9f9f9;
+        border-radius: 8px;
+    }
+
+    .stat-item-value {
+        font-size: 1.5rem;
+        font-weight: 700;
+        color: #2e4a7c;
+    }
+
+    .stat-item-label {
+        font-size: 0.75rem;
+        color: #666;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        margin-top: 0.25rem;
+    }
+
+    .assignment-actions {
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+    }
+
+    .btn-action {
+        padding: 8px 16px;
+        border-radius: 6px;
+        font-size: 0.85rem;
+        font-weight: 600;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        border: none;
+        cursor: pointer;
+        transition: all 0.2s ease;
+    }
+
+    .btn-view {
+        background: #0066cc;
+        color: white;
+    }
+
+    .btn-view:hover {
+        background: #0052a3;
+        color: white;
+    }
+
+    .btn-edit {
+        background: #ffc107;
+        color: #333;
+    }
+
+    .btn-edit:hover {
+        background: #e0a800;
+        color: #333;
+    }
+
+    .btn-delete {
+        background: #dc3545;
+        color: white;
+    }
+
+    .btn-delete:hover {
+        background: #c82333;
+        color: white;
+    }
+
+    .empty-state {
+        text-align: center;
+        padding: 3rem;
+        color: #666;
+    }
+
+    .empty-state-icon {
+        font-size: 3rem;
+        color: #ddd;
+        margin-bottom: 1rem;
+    }
+</style>
+{% endblock %}
+
+{% block teacher_content %}
+<!-- Page Header -->
+<div class="page-header">
+    <h1><i class="fas fa-clipboard-list"></i> Assignments - {{ section.course.code }}</h1>
+    <p>{{ section.course.name }} | Section {{ section.section_number }} | {{ section.semester.name }}</p>
+</div>
+
+<!-- Statistics -->
+<div class="stats-container">
+    <div class="stat-card">
+        <div class="stat-icon">
+            <i class="fas fa-file-alt fa-lg"></i>
+        </div>
+        <div class="stat-number">{{ total_assignments }}</div>
+        <div class="stat-label">Total Assignments</div>
+    </div>
+    
+    <div class="stat-card">
+        <div class="stat-icon">
+            <i class="fas fa-question-circle fa-lg"></i>
+        </div>
+        <div class="stat-number">{{ total_quizzes }}</div>
+        <div class="stat-label">Total Quizzes</div>
+    </div>
+    
+    <div class="stat-card">
+        <div class="stat-icon">
+            <i class="fas fa-clock fa-lg"></i>
+        </div>
+        <div class="stat-number">
+            {% if assignment_stats %}
+                {{ assignment_stats|length }}
+            {% else %}
+                0
+            {% endif %}
+        </div>
+        <div class="stat-label">Pending Grading</div>
+    </div>
+    
+    <div class="stat-card">
+        <div class="stat-icon">
+            <i class="fas fa-check-circle fa-lg"></i>
+        </div>
+        <div class="stat-number">
+            {% if assignment_stats %}
+                {% for item in assignment_stats %}{{ item.graded_count }}{% if not forloop.last %}+{% endif %}{% endfor %}
+            {% else %}
+                0
+            {% endif %}
+        </div>
+        <div class="stat-label">Recently Graded</div>
+    </div>
+</div>
+
+<!-- Assignments Section -->
+<div class="assignments-section">
+    <div class="section-header">
+        <h3><i class="fas fa-file-alt"></i> Assignments</h3>
+        <a href="{% url 'courses:create_assignment' section.id %}" class="admin-btn admin-btn-add">
+            <i class="fas fa-plus"></i> Create Assignment
+        </a>
+    </div>
+    
+    {% if assignment_stats %}
+    <ul class="assignment-list">
+        {% for item in assignment_stats %}
+        <li class="assignment-item">
+            <div class="assignment-header">
+                <div class="assignment-title-group">
+                    <span class="assignment-type-badge type-assignment">Assignment</span>
+                    <h4 class="assignment-name">{{ item.assignment.title }}</h4>
+                    <div class="assignment-meta">
+                        <span class="meta-item">
+                            <i class="fas fa-calendar"></i>
+                            Due: {{ item.assignment.due_date|date:"M d, Y" }}
+                        </span>
+                        <span class="meta-item">
+                            <i class="fas fa-star"></i>
+                            {{ item.assignment.max_score }} points
+                        </span>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="assignment-stats">
+                <div class="stat-item">
+                    <div class="stat-item-value">{{ item.total_submissions }}</div>
+                    <div class="stat-item-label">Submissions</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-item-value">{{ item.graded_count }}</div>
+                    <div class="stat-item-label">Graded</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-item-value">{{ item.pending_count }}</div>
+                    <div class="stat-item-label">Pending</div>
+                </div>
+            </div>
+            
+            <div class="assignment-actions">
+                <a href="{% url 'courses:assignment_submissions' section.id item.assignment.id %}" class="btn-action btn-view">
+                    <i class="fas fa-eye"></i> View Submissions
+                </a>
+                <a href="{% url 'courses:edit_assignment' section.id item.assignment.id %}" class="btn-action btn-edit">
+                    <i class="fas fa-edit"></i> Edit
+                </a>
+                <button class="btn-action btn-delete" onclick="deleteAssignment({{ section.id }}, {{ item.assignment.id }}, '{{ item.assignment.title|escapejs }}')">
+                    <i class="fas fa-trash"></i> Delete
+                </button>
+            </div>
+        </li>
+        {% endfor %}
+    </ul>
+    {% else %}
+    <div class="empty-state">
+        <div class="empty-state-icon">
+            <i class="fas fa-file-alt"></i>
+        </div>
+        <h3>No Assignments Yet</h3>
+        <p>Create your first assignment to get started.</p>
+    </div>
+    {% endif %}
+</div>
+
+<!-- Quizzes Section -->
+<div class="assignments-section">
+    <div class="section-header">
+        <h3><i class="fas fa-question-circle"></i> Quizzes</h3>
+        <a href="{% url 'courses:create_quiz' section.id %}" class="admin-btn admin-btn-add">
+            <i class="fas fa-plus"></i> Create Quiz
+        </a>
+    </div>
+    
+    {% if quiz_stats %}
+    <ul class="assignment-list">
+        {% for item in quiz_stats %}
+        <li class="assignment-item">
+            <div class="assignment-header">
+                <div class="assignment-title-group">
+                    <span class="assignment-type-badge type-quiz">Quiz</span>
+                    <h4 class="assignment-name">{{ item.quiz.title }}</h4>
+                    {% if not item.quiz.is_visible %}
+                    <span class="badge bg-secondary ms-2" title="Students cannot see this quiz">
+                        <i class="fas fa-eye-slash"></i> Hidden
+                    </span>
+                    {% else %}
+                    <span class="badge bg-success ms-2" title="Students can see this quiz">
+                        <i class="fas fa-eye"></i> Visible
+                    </span>
+                    {% endif %}
+                    <div class="assignment-meta">
+                        <span class="meta-item">
+                            <i class="fas fa-calendar"></i>
+                            Due: {{ item.quiz.due_date|date:"M d, Y" }}
+                        </span>
+                        <span class="meta-item">
+                            <i class="fas fa-star"></i>
+                            {{ item.quiz.max_score }} points
+                        </span>
+                        <span class="meta-item">
+                            <i class="fas fa-clock"></i>
+                            {{ item.quiz.time_limit }} minutes
+                        </span>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="assignment-stats">
+                <div class="stat-item">
+                    <div class="stat-item-value">{{ item.total_attempts }}</div>
+                    <div class="stat-item-label">Attempts</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-item-value">{{ item.avg_score }}%</div>
+                    <div class="stat-item-label">Avg Score</div>
+                </div>
+            </div>
+            
+            <div class="assignment-actions">
+                <a href="{% url 'courses:quiz_attempts' section.id item.quiz.id %}" class="btn-action btn-view">
+                    <i class="fas fa-eye"></i> View Results
+                </a>
+                <a href="{% url 'courses:edit_quiz' section.id item.quiz.id %}" class="btn-action btn-edit">
+                    <i class="fas fa-edit"></i> Edit
+                </a>
+                <button class="btn-action btn-delete" onclick="deleteQuiz({{ section.id }}, {{ item.quiz.id }}, '{{ item.quiz.title|escapejs }}')">
+                    <i class="fas fa-trash"></i> Delete
+                </button>
+            </div>
+        </li>
+        {% endfor %}
+    </ul>
+    {% else %}
+    <div class="empty-state">
+        <div class="empty-state-icon">
+            <i class="fas fa-question-circle"></i>
+        </div>
+        <h3>No Quizzes Yet</h3>
+        <p>Create your first quiz to assess students.</p>
+    </div>
+    {% endif %}
+</div>
+
+<script>
+function deleteAssignment(sectionId, assignmentId, title) {
+    if (confirm(`Are you sure you want to delete assignment "${title}"? This action cannot be undone.`)) {
+        fetch(`/courses/teacher/section/${sectionId}/assignment/${assignmentId}/delete/`, {
+            method: 'POST',
+            headers: {
+                'X-CSRFToken': '{{ csrf_token }}',
+                'Content-Type': 'application/json',
+            }
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                alert(data.message);
+                location.reload();
+            } else {
+                alert('Error: ' + data.error);
+            }
+        })
+        .catch(error => {
+            alert('Error deleting assignment: ' + error);
+        });
+    }
+}
+
+function deleteQuiz(sectionId, quizId, title) {
+    if (confirm(`Are you sure you want to delete quiz "${title}"? This action cannot be undone.`)) {
+        fetch(`/courses/teacher/section/${sectionId}/quiz/${quizId}/delete/`, {
+            method: 'POST',
+            headers: {
+                'X-CSRFToken': '{{ csrf_token }}',
+                'Content-Type': 'application/json',
+            }
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                alert(data.message);
+                location.reload();
+            } else {
+                alert('Error: ' + data.error);
+            }
+        })
+        .catch(error => {
+            alert('Error deleting quiz: ' + error);
+        });
+    }
+}
+</script>
+{% endblock %}

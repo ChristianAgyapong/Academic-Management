@@ -1,0 +1,171 @@
+{% extends 'courses/section_base.html' %}
+
+{% block section_content %}
+    <!-- Assignment Header with Status -->
+    <div style="margin-bottom: 20px;">
+        <h3 style="color: #333; margin: 0 0 10px 0; font-weight: bold; font-size: 20px;">
+            {{ assignment.title }} - 
+            <span style="color: {% if submission %}#28a745{% else %}#dc3545{% endif %};">
+                {% if submission %}Submitted{% else %}Not Submitted{% endif %}
+            </span>
+        </h3>
+        
+        <!-- Status Tabs -->
+        <div style="display: flex; gap: 5px; border-bottom: 2px solid #ddd; padding-bottom: 0;">
+            <div style="padding: 10px 20px; background: {% if not submission %}#e8f4f8{% else %}#f8f9fa{% endif %}; border: 1px solid {% if not submission %}#b8dce8{% else %}#dee2e6{% endif %}; border-bottom: none; font-weight: {% if not submission %}600{% else %}normal{% endif %}; color: #333;">
+                In progress
+            </div>
+            <div style="padding: 10px 20px; background: {% if submission %}#d4edda{% else %}#f8f9fa{% endif %}; border: 1px solid {% if submission %}#c3e6cb{% else %}#dee2e6{% endif %}; border-bottom: none; font-weight: {% if submission %}600{% else %}normal{% endif %}; color: #333;">
+                Submitted
+            </div>
+            <div style="padding: 10px 20px; background: #f8f9fa; border: 1px solid #dee2e6; border-bottom: none; color: #333;">
+                Returned
+            </div>
+        </div>
+    </div>
+
+    <!-- Assignment Details Grid -->
+    <div style="background: white; border: 1px solid #ddd; border-radius: 4px; padding: 25px; margin-bottom: 20px;">
+        <div style="display: grid; grid-template-columns: 200px 1fr; gap: 15px; margin-bottom: 20px;">
+            <div style="font-weight: 600; color: #333;">Title</div>
+            <div style="color: #0066cc;">{{ assignment.title }}</div>
+            
+            <div style="font-weight: 600; color: #333;">Student</div>
+            <div>{{ profile.user.get_full_name|upper }}</div>
+            
+            <div style="font-weight: 600; color: #333;">Submitted Date</div>
+            <div>{% if submission %}{{ submission.submission_date|date:"M d, Y, g:i A" }}{% else %}-{% endif %}</div>
+            
+            <div style="font-weight: 600; color: #333;">Grade Scale</div>
+            <div>Points (max {{ assignment.max_points }})</div>
+            
+            <div style="font-weight: 600; color: #333;">History</div>
+            <div>
+                {% if submission %}
+                    {{ submission.submission_date|date:"M d, Y, g:i A" }} GMT {{ profile.user.get_full_name|upper }} ({{ profile.user.id }}) saved draft<br>
+                    {{ submission.submission_date|date:"M d, Y, g:i A" }} GMT {{ profile.user.get_full_name|upper }} ({{ profile.user.id }}) submitted
+                {% else %}
+                    <span style="color: #999;">No submission history</span>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Instructions Section -->
+    <div style="background: white; border: 1px solid #ddd; border-radius: 4px; padding: 25px; margin-bottom: 20px;">
+        <h4 style="margin: 0 0 15px 0; font-weight: 600; color: #333; font-size: 18px;">Instructions</h4>
+        <div style="color: #666; line-height: 1.6;">
+            {{ assignment.description|linebreaks }}
+        </div>
+        
+        <!-- Assignment Metadata -->
+        <div style="margin-top: 20px; padding-top: 15px; border-top: 1px solid #eee;">
+            <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 15px; font-size: 14px;">
+                <div>
+                    <strong>Open Date:</strong> {{ assignment.created_date|date:"M d, Y, g:i A" }}
+                </div>
+                <div>
+                    <strong>Due Date:</strong> 
+                    <span style="{% if assignment.status == 'overdue' %}color: #dc3545; font-weight: 600;{% endif %}">
+                        {{ assignment.due_date|date:"M d, Y, g:i A" }}
+                    </span>
+                </div>
+                <div>
+                    <strong>Points Possible:</strong> {{ assignment.max_points }}
+                </div>
+                <div>
+                    <strong>Status:</strong> 
+                    {% if assignment.status == 'pending' %}
+                        <span style="color: #ffc107; font-weight: 600;">Pending</span>
+                    {% elif assignment.status == 'due_today' %}
+                        <span style="color: #17a2b8; font-weight: 600;">Due Today</span>
+                    {% elif assignment.status == 'overdue' %}
+                        <span style="color: #dc3545; font-weight: 600;">Overdue</span>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Additional Resources Section -->
+    {% if assignment.file %}
+    <div style="background: white; border: 1px solid #ddd; border-radius: 4px; padding: 25px; margin-bottom: 20px;">
+        <h4 style="margin: 0 0 15px 0; font-weight: 600; color: #333; font-size: 18px;">Additional resources for assignment</h4>
+        <div style="display: flex; align-items: center; gap: 10px;">
+            {% if assignment.file.name|slice:"-4:" == ".pdf" %}
+                <i class="fas fa-file-pdf" style="color: #dc3545; font-size: 24px;"></i>
+            {% elif assignment.file.name|slice:"-5:" == ".docx" or assignment.file.name|slice:"-4:" == ".doc" %}
+                <i class="fas fa-file-word" style="color: #2b579a; font-size: 24px;"></i>
+            {% else %}
+                <i class="fas fa-file" style="color: #666; font-size: 24px;"></i>
+            {% endif %}
+            <a href="{{ assignment.file.url }}" target="_blank" style="color: #0066cc; text-decoration: none; font-weight: 500;">
+                {% if "assignments/" in assignment.file.name %}
+                    {{ assignment.file.name|slice:"12:" }}
+                {% else %}
+                    {{ assignment.file.name }}
+                {% endif %}
+            </a>
+            <span style="color: #666; font-size: 13px;">
+                ({% if assignment.file.size %}{{ assignment.file.size|filesizeformat }}{% else %}Unknown size{% endif %}: {{ assignment.created_date|date:"M d, Y, g:i A" }})
+            </span>
+        </div>
+    </div>
+    {% else %}
+    <!-- Debug: No file attached -->
+    <div style="background: #fff3cd; border: 1px solid #ffc107; border-radius: 4px; padding: 15px; margin-bottom: 20px;">
+        <p style="margin: 0; color: #856404;">
+            <i class="fas fa-exclamation-triangle"></i> 
+            <strong>Note:</strong> No additional resources file has been attached to this assignment by the instructor.
+        </p>
+    </div>
+    {% endif %}
+
+    <!-- Submitted Attachments Section -->
+    <div style="background: white; border: 1px solid #ddd; border-radius: 4px; padding: 25px; margin-bottom: 20px;">
+        <h4 style="margin: 0 0 15px 0; font-weight: 600; color: #333; font-size: 18px;">Submitted Attachments</h4>
+        
+        {% if submission and submission.file %}
+            <div style="display: flex; align-items: center; gap: 10px; padding: 12px; background: #f8f9fa; border-radius: 4px;">
+                {% if submission.file.name|slice:"-4:" == ".pdf" %}
+                    <i class="fas fa-file-pdf" style="color: #dc3545; font-size: 24px;"></i>
+                {% elif submission.file.name|slice:"-5:" == ".docx" or submission.file.name|slice:"-4:" == ".doc" %}
+                    <i class="fas fa-file-word" style="color: #2b579a; font-size: 24px;"></i>
+                {% else %}
+                    <i class="fas fa-file" style="color: #666; font-size: 24px;"></i>
+                {% endif %}
+                <a href="{{ submission.file.url }}" target="_blank" style="color: #0066cc; text-decoration: none; font-weight: 500;">
+                    {% if "submissions/" in submission.file.name %}
+                        {{ submission.file.name|slice:"12:" }}
+                    {% else %}
+                        {{ submission.file.name }}
+                    {% endif %}
+                </a>
+                <span style="color: #666; font-size: 13px;">
+                    ({% if submission.file.size %}{{ submission.file.size|filesizeformat }}{% else %}Unknown size{% endif %}: {{ submission.submission_date|date:"M d, Y, g:i A" }})
+                </span>
+            </div>
+        {% else %}
+            <div style="text-align: center; padding: 30px; color: #999;">
+                <i class="fas fa-inbox" style="font-size: 48px; margin-bottom: 10px; opacity: 0.3;"></i>
+                <p style="margin: 0;">No attachments submitted yet</p>
+            </div>
+            
+            <!-- Submit Work Section -->
+            <div style="margin-top: 20px; padding-top: 20px; border-top: 1px solid #eee;">
+                <a href="{% url 'courses:section_dropbox' section.id %}" 
+                   style="display: inline-block; background: #28a745; color: white; padding: 12px 24px; border-radius: 4px; text-decoration: none; font-size: 14px; font-weight: 600;">
+                    <i class="fas fa-upload"></i> Submit Your Work
+                </a>
+            </div>
+        {% endif %}
+    </div>
+
+    <!-- Back to List Button -->
+    <div style="margin-top: 20px;">
+        <a href="{% url 'courses:section_assignments' section.id %}" 
+           style="display: inline-block; background: #007bff; color: white; padding: 10px 20px; border-radius: 4px; text-decoration: none; font-size: 14px; font-weight: 600;">
+            <i class="fas fa-arrow-left"></i> Back to list
+        </a>
+    </div>
+{% endblock %}

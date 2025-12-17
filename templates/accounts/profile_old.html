@@ -1,0 +1,915 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Profile - Chrix Tech Academic{% endblock %}
+
+{% block content %}
+<style>
+        body {
+            background: #f5f5f5;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+        }
+
+        .container-main {
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 2rem 1rem;
+        }
+
+        /* Profile Header Section */
+        .profile-header {
+            background: white;
+            padding: 2rem;
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: flex-start;
+            gap: 2rem;
+            border-bottom: 1px solid #e0e0e0;
+        }
+
+        .profile-avatar {
+            width: 200px;
+            height: 200px;
+            background: #c85a28;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 5rem;
+            font-weight: 400;
+            flex-shrink: 0;
+            position: relative;
+        }
+
+        .change-picture-btn {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: rgba(255, 255, 255, 0.95);
+            color: #333;
+            border: none;
+            padding: 0.5rem;
+            font-size: 0.85rem;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .change-picture-btn:hover {
+            background: white;
+        }
+
+        .profile-info {
+            flex: 1;
+        }
+
+        .profile-name {
+            font-size: 1.75rem;
+            font-weight: 600;
+            color: #333;
+            margin: 0 0 1rem 0;
+        }
+
+        .status-section {
+            background: #f8f8f8;
+            border: 1px solid #e0e0e0;
+            border-radius: 4px;
+            padding: 1rem;
+            margin-bottom: 1rem;
+        }
+
+        .status-label {
+            font-size: 0.9rem;
+            color: #666;
+            margin-bottom: 0.5rem;
+        }
+
+        .status-input {
+            width: 100%;
+            padding: 0.5rem;
+            border: 1px solid #ccc;
+            border-radius: 3px;
+            font-size: 0.9rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .say-it-btn {
+            background: #2c5282;
+            color: white;
+            border: none;
+            padding: 0.4rem 1.2rem;
+            border-radius: 3px;
+            font-size: 0.85rem;
+            cursor: pointer;
+            font-weight: 500;
+        }
+
+        .say-it-btn:hover {
+            background: #1e3a5f;
+        }
+
+        /* Sidebar Navigation */
+        .sidebar {
+            background: white;
+            padding: 0;
+            margin-bottom: 1rem;
+        }
+
+        .sidebar-item {
+            padding: 0.75rem 1rem;
+            border-bottom: 1px solid #e0e0e0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .sidebar-item:last-child {
+            border-bottom: none;
+        }
+
+        .sidebar-title {
+            font-weight: 600;
+            color: #333;
+            font-size: 0.9rem;
+        }
+
+        .sidebar-count {
+            color: #666;
+            font-size: 0.85rem;
+        }
+
+        .sidebar-link {
+            color: #2563eb;
+            text-decoration: none;
+            font-size: 0.85rem;
+        }
+
+        .sidebar-link:hover {
+            text-decoration: underline;
+        }
+
+        /* Profile Content Sections */
+        .profile-section {
+            background: white;
+            margin-bottom: 0;
+            border-bottom: 1px solid #e0e0e0;
+            padding: 1.5rem;
+        }
+
+        .profile-section:last-child {
+            border-bottom: none;
+        }
+
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 0.5rem;
+        }
+
+        .section-title {
+            font-size: 1rem;
+            font-weight: 600;
+            color: #333;
+            margin: 0;
+            border-bottom: 2px solid #333;
+            padding-bottom: 0.5rem;
+            display: inline-block;
+        }
+
+        .edit-btn {
+            background: #e5e5e5;
+            color: #333;
+            border: 1px solid #ccc;
+            padding: 0.4rem 1rem;
+            border-radius: 3px;
+            font-size: 0.85rem;
+            cursor: pointer;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.3rem;
+            transition: background 0.2s;
+        }
+
+        .edit-btn:hover {
+            background: #d5d5d5;
+            text-decoration: none;
+            color: #333;
+        }
+
+        .section-content {
+            color: #666;
+            font-size: 0.9rem;
+            margin-top: 1rem;
+        }
+
+        .info-row {
+            margin-bottom: 0.75rem;
+        }
+
+        .info-label {
+            font-weight: 600;
+            color: #333;
+            margin-right: 0.5rem;
+        }
+
+        .info-value {
+            color: #666;
+        }
+
+        .breadcrumb {
+            background: none;
+            padding: 1rem 0;
+            margin-bottom: 1rem;
+        }
+
+        .breadcrumb-item {
+            color: #666;
+        }
+
+        .breadcrumb-item.active {
+            color: #333;
+        }
+
+        .breadcrumb-item + .breadcrumb-item::before {
+            content: ">";
+            margin: 0 0.5rem;
+        }
+
+        .breadcrumb a {
+            color: #2563eb;
+            text-decoration: none;
+        }
+
+        .breadcrumb a:hover {
+            text-decoration: underline;
+        }
+
+        .alert {
+            border-radius: 4px;
+            margin-bottom: 1rem;
+        }
+
+        /* Mobile responsiveness */
+        @media (max-width: 768px) {
+            .profile-header {
+                flex-direction: column;
+                align-items: center;
+                text-align: center;
+            }
+            
+            .profile-avatar {
+                width: 150px;
+                height: 150px;
+                font-size: 4rem;
+            }
+        }
+    </style>
+
+<!-- Profile Content -->
+    <div class="container-main">
+        <!-- Alert Messages -->
+        {% if messages %}
+            {% for message in messages %}
+            <div class="alert alert-{{ message.tags }} fade show" role="alert">
+                {{ message }}
+            </div>
+            {% endfor %}
+        {% endif %}
+
+        <!-- Profile Header -->
+        <div class="profile-header">
+            <div class="profile-avatar">
+                {{ user.first_name.0|default:"C" }}{{ user.last_name.0|default:"A" }}
+                <button class="change-picture-btn">
+                    <i class="fas fa-edit"></i> Change picture
+                </button>
+            </div>
+            <div class="profile-info">
+                <h1 class="profile-name">{{ user.get_full_name|default:user.username|upper }}</h1>
+                <div class="status-section">
+                    <div class="status-label">Status</div>
+                    <input type="text" class="status-input" placeholder="Say something">
+                    <button class="say-it-btn">Say it</button>
+                </div>
+                <a href="{% url 'accounts:profile' %}" style="color: #2563eb; text-decoration: none; font-size: 0.9rem;">Profile</a>
+            </div>
+        </div>
+
+        <div class="row">
+            <!-- Left Sidebar -->
+            <div class="col-md-4">
+                <div class="sidebar">
+                    <div class="sidebar-item">
+                        <span class="sidebar-title">My connections</span>
+                        <span class="sidebar-count">0 connections</span>
+                    </div>
+                    <div class="sidebar-item">
+                        <a href="#" class="sidebar-link">Search for connections</a>
+                    </div>
+                </div>
+
+                <div class="sidebar">
+                    <div class="sidebar-item">
+                        <span class="sidebar-title">My pictures</span>
+                        <span class="sidebar-count">0 pictures</span>
+                    </div>
+                    <div class="sidebar-item">
+                        <a href="#" class="sidebar-link">Add new picture</a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Main Content -->
+            <div class="col-md-8">
+                <!-- Basic Information -->
+                <div class="profile-section">
+                    <div class="section-header">
+                        <h3 class="section-title">Basic Information</h3>
+                        <a href="{% url 'accounts:edit_basic_info' %}" class="edit-btn">
+                            <i class="fas fa-edit"></i> Edit
+                        </a>
+                    </div>
+                    <div class="section-content">
+                        {% if user.first_name or user.last_name or user.profile.date_of_birth or user.profile.bio %}
+                            <div class="info-row">
+                                <span class="info-label">Full Name:</span>
+                                <span class="info-value">{{ user.get_full_name|default:"Not provided" }}</span>
+                            </div>
+                            {% if user.profile.date_of_birth %}
+                            <div class="info-row">
+                                <span class="info-label">Date of Birth:</span>
+                                <span class="info-value">{{ user.profile.date_of_birth|date:"F d, Y" }}</span>
+                            </div>
+                            {% endif %}
+                            {% if user.profile.bio %}
+                            <div class="info-row">
+                                <span class="info-label">About:</span>
+                                <span class="info-value">{{ user.profile.bio }}</span>
+                            </div>
+                            {% endif %}
+                        {% else %}
+                            <p>You haven't filled out any information yet</p>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <!-- Name Pronunciation and Pronouns -->
+                <div class="profile-section">
+                    <div class="section-header">
+                        <h3 class="section-title">Name Pronunciation and Pronouns</h3>
+                        <a href="{% url 'accounts:edit_name_pronunciation' %}" class="edit-btn">
+                            <i class="fas fa-edit"></i> Edit
+                        </a>
+                    </div>
+                    <div class="section-content">
+                        {% if user.profile.pronunciation_guide or user.profile.preferred_pronouns %}
+                            {% if user.profile.pronunciation_guide %}
+                            <div class="info-row">
+                                <span class="info-label">Pronunciation:</span>
+                                <span class="info-value">{{ user.profile.pronunciation_guide }}</span>
+                            </div>
+                            {% endif %}
+                            {% if user.profile.preferred_pronouns %}
+                            <div class="info-row">
+                                <span class="info-label">Pronouns:</span>
+                                <span class="info-value">{{ user.profile.preferred_pronouns }}</span>
+                            </div>
+                            {% endif %}
+                        {% else %}
+                            <p>You haven't filled out any information yet</p>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <!-- Contact Information -->
+                <div class="profile-section">
+                    <div class="section-header">
+                        <h3 class="section-title">Contact Information</h3>
+                        <a href="{% url 'accounts:edit_contact_info' %}" class="edit-btn">
+                            <i class="fas fa-edit"></i> Edit
+                        </a>
+                    </div>
+                    <div class="section-content">
+                        <div class="info-row">
+                            <span class="info-label">Email:</span>
+                            <span class="info-value">{{ user.email|default:"Not provided" }}</span>
+                        </div>
+                        {% if user.profile.phone_number %}
+                        <div class="info-row">
+                            <span class="info-label">Phone:</span>
+                            <span class="info-value">{{ user.profile.phone_number }}</span>
+                        </div>
+                        {% endif %}
+                        {% if user.profile.address %}
+                        <div class="info-row">
+                            <span class="info-label">Address:</span>
+                            <span class="info-value">{{ user.profile.address }}</span>
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <!-- Staff Information -->
+                {% if user.profile.role == 'teacher' or user.profile.role == 'admin' %}
+                <div class="profile-section">
+                    <div class="section-header">
+                        <h3 class="section-title">Staff Information</h3>
+                        <a href="{% url 'accounts:edit_staff_info' %}" class="edit-btn">
+                            <i class="fas fa-edit"></i> Edit
+                        </a>
+                    </div>
+                    <div class="section-content">
+                        {% if user.profile.role == 'teacher' and user.profile.teacher %}
+                            <div class="info-row">
+                                <span class="info-label">Employee ID:</span>
+                                <span class="info-value">{{ user.profile.teacher.employee_id|default:"Not provided" }}</span>
+                            </div>
+                            <div class="info-row">
+                                <span class="info-label">Department:</span>
+                                <span class="info-value">{{ user.profile.teacher.department|default:"Not provided" }}</span>
+                            </div>
+                            {% if user.profile.teacher.office_location %}
+                            <div class="info-row">
+                                <span class="info-label">Office:</span>
+                                <span class="info-value">{{ user.profile.teacher.office_location }}</span>
+                            </div>
+                            {% endif %}
+                        {% else %}
+                            <p>You haven't filled out any information yet</p>
+                        {% endif %}
+                    </div>
+                </div>
+                {% endif %}
+
+                <!-- Student Information -->
+                {% if user.profile.role == 'student' %}
+                <div class="profile-section">
+                    <div class="section-header">
+                        <h3 class="section-title">Student Information</h3>
+                        <a href="{% url 'accounts:edit_student_info' %}" class="edit-btn">
+                            <i class="fas fa-edit"></i> Edit
+                        </a>
+                    </div>
+                    <div class="section-content">
+                        {% if user.profile.student %}
+                            <div class="info-row">
+                                <span class="info-label">Student ID:</span>
+                                <span class="info-value">{{ user.profile.student.student_id|default:"Not provided" }}</span>
+                            </div>
+                            <div class="info-row">
+                                <span class="info-label">Program:</span>
+                                <span class="info-value">{{ user.profile.student.program|default:"Not provided" }}</span>
+                            </div>
+                            {% if user.profile.student.year_of_study %}
+                            <div class="info-row">
+                                <span class="info-label">Year of Study:</span>
+                                <span class="info-value">{{ user.profile.student.year_of_study }}</span>
+                            </div>
+                            {% endif %}
+                        {% else %}
+                            <p>You haven't filled out any information yet</p>
+                        {% endif %}
+                    </div>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+{% endblock %}
+        }
+
+        .breadcrumb-item.active {
+            color: var(--primary-color);
+            font-weight: 600;
+        }
+
+        .breadcrumb-item + .breadcrumb-item::before {
+            content: ">";
+            color: var(--primary-light);
+            margin: 0 0.75rem;
+            font-weight: 600;
+        }
+
+        .breadcrumb a {
+            color: var(--primary-color);
+            text-decoration: none;
+            transition: all 0.2s ease;
+        }
+
+        .breadcrumb a:hover {
+            color: var(--primary-dark);
+            text-decoration: underline;
+        }
+
+        /* Mobile responsiveness */
+        @media (max-width: 768px) {
+            .profile-header {
+                flex-direction: column;
+                text-align: center;
+            }
+            
+            .profile-avatar {
+                margin-bottom: 15px;
+            }
+            
+            .container-main {
+                padding: 15px;
+            }
+            
+            .profile-card {
+                padding: 20px;
+            }
+        }
+
+        .btn-edit {
+            background: var(--primary-gradient);
+            border: 2px solid var(--primary-color);
+            border-radius: 25px;
+            padding: 0.875rem 1.75rem;
+            color: var(--text-light);
+            font-weight: 700;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.75rem;
+            transition: all 0.3s ease;
+            margin-top: 1rem;
+            box-shadow: 0 4px 15px rgba(74, 74, 122, 0.25);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            font-size: 0.9rem;
+        }
+
+        .btn-edit:hover {
+            transform: translateY(-3px) scale(1.05);
+            box-shadow: 0 8px 25px rgba(74, 74, 122, 0.35);
+            color: var(--text-light);
+            background: linear-gradient(135deg, var(--primary-dark) 0%, var(--primary-light) 100%);
+            text-decoration: none;
+        }
+
+        .status-badge {
+            padding: 6px 12px;
+            border-radius: 15px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .status-active {
+            background: rgba(39, 174, 96, 0.1);
+            color: #27ae60;
+            border: 1px solid rgba(39, 174, 96, 0.2);
+        }
+
+        .status-inactive {
+            background: rgba(231, 76, 60, 0.1);
+            color: #e74c3c;
+            border: 1px solid rgba(231, 76, 60, 0.2);
+        }
+
+        .quick-stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-top: 20px;
+        }
+
+        .stat-card {
+            background: linear-gradient(135deg, rgba(74, 74, 122, 0.1) 0%, rgba(107, 91, 143, 0.1) 100%);
+            border-radius: 15px;
+            padding: 20px;
+            text-align: center;
+            border: 1px solid rgba(74, 74, 122, 0.1);
+        }
+
+        .stat-number {
+            font-size: 2rem;
+            font-weight: 700;
+            color: #4a4a7a;
+            display: block;
+        }
+
+        .stat-label {
+            font-size: 0.9rem;
+            color: #666;
+            font-weight: 500;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .alert {
+            border: none;
+            border-radius: 15px;
+            margin-bottom: 20px;
+        }
+
+        /* Mobile responsiveness */
+        @media (max-width: 768px) {
+            .container-main {
+                padding: 20px 15px;
+            }
+            
+            .profile-header {
+                padding: 20px;
+            }
+            
+            .profile-avatar {
+                width: 100px;
+                height: 100px;
+                font-size: 2.5rem;
+            }
+            
+            .profile-name {
+                font-size: 1.5rem;
+            }
+            
+            .info-row {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 5px;
+            }
+            
+            .quick-stats {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+    </style>
+
+<!-- Profile Content -->
+    <div class="container-main">
+        <!-- Breadcrumb -->
+        <nav class="breadcrumb">
+            <span class="breadcrumb-item">
+                <a href="{% url 'accounts:dashboard' %}" style="color: #3498db; text-decoration: none;">Home</a>
+            </span>
+            <span class="breadcrumb-item active">Profile</span>
+        </nav>
+
+        <!-- Alert Messages -->
+        {% if messages %}
+            {% for message in messages %}
+            <div class="alert alert-{{ message.tags }} fade show" role="alert">
+                {{ message }}
+            </div>
+            {% endfor %}
+        {% endif %}
+
+        <!-- Profile Header -->
+        <div class="profile-header">
+            <div class="profile-avatar">
+                {{ user.first_name.0|default:"C" }}{{ user.last_name.0|default:"A" }}
+            </div>
+            <div class="profile-info">
+                <h1 class="profile-name">{{ user.get_full_name|default:user.username|upper }}</h1>
+                <div class="profile-status">
+                    Status: {% if user.is_active %}Active{% else %}Inactive{% endif %}
+                </div>
+                <div class="status-actions">
+                    <button class="btn-status">Say it</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="row">
+            <!-- Basic Information -->
+            <div class="col-lg-8">
+                <div class="profile-card">
+                    <h3 class="card-title">Basic Information</h3>
+                    {% if user.first_name or user.last_name or user.profile.date_of_birth or user.profile.bio %}
+                        <div class="info-row">
+                            <span class="info-label">Full Name</span>
+                            <span class="info-value">{{ user.get_full_name|default:"Not provided" }}</span>
+                        </div>
+                        {% if user.profile.date_of_birth %}
+                        <div class="info-row">
+                            <span class="info-label">Date of Birth</span>
+                            <span class="info-value">{{ user.profile.date_of_birth|date:"F d, Y" }}</span>
+                        </div>
+                        {% endif %}
+                        {% if user.profile.bio %}
+                        <div class="info-row">
+                            <span class="info-label">About</span>
+                            <span class="info-value">{{ user.profile.bio }}</span>
+                        </div>
+                        {% endif %}
+                    {% else %}
+                        <div class="section-title">You haven't filled out any information yet</div>
+                    {% endif %}
+                    <a href="{% url 'accounts:edit_basic_info' %}" class="edit-button">
+                        <i class="fas fa-edit"></i> Edit
+                    </a>
+                </div>
+
+                <!-- Name Pronunciation and Pronouns -->
+                <div class="profile-card">
+                    <h3 class="card-title">Name Pronunciation and Pronouns</h3>
+                    {% if user.profile.pronunciation_guide or user.profile.preferred_pronouns %}
+                        {% if user.profile.pronunciation_guide %}
+                        <div class="info-row">
+                            <span class="info-label">Pronunciation</span>
+                            <span class="info-value">{{ user.profile.pronunciation_guide }}</span>
+                        </div>
+                        {% endif %}
+                        {% if user.profile.preferred_pronouns %}
+                        <div class="info-row">
+                            <span class="info-label">Pronouns</span>
+                            <span class="info-value">{{ user.profile.preferred_pronouns }}</span>
+                        </div>
+                        {% endif %}
+                    {% else %}
+                        <div class="section-title">You haven't filled out any information yet</div>
+                    {% endif %}
+                    <a href="{% url 'accounts:edit_name_pronunciation' %}" class="edit-button">
+                        <i class="fas fa-edit"></i> Edit
+                    </a>
+                </div>
+
+                <!-- Contact Information -->
+                <div class="profile-card">
+                    <h3 class="card-title">Contact Information</h3>
+                    <div class="info-row">
+                        <span class="info-label">Email</span>
+                        <span class="info-value">{{ user.email|default:"Not provided" }}</span>
+                    </div>
+                    {% if user.profile.phone_number %}
+                    <div class="info-row">
+                        <span class="info-label">Phone</span>
+                        <span class="info-value">{{ user.profile.phone_number }}</span>
+                    </div>
+                    {% endif %}
+                    {% if user.profile.address %}
+                    <div class="info-row">
+                        <span class="info-label">Address</span>
+                        <span class="info-value">{{ user.profile.address }}</span>
+                    </div>
+                    {% endif %}
+                    <a href="{% url 'accounts:edit_contact_info' %}" class="edit-button">
+                        <i class="fas fa-edit"></i> Edit
+                    </a>
+                </div>
+
+                <!-- Staff Information -->
+                {% if user.profile.role == 'teacher' and user.profile.teacher %}
+                <div class="profile-card">
+                    <h3 class="card-title">Staff Information</h3>
+                    <div class="info-row">
+                        <span class="info-label">Employee ID</span>
+                        <span class="info-value">{{ user.profile.teacher.employee_id }}</span>
+                    </div>
+                    <div class="info-row">
+                        <span class="info-label">Department</span>
+                        <span class="info-value">{{ user.profile.teacher.department|default:"Not provided" }}</span>
+                    </div>
+                    {% if user.profile.teacher.qualification %}
+                    <div class="info-row">
+                        <span class="info-label">Qualification</span>
+                        <span class="info-value">{{ user.profile.teacher.qualification }}</span>
+                    </div>
+                    {% endif %}
+                    {% if user.profile.teacher.specialization %}
+                    <div class="info-row">
+                        <span class="info-label">Specialization</span>
+                        <span class="info-value">{{ user.profile.teacher.specialization }}</span>
+                    </div>
+                    {% endif %}
+                    {% if user.profile.teacher.office_hours %}
+                    <div class="info-row">
+                        <span class="info-label">Office Hours</span>
+                        <span class="info-value">{{ user.profile.teacher.office_hours }}</span>
+                    </div>
+                    {% endif %}
+                    <a href="{% url 'accounts:edit_staff_info' %}" class="edit-button">
+                        <i class="fas fa-edit"></i> Edit
+                    </a>
+                </div>
+                {% endif %}
+
+                <!-- Student Information -->
+                {% if user.profile.role == 'student' and user.profile.student %}
+                <div class="profile-card">
+                    <h3 class="card-title">Student Information</h3>
+                    <div class="info-row">
+                        <span class="info-label">Student ID</span>
+                        <span class="info-value">{{ user.profile.student.student_id }}</span>
+                    </div>
+                    <div class="info-row">
+                        <span class="info-label">Registration</span>
+                        <span class="info-value">{{ user.profile.student.registration_number }}</span>
+                    </div>
+                    {% if user.profile.student.admission_date %}
+                    <div class="info-row">
+                        <span class="info-label">Admission Date</span>
+                        <span class="info-value">{{ user.profile.student.admission_date|date:"F d, Y" }}</span>
+                    </div>
+                    {% endif %}
+                    {% if user.profile.student.emergency_contact %}
+                    <div class="info-row">
+                        <span class="info-label">Emergency Contact</span>
+                        <span class="info-value">{{ user.profile.student.emergency_contact }}</span>
+                    </div>
+                    {% endif %}
+                    {% if user.profile.student.guardian_name %}
+                    <div class="info-row">
+                        <span class="info-label">Guardian</span>
+                        <span class="info-value">{{ user.profile.student.guardian_name }}</span>
+                    </div>
+                    {% endif %}
+                    <div class="info-row">
+                        <span class="info-label">Status</span>
+                        <span class="info-value">
+                            {% if user.profile.student.is_active %}Active{% else %}Inactive{% endif %}
+                        </span>
+                    </div>
+                    <a href="{% url 'accounts:edit_student_info' %}" class="edit-button">
+                        <i class="fas fa-edit"></i> Edit
+                    </a>
+                </div>
+                {% endif %}
+
+
+            </div>
+
+            <!-- Sidebar Information -->
+            <div class="col-lg-4">
+                <!-- Connections -->
+                <div class="profile-card">
+                    <h3 class="card-title">My connections</h3>
+                    <div class="section-title">0 connections</div>
+                    <a href="#" class="edit-button">Search for connections</a>
+                </div>
+
+                <!-- Pictures -->
+                <div class="profile-card">
+                    <h3 class="card-title">My pictures</h3>
+                    <div class="section-title">0 pictures</div>
+                    <a href="#" class="edit-button">Add new picture</a>
+                </div>
+
+                <!-- Quick Stats -->
+                {% if user.profile.role == 'student' %}
+                <div class="profile-card">
+                    <h3 class="card-title">Academic Overview</h3>
+                    <div class="info-row">
+                        <span class="info-label">Courses</span>
+                        <span class="info-value">{{ enrollments_count|default:0 }}</span>
+                    </div>
+                    <div class="info-row">
+                        <span class="info-label">Average Grade</span>
+                        <span class="info-value">{{ avg_grade|default:0|floatformat:1 }}%</span>
+                    </div>
+                    <div class="info-row">
+                        <span class="info-label">Attendance</span>
+                        <span class="info-value">{{ attendance_rate|default:0|floatformat:1 }}%</span>
+                    </div>
+                </div>
+                {% elif user.profile.role == 'teacher' %}
+                <div class="profile-card">
+                    <h3 class="card-title">Teaching Overview</h3>
+                    <div class="info-row">
+                        <span class="info-label">Sections</span>
+                        <span class="info-value">{{ sections_count|default:0 }}</span>
+                    </div>
+                    <div class="info-row">
+                        <span class="info-label">Students</span>
+                        <span class="info-value">{{ students_count|default:0 }}</span>
+                    </div>
+                    <div class="info-row">
+                        <span class="info-label">Department</span>
+                        <span class="info-value">{{ user.profile.teacher.department|default:"N/A" }}</span>
+                    </div>
+                </div>
+                {% endif %}
+
+                <!-- Account Information -->
+                <div class="profile-card">
+                    <h3 class="card-title">Account Information</h3>
+                    <div class="info-row">
+                        <span class="info-label">Member Since</span>
+                        <span class="info-value">{{ user.date_joined|date:"F Y" }}</span>
+                    </div>
+                    <div class="info-row">
+                        <span class="info-label">Last Login</span>
+                        <span class="info-value">
+                            {% if user.last_login %}
+                                {{ user.last_login|date:"M d, H:i" }}
+                            {% else %}
+                                Never
+                            {% endif %}
+                        </span>
+                    </div>
+                    <div class="info-row">
+                        <span class="info-label">Status</span>
+                        <span class="info-value">
+                            {% if user.is_active %}Active{% else %}Inactive{% endif %}
+                        </span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+{% endblock %}

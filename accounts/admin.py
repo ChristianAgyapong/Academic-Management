@@ -1,7 +1,7 @@
 from django.contrib import admin
 from django.contrib.auth.admin import UserAdmin
 from django.contrib.auth.models import User
-from .models import Profile, Student, Teacher
+from .models import Profile, Student, Teacher, MessageOfTheDay
 
 # Register your models here.
 
@@ -50,3 +50,20 @@ class TeacherAdmin(admin.ModelAdmin):
     def get_full_name(self, obj):
         return obj.profile.user.get_full_name()
     get_full_name.short_description = 'Full Name'
+
+
+@admin.register(MessageOfTheDay)
+class MessageOfTheDayAdmin(admin.ModelAdmin):
+    list_display = ['title', 'target_role', 'is_active', 'start_date', 'end_date', 'created_at']
+    list_filter = ['target_role', 'is_active', 'start_date']
+    search_fields = ['title', 'message']
+    ordering = ['-created_at']
+    date_hierarchy = 'start_date'
+    fieldsets = (
+        ('Message Information', {
+            'fields': ('title', 'message', 'target_role')
+        }),
+        ('Visibility', {
+            'fields': ('is_active', 'start_date', 'end_date')
+        }),
+    )

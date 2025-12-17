@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Home - SAMS</title>
+    <title>Home - C.T.A</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
     <style>
@@ -186,54 +186,115 @@
             margin-right: 0.5rem;
         }
 
-        /* Pinned Items Styles */
+        /* Pinned Items Styles - C.T.A Moodle Design */
         .pinned-item {
             position: relative;
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
+            background: #2c5282;
+            color: white !important;
+            margin-bottom: 0.25rem;
+            border-radius: 4px;
+            border: none;
+        }
+
+        .pinned-item:hover {
+            background: #2b4c73;
+            color: white !important;
+        }
+
+        .pinned-item.active {
+            background: #2b4c73;
         }
 
         .pinned-content {
             display: flex;
             align-items: center;
+            justify-content: space-between;
             flex: 1;
+            cursor: pointer;
         }
 
-        .pinned-details {
-            margin-left: 0.5rem;
+        .pinned-content i {
+            margin-right: 0.5rem;
+            font-size: 0.85rem;
+        }
+
+        .pinned-course-info {
+            flex: 1;
+            color: white;
         }
 
         .pinned-title {
-            font-weight: 600;
+            font-weight: 500;
             font-size: 0.9rem;
-            color: #1e3a8a;
+            color: white !important;
         }
 
         .pinned-subtitle {
+            display: none;
+        }
+
+        .pinned-toggle {
+            background: none;
+            border: none;
+            color: white;
             font-size: 0.75rem;
-            color: #6b7280 !important;
-            line-height: 1.2;
+            padding: 0;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+
+        .pinned-toggle.expanded {
+            transform: rotate(90deg);
+        }
+
+        /* Course Submenu */
+        .course-submenu {
+            display: none;
+            background: #f8f9fa;
+            border-radius: 4px;
+            margin-top: 0.25rem;
+            padding: 0.25rem 0;
+            list-style: none;
+        }
+
+        .course-submenu.show {
+            display: block;
+        }
+
+        .course-submenu li {
+            margin: 0;
+        }
+
+        .course-submenu a {
+            display: flex;
+            align-items: center;
+            padding: 0.5rem 1rem 0.5rem 2rem;
+            color: #374151;
+            text-decoration: none;
+            font-size: 0.85rem;
+            transition: background 0.2s;
+            border-radius: 0;
+        }
+
+        .course-submenu a:hover {
+            background: #e5e7eb;
+            color: #1e40af;
+        }
+
+        .course-submenu a.active {
+            background: #dbeafe;
+            color: #1e40af;
+            border-left: 3px solid #1e40af;
+        }
+
+        .course-submenu i {
+            width: 18px;
+            margin-right: 0.5rem;
+            font-size: 0.8rem;
         }
 
         .pin-toggle {
-            background: none;
-            border: none;
-            color: #6b7280;
-            font-size: 0.8rem;
-            padding: 0.25rem;
-            border-radius: 3px;
-            transition: all 0.2s;
-            opacity: 0;
-        }
-
-        .pinned-item:hover .pin-toggle {
-            opacity: 1;
-        }
-
-        .pin-toggle:hover {
-            background: #fee2e2;
-            color: #dc2626;
+            display: none;
         }
 
         .menu-section-title .fas.fa-thumbtack {
@@ -488,6 +549,51 @@
             color: #9ca3af;
         }
 
+        /* Notification Styles */
+        .notification-bell {
+            position: relative;
+        }
+
+        .notification-icon {
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .notification-badge {
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% {
+                opacity: 1;
+            }
+            50% {
+                opacity: 0.7;
+            }
+        }
+
+        .notification-dropdown {
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+        }
+
+        .notification-item {
+            transition: background 0.2s;
+        }
+
+        .notification-item:hover {
+            background: #f8f9fa;
+        }
+
+        .notification-item.unread {
+            background: #e7f3ff;
+        }
+
+        .notification-item.unread:hover {
+            background: #d0e7ff;
+        }
+
         /* Responsive */
         @media (max-width: 768px) {
             .main-content {
@@ -500,6 +606,10 @@
 
             .quick-actions {
                 grid-template-columns: 1fr;
+            }
+
+            .notification-dropdown {
+                width: 300px !important;
             }
         }
     </style>
@@ -516,7 +626,7 @@
             </button>
             <div class="ug-logo">
                 <i class="fas fa-graduation-cap"></i>
-                <span>UNIVERSITY OF GHANA</span>
+                <span>CHRIX TECH ACADEMIC (C.T.A)</span>
             </div>
             <nav class="breadcrumb-nav">
                 <a href="{% url 'accounts:dashboard' %}">Home</a>
@@ -525,6 +635,64 @@
             </nav>
         </div>
         <div class="header-right">
+            <!-- Notification Bell -->
+            <div class="notification-bell" style="position: relative; margin-right: 1rem;">
+                <a href="#" class="notification-icon" data-bs-toggle="dropdown" aria-expanded="false" style="color: white; text-decoration: none; font-size: 1.25rem; position: relative;">
+                    <i class="fas fa-bell"></i>
+                    {% if unread_notifications_count > 0 %}
+                    <span class="notification-badge" style="position: absolute; top: -8px; right: -8px; background: #dc3545; color: white; border-radius: 50%; width: 20px; height: 20px; display: flex; align-items: center; justify-content: center; font-size: 0.7rem; font-weight: bold;">{{ unread_notifications_count }}</span>
+                    {% endif %}
+                </a>
+                <ul class="dropdown-menu dropdown-menu-end notification-dropdown" style="max-height: 400px; overflow-y: auto; width: 350px; margin-top: 0.5rem;">
+                    <li class="dropdown-header d-flex justify-content-between align-items-center">
+                        <span><strong>Notifications</strong></span>
+                        {% if unread_notifications_count > 0 %}
+                        <a href="{% url 'notifications:mark_all_read' %}" class="btn btn-sm btn-link text-decoration-none">Mark all read</a>
+                        {% endif %}
+                    </li>
+                    <li><hr class="dropdown-divider"></li>
+                    {% if recent_notifications %}
+                        {% for notification in recent_notifications %}
+                        <li>
+                            <a class="dropdown-item notification-item {% if not notification.is_read %}unread{% endif %}" 
+                               href="{% url 'notifications:mark_read' notification.id %}"
+                               style="padding: 0.75rem 1rem; white-space: normal;">
+                                <div class="d-flex">
+                                    <div class="notification-icon me-2">
+                                        <i class="fas fa-{{ notification.icon }} text-{{ notification.color }}"></i>
+                                    </div>
+                                    <div class="flex-grow-1">
+                                        <div class="notification-title" style="font-weight: 600; font-size: 0.9rem;">{{ notification.title }}</div>
+                                        <div class="notification-message" style="font-size: 0.85rem; color: #6c757d;">{{ notification.message|truncatewords:15 }}</div>
+                                        <small class="text-muted">{{ notification.created_at|timesince }} ago</small>
+                                    </div>
+                                    {% if not notification.is_read %}
+                                    <div class="ms-2">
+                                        <span class="badge bg-primary">New</span>
+                                    </div>
+                                    {% endif %}
+                                </div>
+                            </a>
+                        </li>
+                        {% if not forloop.last %}<li><hr class="dropdown-divider"></li>{% endif %}
+                        {% endfor %}
+                        <li><hr class="dropdown-divider"></li>
+                        <li>
+                            <a class="dropdown-item text-center" href="{% url 'notifications:list' %}">
+                                <small>View all notifications</small>
+                            </a>
+                        </li>
+                    {% else %}
+                        <li>
+                            <div class="dropdown-item text-center text-muted">
+                                <i class="fas fa-inbox"></i><br>
+                                No notifications
+                            </div>
+                        </li>
+                    {% endif %}
+                </ul>
+            </div>
+            
             <div class="user-menu">
                 <div class="user-avatar" data-bs-toggle="dropdown">
                     {{ user.first_name.0|default:"U" }}{{ user.last_name.0|default:"" }}
@@ -575,18 +743,27 @@
                 {% if user.profile.role == 'student' %}
                     {% if enrollments %}
                         {% for enrollment in enrollments|slice:":6" %}
-                        <a href="{% url 'courses:section_detail' enrollment.section.id %}" class="menu-item pinned-item">
-                            <div class="pinned-content">
-                                <i class="fas fa-star text-warning"></i>
-                                <div class="pinned-details">
+                        <div class="pinned-item" data-section-id="{{ enrollment.section.id }}">
+                            <div class="pinned-content" onclick="toggleCourseMenu(this)">
+                                <div class="pinned-course-info">
                                     <span class="pinned-title">{{ enrollment.section.course.code }} {{ enrollment.section.section_number }}</span>
-                                    <small class="pinned-subtitle d-block text-muted">{{ enrollment.section.course.name|truncatechars:25 }}</small>
                                 </div>
+                                <i class="fas fa-chevron-right pinned-toggle"></i>
                             </div>
-                            <button class="pin-toggle" onclick="togglePin(event, '{{ enrollment.section.id }}', 'section')" title="Unpin">
-                                <i class="fas fa-thumbtack"></i>
-                            </button>
-                        </a>
+                            <ul class="course-submenu">
+                                <li><a href="{% url 'courses:section_detail' enrollment.section.id %}" class="{% if request.resolver_match.url_name == 'section_detail' %}active{% endif %}"><i class="fas fa-home"></i> Overview</a></li>
+                                <li><a href="{% url 'courses:section_syllabus' enrollment.section.id %}"><i class="fas fa-book"></i> Syllabus</a></li>
+                                <li><a href="{% url 'courses:section_lessons' enrollment.section.id %}"><i class="fas fa-chalkboard-teacher"></i> Lessons</a></li>
+                                <li><a href="{% url 'courses:section_calendar' enrollment.section.id %}"><i class="fas fa-calendar-alt"></i> Calendar</a></li>
+                                <li><a href="{% url 'courses:section_announcements' enrollment.section.id %}"><i class="fas fa-bullhorn"></i> Announcements</a></li>
+                                <li><a href="{% url 'courses:section_resources' enrollment.section.id %}"><i class="fas fa-folder"></i> Resources</a></li>
+                                <li><a href="{% url 'courses:section_discussions' enrollment.section.id %}"><i class="fas fa-comments"></i> Discussions</a></li>
+                                <li><a href="{% url 'courses:section_assignments' enrollment.section.id %}"><i class="fas fa-tasks"></i> Assignments</a></li>
+                                <li><a href="{% url 'courses:section_tests' enrollment.section.id %}"><i class="fas fa-clipboard-check"></i> Tests & Quizzes</a></li>
+                                <li><a href="{% url 'courses:gradebook' enrollment.section.id %}"><i class="fas fa-chart-bar"></i> Gradebook</a></li>
+                                <li><a href="{% url 'courses:section_dropbox' enrollment.section.id %}"><i class="fas fa-inbox"></i> Drop Box</a></li>
+                            </ul>
+                        </div>
                         {% endfor %}
                     {% else %}
                         <div class="menu-item text-muted">
@@ -655,91 +832,17 @@
             </div>
 
             {% if user.profile.role == 'student' %}
-            <!-- Student Section -->
-            <div class="menu-section">
-                <div class="menu-section-title">Academic</div>
-                <a href="#" class="menu-item">
-                    <i class="fas fa-chart-line"></i> Grades
-                </a>
-                <a href="#" class="menu-item">
-                    <i class="fas fa-calendar-check"></i> Attendance
-                </a>
-                <a href="#" class="menu-item">
-                    <i class="fas fa-file-alt"></i> Assignments
-                </a>
-                <a href="#" class="menu-item">
-                    <i class="fas fa-calendar"></i> Schedule
-                </a>
-            </div>
-            {% elif user.profile.role == 'teacher' %}
-            <!-- Teacher Section -->
-            <div class="menu-section">
-                <div class="menu-section-title">Teaching</div>
-                <a href="#" class="menu-item">
-                    <i class="fas fa-chalkboard"></i> My Sections
-                </a>
-                <a href="#" class="menu-item">
-                    <i class="fas fa-users"></i> Students
-                </a>
-                <a href="#" class="menu-item">
-                    <i class="fas fa-tasks"></i> Grade Management
-                </a>
-                <a href="#" class="menu-item">
-                    <i class="fas fa-user-check"></i> Attendance Tracking
-                </a>
-                <a href="#" class="menu-item">
-                    <i class="fas fa-clipboard-list"></i> Assignments
-                </a>
-            </div>
-            {% elif user.profile.role == 'admin' %}
-            <!-- Admin Section -->
-            <div class="menu-section">
-                <div class="menu-section-title">Administration</div>
-                <a href="{% url 'accounts:manage_students' %}" class="menu-item">
-                    <i class="fas fa-user-graduate"></i> Manage Students
-                </a>
-                <a href="{% url 'accounts:manage_teachers' %}" class="menu-item">
-                    <i class="fas fa-chalkboard-teacher"></i> Manage Teachers
-                </a>
-                <a href="{% url 'accounts:add_student' %}" class="menu-item">
-                    <i class="fas fa-user-plus"></i> Add Student
-                </a>
-                <a href="{% url 'accounts:add_teacher' %}" class="menu-item">
-                    <i class="fas fa-plus-circle"></i> Add Teacher
-                </a>
-                <a href="/admin/" class="menu-item">
-                    <i class="fas fa-cog"></i> System Admin
-                </a>
-            </div>
-            {% endif %}
-
             <!-- Resources Section -->
             <div class="menu-section">
                 <div class="menu-section-title">Resources</div>
-                <a href="#" class="menu-item">
+                <a href="{% url 'calendar_app:calendar' %}" class="menu-item">
                     <i class="fas fa-calendar"></i> Calendar
-                </a>
-                <a href="#" class="menu-item">
-                    <i class="fas fa-bullhorn"></i> Announcements
                 </a>
                 <a href="#" class="menu-item">
                     <i class="fas fa-question-circle"></i> Help & Support
                 </a>
             </div>
-
-            <!-- Account Section -->
-            <div class="menu-section">
-                <div class="menu-section-title">Account</div>
-                <a href="{% url 'accounts:forgot_password' %}" class="menu-item">
-                    <i class="fas fa-key"></i> Change Password
-                </a>
-                <a href="#" class="menu-item">
-                    <i class="fas fa-cog"></i> Preferences
-                </a>
-                <a href="{% url 'accounts:logout' %}" class="menu-item">
-                    <i class="fas fa-sign-out-alt"></i> Logout
-                </a>
-            </div>
+            {% endif %}
         </div>
     </nav>
 
@@ -764,20 +867,6 @@
                 </div>
                 <div class="stat-value">{{ enrollments_count|default:0 }}</div>
                 <div class="stat-label">Enrolled Courses</div>
-            </div>
-            <div class="stat-card">
-                <div class="stat-icon">
-                    <i class="fas fa-chart-line"></i>
-                </div>
-                <div class="stat-value">{{ avg_grade|default:0|floatformat:1 }}%</div>
-                <div class="stat-label">Average Grade</div>
-            </div>
-            <div class="stat-card">
-                <div class="stat-icon">
-                    <i class="fas fa-calendar-check"></i>
-                </div>
-                <div class="stat-value">{{ attendance_rate|default:0|floatformat:1 }}%</div>
-                <div class="stat-label">Attendance Rate</div>
             </div>
             <div class="stat-card">
                 <div class="stat-icon">
@@ -856,11 +945,12 @@
                             <i class="fas fa-bullhorn"></i>
                             Message Of The Day
                         </h3>
-                        <div class="card-actions">
-                            <a href="#" class="btn-link-custom">Options</a>
-                        </div>
                     </div>
                     <div class="card-body">
+                        {% if message_of_day %}
+                        <h4 style="color: #92400e; margin-bottom: 1rem;">{{ message_of_day.title }}</h4>
+                        <div style="color: #92400e; white-space: pre-line;">{{ message_of_day.message }}</div>
+                        {% else %}
                         <h4 style="color: #92400e; margin-bottom: 1rem;">Academic Excellence Reminder</h4>
                         <p style="color: #92400e; margin-bottom: 1rem;">
                             Welcome to the new academic semester! Stay committed to your academic goals and maintain excellence in all your endeavors.
@@ -873,8 +963,9 @@
                         </ul>
                         <p style="color: #92400e; margin-bottom: 0;">
                             <strong>For any academic issues or concerns, contact the Academic Support Team at 
-                            <a href="mailto:academic@ug.edu.gh" style="color: #92400e;">academic@ug.edu.gh</a></strong>
+                            <a href="mailto:academic@chrixtech.edu" style="color: #92400e;">academic@chrixtech.edu</a></strong>
                         </p>
+                        {% endif %}
                     </div>
                 </div>
 
@@ -886,7 +977,7 @@
                             Recent Activities
                         </h3>
                         <div class="card-actions">
-                            <a href="#" class="btn-link-custom">View All</a>
+                            <a href="{% url 'accounts:all_activities' %}" class="btn-link-custom">View All</a>
                         </div>
                     </div>
                     <div class="card-body">
@@ -941,7 +1032,7 @@
                                     <div style="font-size: 0.85rem; color: #6b7280;">Get academic records</div>
                                 </div>
                             </a>
-                            <a href="#" class="action-btn">
+                            <a href="{% url 'accounts:settings' %}" class="action-btn">
                                 <div class="action-icon">
                                     <i class="fas fa-question-circle"></i>
                                 </div>
@@ -950,7 +1041,7 @@
                                     <div style="font-size: 0.85rem; color: #6b7280;">Get help and guidance</div>
                                 </div>
                             </a>
-                            <a href="#" class="action-btn">
+                            <a href="{% url 'notifications:list' %}" class="action-btn">
                                 <div class="action-icon">
                                     <i class="fas fa-bell"></i>
                                 </div>
@@ -969,7 +1060,7 @@
                                     <div style="font-size: 0.85rem; color: #6b7280;">Add new class session</div>
                                 </div>
                             </a>
-                            <a href="#" class="action-btn">
+                            <a href="{% url 'accounts:settings' %}" class="action-btn">
                                 <div class="action-icon">
                                     <i class="fas fa-file-upload"></i>
                                 </div>
@@ -978,7 +1069,7 @@
                                     <div style="font-size: 0.85rem; color: #6b7280;">Share course resources</div>
                                 </div>
                             </a>
-                            <a href="#" class="action-btn">
+                            <a href="{% url 'accounts:settings' %}" class="action-btn">
                                 <div class="action-icon">
                                     <i class="fas fa-chart-bar"></i>
                                 </div>
@@ -987,7 +1078,7 @@
                                     <div style="font-size: 0.85rem; color: #6b7280;">View performance reports</div>
                                 </div>
                             </a>
-                            <a href="#" class="action-btn">
+                            <a href="{% url 'notifications:list' %}" class="action-btn">
                                 <div class="action-icon">
                                     <i class="fas fa-comments"></i>
                                 </div>
@@ -1006,7 +1097,7 @@
                                     <div style="font-size: 0.85rem; color: #6b7280;">Add academic calendar events</div>
                                 </div>
                             </a>
-                            <a href="#" class="action-btn">
+                            <a href="{% url 'accounts:settings' %}" class="action-btn">
                                 <div class="action-icon">
                                     <i class="fas fa-chart-line"></i>
                                 </div>
@@ -1015,7 +1106,7 @@
                                     <div style="font-size: 0.85rem; color: #6b7280;">View system performance</div>
                                 </div>
                             </a>
-                            <a href="#" class="action-btn">
+                            <a href="{% url 'accounts:settings' %}" class="action-btn">
                                 <div class="action-icon">
                                     <i class="fas fa-database"></i>
                                 </div>
@@ -1024,7 +1115,7 @@
                                     <div style="font-size: 0.85rem; color: #6b7280;">System backup & restore</div>
                                 </div>
                             </a>
-                            <a href="#" class="action-btn">
+                            <a href="{% url 'notifications:list' %}" class="action-btn">
                                 <div class="action-icon">
                                     <i class="fas fa-bullhorn"></i>
                                 </div>
@@ -1048,7 +1139,7 @@
                             Calendar
                         </h3>
                         <div class="card-actions">
-                            <a href="#" class="btn-link-custom">View Full</a>
+                            <a href="{% url 'calendar_app:calendar' %}" class="btn-link-custom">View Full</a>
                         </div>
                     </div>
                     <div class="card-body p-0">
@@ -1076,40 +1167,29 @@
                             Announcements
                         </h3>
                         <div class="card-actions">
-                            <a href="#" class="btn-link-custom">View All</a>
+                            <span class="btn-link-custom" style="cursor: default; opacity: 0.6;">Course-specific</span>
                         </div>
                     </div>
                     <div class="card-body">
-                        <div class="announcement-item">
-                            <div class="announcement-icon">
-                                <i class="fas fa-info-circle"></i>
+                        {% if recent_announcements %}
+                            {% for announcement in recent_announcements %}
+                            <div class="announcement-item">
+                                <div class="announcement-icon">
+                                    <i class="fas fa-bullhorn"></i>
+                                </div>
+                                <div class="announcement-content">
+                                    <h6>{{ announcement.subject }}</h6>
+                                    <p>{{ announcement.message|truncatewords:20 }}</p>
+                                    <div class="announcement-date">{{ announcement.posted_date|timesince }} ago</div>
+                                </div>
                             </div>
-                            <div class="announcement-content">
-                                <h6>New Semester Registration</h6>
-                                <p>Registration for the upcoming semester is now open. Please complete your registration before the deadline.</p>
-                                <div class="announcement-date">2 hours ago</div>
-                            </div>
+                            {% endfor %}
+                        {% else %}
+                        <div class="text-center py-4">
+                            <i class="fas fa-inbox fa-3x text-muted mb-3"></i>
+                            <p class="text-muted">No announcements available</p>
                         </div>
-                        <div class="announcement-item">
-                            <div class="announcement-icon">
-                                <i class="fas fa-exclamation-triangle"></i>
-                            </div>
-                            <div class="announcement-content">
-                                <h6>System Maintenance</h6>
-                                <p>Scheduled maintenance will occur this weekend. Some services may be temporarily unavailable.</p>
-                                <div class="announcement-date">1 day ago</div>
-                            </div>
-                        </div>
-                        <div class="announcement-item">
-                            <div class="announcement-icon">
-                                <i class="fas fa-calendar-alt"></i>
-                            </div>
-                            <div class="announcement-content">
-                                <h6>Academic Calendar Update</h6>
-                                <p>The academic calendar has been updated with new important dates and deadlines.</p>
-                                <div class="announcement-date">3 days ago</div>
-                            </div>
-                        </div>
+                        {% endif %}
                     </div>
                 </div>
             </div>
@@ -1118,6 +1198,27 @@
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
     <script>
+        // Toggle course submenu
+        function toggleCourseMenu(element) {
+            const pinnedItem = element.closest('.pinned-item');
+            const submenu = pinnedItem.querySelector('.course-submenu');
+            const toggle = pinnedItem.querySelector('.pinned-toggle');
+            
+            // Close all other open menus
+            document.querySelectorAll('.course-submenu.show').forEach(menu => {
+                if (menu !== submenu) {
+                    menu.classList.remove('show');
+                    menu.closest('.pinned-item').querySelector('.pinned-toggle').classList.remove('expanded');
+                    menu.closest('.pinned-item').classList.remove('active');
+                }
+            });
+            
+            // Toggle current menu
+            submenu.classList.toggle('show');
+            toggle.classList.toggle('expanded');
+            pinnedItem.classList.toggle('active');
+        }
+        
         // Sidebar toggle functionality
         const sidebarToggle = document.getElementById('sidebarToggle');
         const sidebar = document.getElementById('sidebar');

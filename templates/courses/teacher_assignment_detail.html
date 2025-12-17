@@ -1,0 +1,498 @@
+{% extends 'courses/section_base.html' %}
+
+{% block section_content %}
+<style>
+    .assignment-detail-container {
+        background: #f5f5f5;
+        min-height: 100vh;
+    }
+
+    .page-header {
+        background: white;
+        padding: 20px 30px;
+        border-radius: 4px;
+        margin-bottom: 20px;
+        border: 1px solid #ddd;
+    }
+
+    .page-header h3 {
+        color: #333;
+        font-size: 1.5rem;
+        font-weight: 600;
+        margin: 0 0 10px 0;
+    }
+
+    .breadcrumb {
+        color: #666;
+        font-size: 0.85rem;
+    }
+
+    .breadcrumb a {
+        color: #0066cc;
+        text-decoration: none;
+    }
+
+    .breadcrumb a:hover {
+        text-decoration: underline;
+    }
+
+    /* Assignment Info Card */
+    .info-card {
+        background: white;
+        padding: 25px;
+        border-radius: 4px;
+        margin-bottom: 20px;
+        border: 1px solid #ddd;
+    }
+
+    .info-grid {
+        display: grid;
+        grid-template-columns: 200px 1fr;
+        gap: 15px;
+        margin-bottom: 20px;
+    }
+
+    .info-label {
+        font-weight: 600;
+        color: #555;
+    }
+
+    .info-value {
+        color: #333;
+    }
+
+    .section-title {
+        color: #333;
+        font-size: 1.1rem;
+        font-weight: 600;
+        margin-bottom: 15px;
+        padding-bottom: 10px;
+        border-bottom: 2px solid #ddd;
+    }
+
+    /* Statistics Cards */
+    .stats-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+        gap: 12px;
+        margin-bottom: 20px;
+    }
+
+    .stat-card {
+        background: #fafafa;
+        padding: 15px;
+        border-radius: 4px;
+        border: 1px solid #ddd;
+        text-align: center;
+    }
+
+    .stat-label {
+        color: #666;
+        font-size: 0.75rem;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        margin-bottom: 8px;
+    }
+
+    .stat-value {
+        color: #333;
+        font-size: 1.5rem;
+        font-weight: 700;
+    }
+
+    /* Submissions Table */
+    .submissions-card {
+        background: white;
+        border-radius: 4px;
+        border: 1px solid #ddd;
+        overflow: hidden;
+    }
+
+    .card-header {
+        background: #fafafa;
+        padding: 15px 20px;
+        border-bottom: 2px solid #ddd;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+
+    .card-header h4 {
+        color: #333;
+        font-size: 1.1rem;
+        font-weight: 600;
+        margin: 0;
+    }
+
+    .btn-export {
+        background: #0066cc;
+        color: white;
+        padding: 8px 16px;
+        border: none;
+        border-radius: 4px;
+        cursor: pointer;
+        font-weight: 600;
+        font-size: 0.85rem;
+    }
+
+    .btn-export:hover {
+        background: #0052a3;
+    }
+
+    .submissions-table {
+        width: 100%;
+        border-collapse: collapse;
+    }
+
+    .submissions-table thead {
+        background: #f9f9f9;
+        border-bottom: 2px solid #ddd;
+    }
+
+    .submissions-table th {
+        padding: 15px;
+        text-align: left;
+        color: #333;
+        font-weight: 700;
+        font-size: 0.85rem;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+    }
+
+    .submissions-table td {
+        padding: 15px;
+        border-bottom: 1px solid #eee;
+        color: #333;
+        font-size: 0.9rem;
+    }
+
+    .submissions-table tbody tr:hover {
+        background: #f5f5f5;
+    }
+
+    .student-name {
+        font-weight: 600;
+        color: #333;
+    }
+
+    .student-email {
+        font-size: 0.8rem;
+        color: #666;
+    }
+
+    .status-badge {
+        display: inline-block;
+        padding: 4px 10px;
+        border-radius: 4px;
+        font-size: 0.75rem;
+        font-weight: 600;
+    }
+
+    .status-submitted {
+        background: #d4edda;
+        color: #155724;
+    }
+
+    .status-late {
+        background: #f8d7da;
+        color: #721c24;
+    }
+
+    .status-graded {
+        background: #cce5ff;
+        color: #004085;
+    }
+
+    .grade-input {
+        width: 80px;
+        padding: 6px 10px;
+        border: 1px solid #ddd;
+        border-radius: 4px;
+        font-size: 0.9rem;
+    }
+
+    .btn-grade {
+        background: #28a745;
+        color: white;
+        padding: 6px 12px;
+        border: none;
+        border-radius: 4px;
+        cursor: pointer;
+        font-size: 0.8rem;
+        font-weight: 600;
+    }
+
+    .btn-grade:hover {
+        background: #218838;
+    }
+
+    .action-link {
+        color: #0066cc;
+        text-decoration: none;
+        font-weight: 600;
+        font-size: 0.85rem;
+        margin-right: 10px;
+    }
+
+    .action-link:hover {
+        text-decoration: underline;
+    }
+
+    .empty-state {
+        text-align: center;
+        padding: 60px 20px;
+        color: #666;
+    }
+
+    .empty-state i {
+        font-size: 4rem;
+        color: #ccc;
+        margin-bottom: 20px;
+    }
+
+    .action-buttons {
+        display: flex;
+        gap: 10px;
+        margin-bottom: 20px;
+    }
+
+    .btn-secondary {
+        background: #6c757d;
+        color: white;
+        padding: 10px 20px;
+        border: none;
+        border-radius: 4px;
+        cursor: pointer;
+        font-weight: 600;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 0.9rem;
+    }
+
+    .btn-secondary:hover {
+        background: #5a6268;
+        color: white;
+    }
+
+    .btn-danger {
+        background: #dc3545;
+        color: white;
+        padding: 10px 20px;
+        border: none;
+        border-radius: 4px;
+        cursor: pointer;
+        font-weight: 600;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 0.9rem;
+    }
+
+    .btn-danger:hover {
+        background: #c82333;
+        color: white;
+    }
+</style>
+
+<div class="assignment-detail-container">
+    <!-- Breadcrumb -->
+    <div class="breadcrumb" style="margin-bottom: 15px;">
+        <a href="{% url 'courses:section_assignments' section.id %}">← Back to Assignments</a>
+    </div>
+
+    <!-- Page Header -->
+    <div class="page-header">
+        <h3>{{ assignment.title }}</h3>
+        <p>{{ section.course.code }} - {{ section.semester.name }}</p>
+    </div>
+
+    <!-- Assignment Information -->
+    <div class="info-card">
+        <h4 class="section-title">Assignment Details</h4>
+        
+        <div class="info-grid">
+            <div class="info-label">Title:</div>
+            <div class="info-value">{{ assignment.title }}</div>
+            
+            <div class="info-label">Max Points:</div>
+            <div class="info-value">{{ assignment.max_points }}</div>
+            
+            <div class="info-label">Due Date:</div>
+            <div class="info-value" style="{% if assignment.status == 'overdue' %}color: #dc3545; font-weight: 600;{% endif %}">
+                {{ assignment.due_date|date:"M d, Y, g:i A" }}
+            </div>
+            
+            <div class="info-label">Created:</div>
+            <div class="info-value">{{ assignment.created_date|date:"M d, Y, g:i A" }}</div>
+            
+            <div class="info-label">Status:</div>
+            <div class="info-value">
+                {% if assignment.status == 'pending' %}
+                    <span class="status-badge" style="background: #fff3cd; color: #856404;">Pending</span>
+                {% elif assignment.status == 'overdue' %}
+                    <span class="status-badge" style="background: #f8d7da; color: #721c24;">Overdue</span>
+                {% else %}
+                    <span class="status-badge" style="background: #d4edda; color: #155724;">Active</span>
+                {% endif %}
+            </div>
+        </div>
+
+        <div style="margin-top: 20px; padding-top: 15px; border-top: 1px solid #eee;">
+            <div class="info-label" style="margin-bottom: 10px;">Description:</div>
+            <div class="info-value" style="color: #666; line-height: 1.6;">
+                {{ assignment.description|linebreaks }}
+            </div>
+        </div>
+
+        {% if assignment.file %}
+        <div style="margin-top: 20px; padding-top: 15px; border-top: 1px solid #eee;">
+            <div class="info-label" style="margin-bottom: 10px;">Attached File:</div>
+            <a href="{{ assignment.file.url }}" class="action-link" download>
+                <i class="fas fa-download"></i> Download Assignment File
+            </a>
+        </div>
+        {% endif %}
+    </div>
+
+    <!-- Statistics -->
+    <div class="info-card">
+        <h4 class="section-title">Submission Statistics</h4>
+        
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-label">Total Students</div>
+                <div class="stat-value">{{ total_enrolled }}</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Submitted</div>
+                <div class="stat-value" style="color: #28a745;">{{ submitted_count }}</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Not Submitted</div>
+                <div class="stat-value" style="color: #dc3545;">{{ total_enrolled|add:"-"|add:submitted_count }}</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Graded</div>
+                <div class="stat-value" style="color: #0066cc;">{{ graded_count }}</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Average Grade</div>
+                <div class="stat-value">{% if avg_grade > 0 %}{{ avg_grade|floatformat:1 }}%{% else %}—{% endif %}</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Action Buttons -->
+    <div class="action-buttons">
+        <a href="#" class="btn-secondary">
+            <i class="fas fa-edit"></i> Edit Assignment
+        </a>
+        <button class="btn-export" onclick="exportSubmissions()">
+            <i class="fas fa-download"></i> Export Grades
+        </button>
+        <a href="#" class="btn-danger">
+            <i class="fas fa-trash"></i> Delete Assignment
+        </a>
+    </div>
+
+    <!-- Submissions Table -->
+    <div class="submissions-card">
+        <div class="card-header">
+            <h4>Student Submissions</h4>
+        </div>
+        
+        {% if all_submissions %}
+        <table class="submissions-table">
+            <thead>
+                <tr>
+                    <th>Student</th>
+                    <th>Submitted Date</th>
+                    <th>Status</th>
+                    <th>Grade</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for submission in all_submissions %}
+                <tr>
+                    <td>
+                        <div class="student-name">{{ submission.student.profile.user.get_full_name }}</div>
+                        <div class="student-email">{{ submission.student.profile.user.email }}</div>
+                    </td>
+                    <td>
+                        <div>{{ submission.submitted_date|date:"M d, Y" }}</div>
+                        <div style="font-size: 0.8rem; color: #999;">{{ submission.submitted_date|date:"g:i A" }}</div>
+                    </td>
+                    <td>
+                        {% if submission.is_late %}
+                            <span class="status-badge status-late">Late</span>
+                        {% elif submission.grade %}
+                            <span class="status-badge status-graded">Graded</span>
+                        {% else %}
+                            <span class="status-badge status-submitted">Submitted</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        <form method="post" action="#" style="display: flex; align-items: center; gap: 8px;">
+                            {% csrf_token %}
+                            <input type="hidden" name="submission_id" value="{{ submission.id }}">
+                            <input type="number" name="grade" class="grade-input" 
+                                   value="{% if submission.grade %}{{ submission.grade }}{% endif %}" 
+                                   max="{{ assignment.max_points }}" min="0" step="0.01"
+                                   placeholder="Grade">
+                            <button type="submit" class="btn-grade">Save</button>
+                        </form>
+                    </td>
+                    <td>
+                        <a href="{{ submission.submitted_file.url }}" class="action-link" download>
+                            <i class="fas fa-download"></i> Download
+                        </a>
+                        <a href="#" class="action-link">
+                            <i class="fas fa-eye"></i> View
+                        </a>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        {% else %}
+        <div class="empty-state">
+            <i class="fas fa-inbox"></i>
+            <h5 style="color: #666; font-weight: 600; margin-bottom: 10px;">No Submissions Yet</h5>
+            <p style="color: #999;">Students haven't submitted any work for this assignment.</p>
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+<script>
+function exportSubmissions() {
+    const csvData = [];
+    csvData.push(['Student Name', 'Email', 'Submitted Date', 'Status', 'Grade']);
+    
+    {% for submission in all_submissions %}
+    csvData.push([
+        '{{ submission.student.profile.user.get_full_name }}',
+        '{{ submission.student.profile.user.email }}',
+        '{{ submission.submitted_date|date:"Y-m-d H:i" }}',
+        '{% if submission.is_late %}Late{% elif submission.grade %}Graded{% else %}Submitted{% endif %}',
+        '{% if submission.grade %}{{ submission.grade }}{% else %}Not Graded{% endif %}'
+    ]);
+    {% endfor %}
+    
+    const csvContent = csvData.map(row => row.join(',')).join('\n');
+    const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+    const link = document.createElement('a');
+    const url = URL.createObjectURL(blob);
+    link.setAttribute('href', url);
+    link.setAttribute('download', '{{ assignment.title|slugify }}_submissions.csv');
+    link.style.visibility = 'hidden';
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+}
+</script>
+{% endblock %}

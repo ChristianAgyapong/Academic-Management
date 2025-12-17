@@ -1,0 +1,375 @@
+{% extends 'courses/teacher_base.html' %}
+{% load static %}
+
+{% block title %}Students - {{ section.course.code }}{% endblock %}
+
+{% block teacher_extra_css %}
+<style>
+    /* Clean Student-Style Design */
+    .page-header {
+        background: linear-gradient(135deg, #2e4a7c 0%, #1a2845 100%);
+        color: white;
+        padding: 2rem;
+        border-radius: 12px;
+        margin-bottom: 2rem;
+        box-shadow: 0 2px 10px rgba(46, 74, 124, 0.1);
+    }
+
+    .page-header h1 {
+        font-size: 1.75rem;
+        font-weight: 700;
+        margin-bottom: 0.5rem;
+    }
+
+    .page-header p {
+        margin: 0;
+        opacity: 0.9;
+        font-size: 0.95rem;
+    }
+
+    /* Stats Cards */
+    .stats-container {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 1.5rem;
+        margin-bottom: 2rem;
+    }
+
+    .stat-card {
+        background: white;
+        border: 1px solid #e9ecef;
+        border-radius: 10px;
+        padding: 1.5rem;
+        text-align: center;
+        box-shadow: 0 2px 10px rgba(46, 74, 124, 0.1);
+    }
+
+    .stat-icon {
+        background: linear-gradient(135deg, #2e4a7c 0%, #1a2845 100%);
+        color: white;
+        width: 60px;
+        height: 60px;
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0 auto 1rem;
+    }
+
+    .stat-number {
+        font-size: 2rem;
+        font-weight: 700;
+        color: #2e4a7c;
+        margin: 0.5rem 0;
+    }
+
+    .stat-label {
+        color: #666;
+        font-size: 0.9rem;
+        font-weight: 600;
+    }
+
+    /* Students Table */
+    .students-card {
+        background: white;
+        border-radius: 12px;
+        border: 1px solid #e9ecef;
+        box-shadow: 0 2px 10px rgba(46, 74, 124, 0.1);
+        overflow: hidden;
+    }
+
+    .card-header {
+        background: linear-gradient(135deg, #2e4a7c 0%, #1a2845 100%);
+        color: white;
+        padding: 1.25rem 1.5rem;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+
+    .card-header h3 {
+        margin: 0;
+        font-size: 1.1rem;
+        font-weight: 700;
+    }
+
+    .admin-btn {
+        padding: 8px 16px;
+        border-radius: 6px;
+        font-weight: 600;
+        font-size: 0.85rem;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        border: none;
+        cursor: pointer;
+        transition: all 0.2s ease;
+    }
+
+    .admin-btn-add {
+        background: #28a745;
+        color: white;
+    }
+
+    .admin-btn-add:hover {
+        background: #218838;
+        color: white;
+    }
+
+    .students-table {
+        width: 100%;
+        border-collapse: collapse;
+    }
+
+    .students-table thead {
+        background: #f9f9f9;
+        border-bottom: 2px solid #ddd;
+    }
+
+    .students-table th {
+        padding: 15px;
+        text-align: left;
+        color: #333;
+        font-weight: 700;
+        font-size: 0.875rem;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+    }
+
+    .students-table td {
+        padding: 15px;
+        border-bottom: 1px solid #e9ecef;
+        color: #333;
+    }
+
+    .students-table tbody tr:hover {
+        background: #f5f5f5;
+    }
+
+    .student-info {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+    }
+
+    .student-avatar {
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        background: linear-gradient(135deg, #2e4a7c 0%, #1a2845 100%);
+        color: white;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: 700;
+        font-size: 1rem;
+    }
+
+    .student-details {
+        flex: 1;
+    }
+
+    .student-name {
+        font-weight: 600;
+        color: #333;
+        margin-bottom: 2px;
+    }
+
+    .student-id {
+        font-size: 0.85rem;
+        color: #666;
+    }
+
+    .grade-badge {
+        display: inline-block;
+        padding: 6px 12px;
+        border-radius: 20px;
+        font-weight: 600;
+        font-size: 0.9rem;
+    }
+
+    .grade-A { background: #d4edda; color: #155724; }
+    .grade-B { background: #d1ecf1; color: #0c5460; }
+    .grade-C { background: #fff3cd; color: #856404; }
+    .grade-D { background: #f8d7da; color: #721c24; }
+    .grade-F { background: #f8d7da; color: #721c24; }
+    .grade-N { background: #e9ecef; color: #666; }
+
+    .action-buttons {
+        display: flex;
+        gap: 8px;
+    }
+
+    .btn-action {
+        padding: 6px 12px;
+        border-radius: 6px;
+        font-size: 0.85rem;
+        font-weight: 600;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        border: none;
+        cursor: pointer;
+        transition: all 0.2s ease;
+    }
+
+    .btn-view {
+        background: #0066cc;
+        color: white;
+    }
+
+    .btn-view:hover {
+        background: #0052a3;
+        color: white;
+    }
+
+    .btn-remove {
+        background: #dc3545;
+        color: white;
+    }
+
+    .btn-remove:hover {
+        background: #c82333;
+        color: white;
+    }
+
+    .empty-state {
+        text-align: center;
+        padding: 3rem;
+        color: #666;
+    }
+
+    .empty-state-icon {
+        font-size: 3rem;
+        color: #ddd;
+        margin-bottom: 1rem;
+    }
+</style>
+{% endblock %}
+
+{% block teacher_content %}
+<!-- Page Header -->
+<div class="page-header">
+    <h1><i class="fas fa-users"></i> Students - {{ section.course.code }}</h1>
+    <p>{{ section.course.name }} | Section {{ section.section_number }} | {{ section.semester.name }}</p>
+</div>
+
+<!-- Statistics -->
+<div class="stats-container">
+    <div class="stat-card">
+        <div class="stat-icon">
+            <i class="fas fa-users fa-lg"></i>
+        </div>
+        <div class="stat-number">{{ total_students }}</div>
+        <div class="stat-label">Total Students</div>
+    </div>
+    
+    <div class="stat-card">
+        <div class="stat-icon">
+            <i class="fas fa-user-check fa-lg"></i>
+        </div>
+        <div class="stat-number">{{ total_students }}</div>
+        <div class="stat-label">Active</div>
+    </div>
+    
+    <div class="stat-card">
+        <div class="stat-icon">
+            <i class="fas fa-chart-line fa-lg"></i>
+        </div>
+        <div class="stat-number">{{ avg_performance|floatformat:1 }}%</div>
+        <div class="stat-label">Avg Performance</div>
+    </div>
+    
+    <div class="stat-card">
+        <div class="stat-icon">
+            <i class="fas fa-graduation-cap fa-lg"></i>
+        </div>
+        <div class="stat-number">
+            {% with graded_count=students_data|length %}
+            {{ graded_count }}
+            {% endwith %}
+        </div>
+        <div class="stat-label">Students Graded</div>
+    </div>
+</div>
+
+<!-- Students Table -->
+<div class="students-card">
+    <div class="card-header">
+        <h3><i class="fas fa-list"></i> Enrolled Students</h3>
+        <a href="#" class="admin-btn admin-btn-add">
+            <i class="fas fa-user-plus"></i> Add Student
+        </a>
+    </div>
+    
+    {% if students_data %}
+    <table class="students-table">
+        <thead>
+            <tr>
+                <th>Student</th>
+                <th>Email</th>
+                <th>Current Grade</th>
+                <th>Percentage</th>
+                <th>Enrollment Date</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for data in students_data %}
+            <tr>
+                <td>
+                    <div class="student-info">
+                        <div class="student-avatar">
+                            {{ data.student.profile.user.first_name.0 }}{{ data.student.profile.user.last_name.0 }}
+                        </div>
+                        <div class="student-details">
+                            <div class="student-name">{{ data.student.profile.user.get_full_name }}</div>
+                            <div class="student-id">ID: {{ data.student.student_id }}</div>
+                        </div>
+                    </div>
+                </td>
+                <td>{{ data.student.profile.user.email }}</td>
+                <td>
+                    {% if data.gradebook %}
+                    <span class="grade-badge grade-{{ data.gradebook.letter_grade.0 }}">
+                        {{ data.gradebook.letter_grade }}
+                    </span>
+                    {% else %}
+                    <span class="grade-badge grade-N">N/A</span>
+                    {% endif %}
+                </td>
+                <td>
+                    {% if data.gradebook %}
+                    {{ data.gradebook.total_percentage|floatformat:1 }}%
+                    {% else %}
+                    -
+                    {% endif %}
+                </td>
+                <td>{{ data.enrollment.enrollment_date|date:"M d, Y" }}</td>
+                <td>
+                    <div class="action-buttons">
+                        <a href="{% url 'courses:student_grade_detail' section.id data.student.id %}" class="btn-action btn-view">
+                            <i class="fas fa-eye"></i> View
+                        </a>
+                        <button class="btn-action btn-remove" onclick="return confirm('Remove this student from the section?');">
+                            <i class="fas fa-user-minus"></i> Remove
+                        </button>
+                    </div>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+    <div class="empty-state">
+        <div class="empty-state-icon">
+            <i class="fas fa-users"></i>
+        </div>
+        <h3>No Students Enrolled</h3>
+        <p>There are no students enrolled in this section yet.</p>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

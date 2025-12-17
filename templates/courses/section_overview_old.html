@@ -1,0 +1,325 @@
+{% extends 'courses/section_base.html' %}
+
+{% block section_content %}
+<style>
+    .overview-container {
+        max-width: 100%;
+        background: white;
+    }
+    
+    .overview-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 1rem 1.5rem;
+        border-bottom: 1px solid #e0e0e0;
+        background: white;
+    }
+    
+    .overview-title {
+        font-size: 1rem;
+        font-weight: 400;
+        color: #333;
+        margin: 0;
+    }
+    
+    .link-btn {
+        background: white;
+        border: 1px solid #ccc;
+        padding: 0.4rem 1rem;
+        border-radius: 4px;
+        color: #333;
+        text-decoration: none;
+        font-size: 0.85rem;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        transition: background 0.2s;
+    }
+    
+    .link-btn:hover {
+        background: #f5f5f5;
+        text-decoration: none;
+    }
+    
+    .overview-content {
+        padding: 2rem 1.5rem;
+    }
+    
+    .course-title-main {
+        font-size: 1.5rem;
+        font-weight: 600;
+        color: #f39c12;
+        margin-bottom: 2rem;
+        line-height: 1.4;
+    }
+    
+    .info-section {
+        margin-bottom: 2rem;
+    }
+    
+    .info-row {
+        display: flex;
+        padding: 0.75rem 0;
+        border-bottom: 1px solid #f0f0f0;
+    }
+    
+    .info-row:last-child {
+        border-bottom: none;
+    }
+    
+    .info-label {
+        font-weight: 600;
+        color: #333;
+        min-width: 150px;
+        padding-right: 1rem;
+        font-size: 0.95rem;
+    }
+    
+    .info-value {
+        color: #f39c12;
+        font-size: 0.95rem;
+        flex: 1;
+    }
+    
+    .info-value a {
+        color: #f39c12;
+        text-decoration: none;
+    }
+    
+    .info-value a:hover {
+        text-decoration: underline;
+    }
+    
+    .section-divider {
+        height: 1px;
+        background: #e0e0e0;
+        margin: 2rem 0;
+    }
+    
+    .course-description-section {
+        margin-top: 2rem;
+    }
+    
+    .course-description-title {
+        font-size: 1.1rem;
+        font-weight: 600;
+        color: #f39c12;
+        margin-bottom: 1rem;
+    }
+    
+    .course-description-text {
+        color: #555;
+        line-height: 1.8;
+        font-size: 0.95rem;
+    }
+    
+    /* Right Sidebar Widgets */
+    .announcements-widget {
+        background: white;
+        border: 1px solid #e0e0e0;
+        border-radius: 4px;
+        margin-bottom: 1.5rem;
+    }
+    
+    .widget-header {
+        padding: 1rem 1.5rem;
+        border-bottom: 1px solid #e0e0e0;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+    
+    .widget-title {
+        font-size: 1rem;
+        font-weight: 600;
+        color: #333;
+        margin: 0;
+    }
+    
+    .view-btn {
+        background: #f5f5f5;
+        border: 1px solid #ddd;
+        padding: 0.3rem 0.8rem;
+        border-radius: 3px;
+        color: #333;
+        text-decoration: none;
+        font-size: 0.8rem;
+    }
+    
+    .widget-content {
+        padding: 1.5rem;
+    }
+    
+    .announcements-subtitle {
+        font-size: 0.9rem;
+        color: #666;
+        margin-bottom: 1.5rem;
+    }
+    
+    .announcement-list {
+        list-style: none;
+        padding: 0;
+        margin: 0;
+    }
+    
+    .announcement-item {
+        padding: 0.75rem 0;
+        border-bottom: 1px solid #f0f0f0;
+    }
+    
+    .announcement-item:last-child {
+        border-bottom: none;
+    }
+    
+    .announcement-link {
+        color: #3498db;
+        text-decoration: none;
+        font-size: 0.9rem;
+        display: block;
+        margin-bottom: 0.25rem;
+    }
+    
+    .announcement-link:hover {
+        text-decoration: underline;
+    }
+    
+    .announcement-date {
+        font-size: 0.8rem;
+        color: #999;
+    }
+    
+    .calendar-widget {
+        background: white;
+        border: 1px solid #e0e0e0;
+        border-radius: 4px;
+    }
+    
+    @media (max-width: 768px) {
+        .info-row {
+            flex-direction: column;
+        }
+        
+        .info-label {
+            min-width: auto;
+            margin-bottom: 0.25rem;
+        }
+    }
+</style>
+
+<div class="row">
+    <div class="col-lg-8">
+        <div class="overview-container">
+            <!-- Overview Header with Link Button -->
+            <div class="overview-header">
+                <h2 class="overview-title">Overview</h2>
+                <a href="#" class="link-btn">
+                    <i class="fas fa-link"></i> Link
+                </a>
+            </div>
+            
+            <div class="overview-content">
+                <!-- Course Title -->
+                <h3 class="course-title-main">{{ section.course.title|default:"Digital and Logic System Design" }}</h3>
+                
+                <!-- Course Information Section 1 -->
+                <div class="info-section">
+                    <div class="info-row">
+                        <div class="info-label">Course Code:</div>
+                        <div class="info-value">{{ section.course.code }}</div>
+                    </div>
+                    <div class="info-row">
+                        <div class="info-label">Semester:</div>
+                        <div class="info-value">{{ semester_name }}</div>
+                    </div>
+                    <div class="info-row">
+                        <div class="info-label">Credit Hours:</div>
+                        <div class="info-value">{{ section.course.credits }} Credits</div>
+                    </div>
+                </div>
+                
+                <div class="section-divider"></div>
+                
+                <!-- Lecturer Information -->
+                <div class="info-section">
+                    <div class="info-row">
+                        <div class="info-label">Lecturer:</div>
+                        <div class="info-value">{{ section.teacher.profile.user.get_full_name|default:section.teacher.profile.user.username }}</div>
+                    </div>
+                    <div class="info-row">
+                        <div class="info-label">Office:</div>
+                        <div class="info-value">{{ section.classroom|default:"Room CS5, Comp Sci. dept., RIPS building." }}</div>
+                    </div>
+                    <div class="info-row">
+                        <div class="info-label">Office Hours:</div>
+                        <div class="info-value">{{ section.teacher.office_hours|default:"Monday 10:00 am-5:00 pm to Friday 10:00 am-5:00 pm" }}</div>
+                    </div>
+                </div>
+                
+                <div class="section-divider"></div>
+                
+                <!-- Contact Information -->
+                <div class="info-section">
+                    <div class="info-row">
+                        <div class="info-label">E-mail:</div>
+                        <div class="info-value"><a href="mailto:{{ section.teacher.profile.user.email }}">{{ section.teacher.profile.user.email }}</a></div>
+                    </div>
+                    <div class="info-row">
+                        <div class="info-label">Contact Number:</div>
+                        <div class="info-value">{{ section.teacher.profile.phone_number|default:"N/A" }}</div>
+                    </div>
+                </div>
+                
+                <!-- Course Description -->
+                <div class="course-description-section">
+                    <h4 class="course-description-title">Course Description</h4>
+                    <p class="course-description-text">
+                        {{ section.course.description|default:"This course provides comprehensive training in the subject matter." }}
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-lg-4">
+        <!-- Announcements Widget -->
+        <div class="announcements-widget">
+            <div class="widget-header">
+                <h3 class="widget-title">Announcements</h3>
+                <a href="{% url 'courses:section_announcements' section.id %}" class="view-btn">View</a>
+            </div>
+            <div class="widget-content">
+                <p class="announcements-subtitle">(viewing announcements from the last 365 days)</p>
+                
+                <ul class="announcement-list">
+                    {% if recent_announcements %}
+                        {% for announcement in recent_announcements %}
+                        <li class="announcement-item">
+                            <a href="#" class="announcement-link">{{ announcement.title }}</a>
+                            <div class="announcement-date">{{ announcement.upload_date|date:"M d, Y, g:i a" }}</div>
+                        </li>
+                        {% endfor %}
+                    {% else %}
+                        <li class="announcement-item">
+                            <div style="color: #999; font-size: 0.9rem;">No recent announcements</div>
+                        </li>
+                    {% endif %}
+                </ul>
+            </div>
+        </div>
+        
+        <!-- Calendar Widget -->
+        <div class="calendar-widget">
+            <div class="widget-header">
+                <h3 class="widget-title">Calendar</h3>
+                <a href="{% url 'courses:section_calendar' section.id %}" class="link-btn">
+                    <i class="fas fa-link"></i> Link
+                </a>
+            </div>
+            <div class="widget-content" style="min-height: 200px; display: flex; align-items: center; justify-content: center; color: #999;">
+                <i class="fas fa-calendar-alt" style="font-size: 3rem;"></i>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

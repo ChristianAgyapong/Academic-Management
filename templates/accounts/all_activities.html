@@ -1,0 +1,162 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}All Recent Activities - C.T.A{% endblock %}
+
+{% block content %}
+<style>
+    .activities-header {
+        background: white;
+        padding: 20px 25px;
+        border-radius: 4px;
+        margin-bottom: 20px;
+        border: 1px solid #dee2e6;
+        box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+    }
+    
+    .activities-header h2 {
+        margin: 0;
+        font-size: 1.5rem;
+        font-weight: 500;
+        color: #2c3e50;
+    }
+    
+    .activities-list {
+        background: white;
+        border-radius: 4px;
+        padding: 20px;
+        border: 1px solid #dee2e6;
+        box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+    }
+    
+    .activity-item {
+        display: flex;
+        align-items: flex-start;
+        gap: 15px;
+        padding: 15px;
+        border-bottom: 1px solid #f0f0f0;
+        transition: background 0.2s;
+    }
+    
+    .activity-item:last-child {
+        border-bottom: none;
+    }
+    
+    .activity-item:hover {
+        background: #f8f9fa;
+    }
+    
+    .activity-icon {
+        width: 40px;
+        height: 40px;
+        border-radius: 4px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: #f0f2f5;
+        color: #6c757d;
+        font-size: 1.1rem;
+        flex-shrink: 0;
+    }
+    
+    .activity-content {
+        flex: 1;
+    }
+    
+    .activity-title {
+        font-weight: 500;
+        color: #2c3e50;
+        margin: 0 0 5px 0;
+        font-size: 0.95rem;
+    }
+    
+    .activity-description {
+        color: #6c757d;
+        font-size: 0.85rem;
+        margin: 0;
+    }
+    
+    .activity-date {
+        color: #adb5bd;
+        font-size: 0.75rem;
+        white-space: nowrap;
+    }
+    
+    .empty-state {
+        text-align: center;
+        padding: 60px 20px;
+    }
+    
+    .empty-state i {
+        font-size: 3rem;
+        color: #dee2e6;
+        margin-bottom: 15px;
+    }
+    
+    .empty-state h5 {
+        color: #6c757d;
+        font-size: 1rem;
+        margin-bottom: 8px;
+    }
+    
+    .empty-state p {
+        color: #adb5bd;
+        font-size: 0.85rem;
+    }
+    
+    .back-button {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 8px 16px;
+        background: white;
+        color: #495057;
+        border: 1px solid #ced4da;
+        border-radius: 4px;
+        text-decoration: none;
+        font-size: 0.85rem;
+        transition: all 0.2s;
+    }
+    
+    .back-button:hover {
+        background: #f8f9fa;
+        color: #212529;
+    }
+</style>
+
+<div class="container mt-4 mb-5">
+    <div class="activities-header">
+        <div class="d-flex justify-content-between align-items-center">
+            <h2><i class="fas fa-list me-2"></i> All Recent Activities</h2>
+            <a href="{% url 'accounts:dashboard' %}" class="back-button">
+                <i class="fas fa-arrow-left"></i> Back to Dashboard
+            </a>
+        </div>
+    </div>
+    
+    <div class="activities-list">
+        {% if recent_activities %}
+            {% for activity in recent_activities %}
+            <div class="activity-item">
+                <div class="activity-icon">
+                    <i class="{{ activity.icon }}"></i>
+                </div>
+                <div class="activity-content">
+                    <h6 class="activity-title">{{ activity.title }}</h6>
+                    <p class="activity-description">{{ activity.description }}</p>
+                </div>
+                <div class="activity-date">
+                    {{ activity.date|timesince }} ago
+                </div>
+            </div>
+            {% endfor %}
+        {% else %}
+            <div class="empty-state">
+                <i class="fas fa-inbox"></i>
+                <h5>No Recent Activities</h5>
+                <p>You don't have any activities in the last 30 days.</p>
+            </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

@@ -1,102 +1,522 @@
-{% extends 'base.html' %}
+{% extends 'courses/teacher_base.html' %}
 {% load static %}
 
-{% block title %}My Teaching Sections - CTA Faculty Portal{% endblock %}
+{% block title %}My Sections - Teacher Portal{% endblock %}
 
-{% block extra_head %}
+{% block teacher_extra_css %}
 <style>
-    /* Professional Teacher Portal Styling */
-    body {
-        background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
-        min-height: 100vh;
-    }
-    
-    .faculty-header {
-        background: linear-gradient(45deg, #2c1810, #8b0000, #1a1a2e);
+    /* Clean Student-Style Design for Teacher Portal */
+    .teacher-welcome {
+        background: linear-gradient(135deg, #2e4a7c 0%, #1a2845 100%);
         color: white;
-        padding: 2rem 0;
+        padding: 2.5rem;
+        border-radius: 12px;
         margin-bottom: 2rem;
-        box-shadow: 0 4px 15px rgba(139, 0, 0, 0.3);
+        box-shadow: 0 2px 10px rgba(46, 74, 124, 0.1);
     }
-    
-    .faculty-badge {
-        background: rgba(255, 255, 255, 0.1);
-        border: 2px solid #8b0000;
-        border-radius: 15px;
-        padding: 0.5rem 1rem;
-        display: inline-block;
-        margin-bottom: 1rem;
-    }
-    
-    .stats-card {
-        background: rgba(255, 255, 255, 0.95);
-        border-radius: 15px;
-        padding: 1.5rem;
-        box-shadow: 0 8px 25px rgba(0, 0, 0, 0.2);
-        border-left: 5px solid #8b0000;
-        margin-bottom: 1rem;
-    }
-    
-    .stats-number {
-        font-size: 2.5rem;
-        font-weight: bold;
-        color: #8b0000;
-    }
-    
-    .section-card {
-        background: rgba(255, 255, 255, 0.98);
-        border-radius: 15px;
-        padding: 1.5rem;
-        margin-bottom: 1.5rem;
-        box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
-        border-left: 5px solid #8b0000;
-        transition: all 0.3s ease;
-    }
-    
-    .section-card:hover {
-        transform: translateY(-5px);
-        box-shadow: 0 12px 35px rgba(0, 0, 0, 0.25);
-    }
-    
-    .section-header {
-        border-bottom: 2px solid #f8f9fa;
-        padding-bottom: 1rem;
-        margin-bottom: 1rem;
-    }
-    
-    .course-code {
-        background: linear-gradient(45deg, #8b0000, #b22222);
-        color: white;
-        padding: 0.3rem 0.8rem;
-        border-radius: 20px;
-        font-size: 0.8rem;
-        font-weight: bold;
-    }
-    
-    .section-title {
-        color: #1a1a2e;
+
+    .teacher-welcome h1 {
+        font-size: 1.75rem;
         font-weight: 700;
+        margin-bottom: 0.5rem;
+    }
+
+    .teacher-welcome p {
+        margin: 0;
+        opacity: 0.9;
+        font-size: 0.95rem;
+    }
+
+    /* Statistics Cards */
+    .stats-container {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 1.5rem;
+        margin-bottom: 2rem;
+    }
+
+    .stat-card {
+        background: white;
+        border: 1px solid #e9ecef;
+        border-radius: 10px;
+        padding: 1.5rem;
+        text-align: center;
+        transition: all 0.3s ease;
+        box-shadow: 0 2px 10px rgba(46, 74, 124, 0.1);
+    }
+
+    .stat-card:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 25px rgba(46, 74, 124, 0.15);
+    }
+
+    .stat-icon {
+        background: linear-gradient(135deg, #2e4a7c 0%, #1a2845 100%);
+        color: white;
+        width: 60px;
+        height: 60px;
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0 auto 1rem;
+    }
+
+    .stat-number {
+        font-size: 2rem;
+        font-weight: 700;
+        color: #2e4a7c;
         margin: 0.5rem 0;
     }
-    
-    .enrollment-badge {
-        background: linear-gradient(45deg, #28a745, #20c997);
-        color: white;
-        padding: 0.4rem 0.8rem;
-        border-radius: 20px;
+
+    .stat-label {
+        color: #666;
         font-size: 0.9rem;
         font-weight: 600;
     }
-    
-    .btn-faculty {
-        background: linear-gradient(45deg, #8b0000, #b22222);
-        border: none;
-        color: white;
-        padding: 0.5rem 1.2rem;
-        border-radius: 25px;
-        font-weight: 600;
-        transition: all 0.3s ease;
+
+    .stat-sublabel {
+        font-size: 0.8rem;
+        color: #999;
+        margin-top: 0.25rem;
     }
+
+    /* Section Cards */
+    .sections-container {
+        display: grid;
+        gap: 1.5rem;
+    }
+
+    .section-card {
+        background: white;
+        border-radius: 12px;
+        border: 1px solid #e9ecef;
+        box-shadow: 0 2px 10px rgba(46, 74, 124, 0.1);
+        transition: all 0.3s ease;
+        overflow: hidden;
+    }
+
+    .section-card:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 25px rgba(46, 74, 124, 0.15);
+    }
+
+    .section-header {
+        background: linear-gradient(135deg, #2e4a7c 0%, #1a2845 100%);
+        color: white;
+        padding: 1.25rem 1.5rem;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+
+    .section-title-group h3 {
+        margin: 0 0 0.25rem 0;
+        font-size: 1.1rem;
+        font-weight: 700;
+    }
+
+    .section-code {
+        font-size: 0.85rem;
+        opacity: 0.9;
+    }
+
+    .enrollment-badge {
+        background: rgba(255,255,255,0.2);
+        padding: 6px 12px;
+        border-radius: 20px;
+        font-size: 0.85rem;
+        font-weight: 600;
+        display: flex;
+        align-items: center;
+        gap: 5px;
+    }
+
+    .section-body {
+        padding: 1.5rem;
+    }
+
+    .section-info {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+        gap: 1rem;
+        margin-bottom: 1.5rem;
+        padding-bottom: 1.5rem;
+        border-bottom: 1px solid #e9ecef;
+    }
+
+    .info-item {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+    .info-icon {
+        width: 40px;
+        height: 40px;
+        background: #e8f0fe;
+        color: #2e4a7c;
+        border-radius: 8px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .info-content {
+        flex: 1;
+    }
+
+    .info-label {
+        font-size: 0.75rem;
+        color: #999;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+    }
+
+    .info-value {
+        font-size: 0.95rem;
+        font-weight: 600;
+        color: #333;
+    }
+
+    /* Action Buttons */
+    .section-actions {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+        gap: 10px;
+    }
+
+    .action-btn {
+        padding: 12px 20px;
+        border-radius: 8px;
+        font-weight: 600;
+        text-align: center;
+        text-decoration: none;
+        transition: all 0.3s ease;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        border: none;
+        cursor: pointer;
+        font-size: 0.9rem;
+    }
+
+    .btn-primary {
+        background: linear-gradient(135deg, #2e4a7c 0%, #1a2845 100%);
+        color: white;
+    }
+
+    .btn-primary:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 15px rgba(46, 74, 124, 0.25);
+        color: white;
+    }
+
+    .btn-secondary {
+        background: white;
+        color: #2e4a7c;
+        border: 2px solid #2e4a7c;
+    }
+
+    .btn-secondary:hover {
+        background: #2e4a7c;
+        color: white;
+    }
+
+    .btn-success {
+        background: #28a745;
+        color: white;
+    }
+
+    .btn-success:hover {
+        background: #218838;
+        transform: translateY(-2px);
+        color: white;
+    }
+
+    .btn-warning {
+        background: #ffc107;
+        color: #333;
+    }
+
+    .btn-warning:hover {
+        background: #e0a800;
+        transform: translateY(-2px);
+        color: #333;
+    }
+
+    /* Empty State */
+    .empty-state {
+        background: white;
+        padding: 4rem 2rem;
+        border-radius: 12px;
+        border: 1px solid #e9ecef;
+        text-align: center;
+        box-shadow: 0 2px 10px rgba(46, 74, 124, 0.1);
+    }
+
+    .empty-state-icon {
+        width: 100px;
+        height: 100px;
+        background: #f5f5f5;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0 auto 1.5rem;
+        color: #ccc;
+        font-size: 3rem;
+    }
+
+    .empty-state h3 {
+        color: #333;
+        margin-bottom: 0.5rem;
+    }
+
+    .empty-state p {
+        color: #666;
+        margin-bottom: 1.5rem;
+    }
+
+    /* Admin Actions */
+    .admin-actions {
+        background: #fff9e6;
+        border-left: 4px solid #ffc107;
+        padding: 1rem 1.5rem;
+        margin-top: 1rem;
+        border-radius: 8px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 10px;
+    }
+
+    .admin-label {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-weight: 600;
+        color: #856404;
+    }
+
+    .admin-buttons {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+    }
+
+    .admin-btn {
+        padding: 8px 16px;
+        border-radius: 6px;
+        font-weight: 600;
+        font-size: 0.85rem;
+        text-decoration: none;
+        transition: all 0.2s ease;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        border: none;
+        cursor: pointer;
+    }
+
+    .admin-btn-edit {
+        background: #0066cc;
+        color: white;
+    }
+
+    .admin-btn-edit:hover {
+        background: #0052a3;
+        color: white;
+    }
+
+    .admin-btn-delete {
+        background: #dc3545;
+        color: white;
+    }
+
+    .admin-btn-delete:hover {
+        background: #c82333;
+        color: white;
+    }
+
+    .admin-btn-add {
+        background: #28a745;
+        color: white;
+    }
+
+    .admin-btn-add:hover {
+        background: #218838;
+        color: white;
+    }
+</style>
+{% endblock %}
+
+{% block teacher_content %}
+<!-- Teacher Welcome Header -->
+<div class="teacher-welcome">
+    <div class="d-flex align-items-center justify-content-between flex-wrap">
+        <div>
+            <h1><i class="fas fa-chalkboard-teacher"></i> Welcome, {{ user.get_full_name|default:user.username }}!</h1>
+            <p>Teacher Portal | Academic Year 2025-2026 | Fall Semester</p>
+        </div>
+        <div class="admin-buttons">
+            <a href="#" class="admin-btn admin-btn-add">
+                <i class="fas fa-plus"></i> Add New Section
+            </a>
+        </div>
+    </div>
+</div>
+
+<!-- Statistics Overview -->
+<div class="stats-container">
+    <div class="stat-card">
+        <div class="stat-icon">
+            <i class="fas fa-book-open fa-lg"></i>
+        </div>
+        <div class="stat-number">{{ total_sections }}</div>
+        <div class="stat-label">Active Sections</div>
+        <div class="stat-sublabel">Currently Teaching</div>
+    </div>
+    
+    <div class="stat-card">
+        <div class="stat-icon">
+            <i class="fas fa-users fa-lg"></i>
+        </div>
+        <div class="stat-number">{{ total_students }}</div>
+        <div class="stat-label">Total Students</div>
+        <div class="stat-sublabel">Enrolled Across All Sections</div>
+    </div>
+    
+    <div class="stat-card">
+        <div class="stat-icon">
+            <i class="fas fa-clipboard-list fa-lg"></i>
+        </div>
+        <div class="stat-number">{{ sections_data|length }}</div>
+        <div class="stat-label">Sections</div>
+        <div class="stat-sublabel">This Semester</div>
+    </div>
+    
+    <div class="stat-card">
+        <div class="stat-icon">
+            <i class="fas fa-chart-line fa-lg"></i>
+        </div>
+        <div class="stat-number">92%</div>
+        <div class="stat-label">Avg Attendance</div>
+        <div class="stat-sublabel">Overall Average</div>
+    </div>
+</div>
+
+<!-- Sections List -->
+<div class="sections-container">
+    {% if sections_data %}
+        {% for data in sections_data %}
+        <div class="section-card">
+            <div class="section-header">
+                <div class="section-title-group">
+                    <h3>{{ data.section.course.name }}</h3>
+                    <div class="section-code">{{ data.section.course.code }} - Section {{ data.section.section_number }}</div>
+                </div>
+                <div class="enrollment-badge">
+                    <i class="fas fa-users"></i>
+                    <span>{{ data.enrollment_count }} Students</span>
+                </div>
+            </div>
+            
+            <div class="section-body">
+                <div class="section-info">
+                    <div class="info-item">
+                        <div class="info-icon">
+                            <i class="fas fa-calendar"></i>
+                        </div>
+                        <div class="info-content">
+                            <div class="info-label">Semester</div>
+                            <div class="info-value">{{ data.section.semester.name }}</div>
+                        </div>
+                    </div>
+                    
+                    <div class="info-item">
+                        <div class="info-icon">
+                            <i class="fas fa-clock"></i>
+                        </div>
+                        <div class="info-content">
+                            <div class="info-label">Schedule</div>
+                            <div class="info-value">{{ data.section.schedule|default:"TBA" }}</div>
+                        </div>
+                    </div>
+                    
+                    <div class="info-item">
+                        <div class="info-icon">
+                            <i class="fas fa-door-open"></i>
+                        </div>
+                        <div class="info-content">
+                            <div class="info-label">Room</div>
+                            <div class="info-value">{{ data.section.room|default:"TBA" }}</div>
+                        </div>
+                    </div>
+                    
+                    <div class="info-item">
+                        <div class="info-icon">
+                            <i class="fas fa-graduation-cap"></i>
+                        </div>
+                        <div class="info-content">
+                            <div class="info-label">Credits</div>
+                            <div class="info-value">{{ data.section.course.credits }} Credits</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="section-actions">
+                    <a href="{% url 'courses:teacher_section_detail' data.section.id %}" class="action-btn btn-primary">
+                        <i class="fas fa-eye"></i> View Section
+                    </a>
+                    <a href="{% url 'courses:teacher_students' data.section.id %}" class="action-btn btn-secondary">
+                        <i class="fas fa-users"></i> Students
+                    </a>
+                    <a href="{% url 'courses:gradebook' data.section.id %}" class="action-btn btn-success">
+                        <i class="fas fa-list-alt"></i> Gradebook
+                    </a>
+                    <a href="{% url 'attendance:section_attendance' data.section.id %}" class="action-btn btn-warning">
+                        <i class="fas fa-user-check"></i> Attendance
+                    </a>
+                </div>
+                
+                <!-- Admin Actions -->
+                <div class="admin-actions">
+                    <div class="admin-label">
+                        <i class="fas fa-shield-alt"></i>
+                        <span>Admin Controls</span>
+                    </div>
+                    <div class="admin-buttons">
+                        <a href="#" class="admin-btn admin-btn-edit">
+                            <i class="fas fa-edit"></i> Edit Section
+                        </a>
+                        <a href="#" class="admin-btn admin-btn-add">
+                            <i class="fas fa-user-plus"></i> Add Students
+                        </a>
+                        <a href="#" class="admin-btn admin-btn-delete" onclick="return confirm('Are you sure you want to delete this section?');">
+                            <i class="fas fa-trash"></i> Delete
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    {% else %}
+        <div class="empty-state">
+            <div class="empty-state-icon">
+                <i class="fas fa-chalkboard"></i>
+            </div>
+            <h3>No Sections Assigned</h3>
+            <p>You don't have any sections assigned yet. Contact the administrator to get started.</p>
+            <a href="#" class="action-btn btn-primary">
+                <i class="fas fa-plus"></i> Request Section Assignment
+            </a>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}
     
     .btn-faculty:hover {
         background: linear-gradient(45deg, #6d0000, #8b0000);

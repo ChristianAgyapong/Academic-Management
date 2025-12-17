@@ -4,65 +4,86 @@
 
 {% block content %}
 <style>
-/* Teacher-specific professional styling */
-.teacher-theme {
-    background: linear-gradient(135deg, #2c3e50 0%, #34495e 100%);
-    color: white;
-}
+/* Simple and Consistent Teacher Styling - White, Blue, Violet/Black Only */
 .teacher-card {
-    background: rgba(255, 255, 255, 0.98);
-    border-radius: 10px;
-    border-left: 5px solid #e74c3c;
-    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+    background: white;
+    border-radius: 12px;
+    border: 1px solid #e9ecef;
+    box-shadow: 0 2px 10px rgba(74, 74, 122, 0.1);
     transition: all 0.3s ease;
 }
 .teacher-card:hover {
     transform: translateY(-2px);
-    box-shadow: 0 6px 25px rgba(0, 0, 0, 0.15);
+    box-shadow: 0 8px 25px rgba(74, 74, 122, 0.15);
 }
 .teacher-welcome {
-    background: linear-gradient(135deg, #2c3e50 0%, #e74c3c 100%);
+    background: var(--primary-gradient);
     color: white;
     padding: 2.5rem;
-    border-radius: 10px;
+    border-radius: 12px;
     margin-bottom: 2rem;
-    position: relative;
-    overflow: hidden;
-}
-.teacher-welcome::before {
-    content: '';
-    position: absolute;
-    top: 0;
-    right: 0;
-    width: 200px;
-    height: 200px;
-    background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><path d="M10,30 Q30,10 50,30 T90,30" stroke="rgba(255,255,255,0.1)" fill="none" stroke-width="2"/></svg>');
-    opacity: 0.3;
 }
 .teacher-stats {
-    background: linear-gradient(45deg, #e74c3c 0%, #c0392b 100%);
+    background: var(--primary-gradient);
+    color: white;
+    border-radius: 10px;
 }
 .teacher-btn {
-    background: linear-gradient(135deg, #2c3e50 0%, #e74c3c 100%);
+    background: var(--primary-color);
     color: white;
     border: none;
     border-radius: 8px;
     padding: 12px 24px;
-    font-weight: 500;
+    font-weight: 600;
     transition: all 0.3s ease;
+    text-align: center;
 }
 .teacher-btn:hover {
-    transform: translateY(-1px);
-    box-shadow: 0 4px 12px rgba(231, 76, 60, 0.3);
+    background: var(--primary-dark);
+    transform: translateY(-2px);
+    box-shadow: 0 4px 15px rgba(74, 74, 122, 0.25);
     color: white;
 }
 .faculty-badge {
-    background: linear-gradient(45deg, #27ae60, #2ecc71);
+    background: var(--primary-light);
     color: white;
     padding: 8px 16px;
     border-radius: 20px;
     font-size: 0.85em;
+    font-weight: 600;
+}
+.stat-card {
+    background: white;
+    border: 1px solid #e9ecef;
+    border-radius: 10px;
+    padding: 1.5rem;
+    text-align: center;
+    transition: all 0.3s ease;
+}
+.stat-card:hover {
+    box-shadow: 0 4px 15px rgba(74, 74, 122, 0.1);
+}
+.stat-icon {
+    background: var(--primary-gradient);
+    color: white;
+    width: 60px;
+    height: 60px;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 1rem;
+}
+.stat-number {
+    font-size: 2rem;
+    font-weight: 700;
+    color: var(--primary-color);
+    margin: 0.5rem 0;
+}
+.stat-label {
+    color: #6c757d;
     font-weight: 500;
+    font-size: 0.9rem;
 }
 </style>
 
@@ -87,7 +108,7 @@
                 <span class="faculty-badge me-3">{{ teacher.employee_id }}</span>
                 <span class="faculty-badge">{{ teacher.department }}</span>
             </div>
-            <p class="mb-0"><i class="fas fa-award"></i> {{ teacher.experience_years }} Years Experience | Academic Year 2024-2025</p>
+            <p class="mb-0"><i class="fas fa-award"></i> {{ teacher.experience_years }} Years Experience | Academic Year 2025-2026</p>
         </div>
         <div class="col-md-2">
             <div class="text-center">
@@ -105,42 +126,42 @@
 <!-- Faculty Performance Metrics -->
 <div class="row mb-4">
     <div class="col-md-3">
-        <div class="teacher-card p-3 text-center">
-            <div class="teacher-stats text-white rounded p-3 mb-2">
-                <i class="fas fa-users fa-2x mb-2"></i>
-                <h3 class="mb-0">{{ students_count }}</h3>
+        <div class="stat-card">
+            <div class="stat-icon">
+                <i class="fas fa-users fa-lg"></i>
             </div>
-            <h6 class="text-danger">Total Students</h6>
+            <div class="stat-number">{{ students_count }}</div>
+            <div class="stat-label">Total Students</div>
             <small class="text-muted">Across All Sections</small>
         </div>
     </div>
     <div class="col-md-3">
-        <div class="teacher-card p-3 text-center">
-            <div class="bg-warning text-white rounded p-3 mb-2">
-                <i class="fas fa-chalkboard fa-2x mb-2"></i>
-                <h3 class="mb-0">{{ sections_count }}</h3>
+        <div class="stat-card">
+            <div class="stat-icon">
+                <i class="fas fa-chalkboard fa-lg"></i>
             </div>
-            <h6 class="text-warning">Active Sections</h6>
+            <div class="stat-number">{{ sections_count }}</div>
+            <div class="stat-label">Active Sections</div>
             <small class="text-muted">This Semester</small>
         </div>
     </div>
     <div class="col-md-3">
-        <div class="teacher-card p-3 text-center">
-            <div class="bg-info text-white rounded p-3 mb-2">
-                <i class="fas fa-tasks fa-2x mb-2"></i>
-                <h3 class="mb-0">{{ assignments_count }}</h3>
+        <div class="stat-card">
+            <div class="stat-icon">
+                <i class="fas fa-tasks fa-lg"></i>
             </div>
-            <h6 class="text-info">Assignments</h6>
+            <div class="stat-number">{{ assignments_count }}</div>
+            <div class="stat-label">Assignments</div>
             <small class="text-muted">Posted & Active</small>
         </div>
     </div>
     <div class="col-md-3">
-        <div class="teacher-card p-3 text-center">
-            <div class="bg-success text-white rounded p-3 mb-2">
-                <i class="fas fa-chart-line fa-2x mb-2"></i>
-                <h3 class="mb-0">{{ pending_grades }}</h3>
+        <div class="stat-card">
+            <div class="stat-icon">
+                <i class="fas fa-chart-line fa-lg"></i>
             </div>
-            <h6 class="text-success">Pending Grades</h6>
+            <div class="stat-number">{{ pending_grades }}</div>
+            <div class="stat-label">Pending Grades</div>
             <small class="text-muted">To Be Reviewed</small>
         </div>
     </div>
@@ -150,7 +171,7 @@
 <div class="row mb-4">
     <div class="col-12">
         <div class="teacher-card p-4">
-            <h5 class="mb-3"><i class="fas fa-cogs text-danger"></i> Faculty Command Center</h5>
+            <h5 class="mb-3" style="color: var(--primary-color);"><i class="fas fa-cogs"></i> Faculty Command Center</h5>
             <div class="row">
                 <div class="col-md-2 mb-2">
                     <a href="{% url 'courses:teacher_sections' %}" class="teacher-btn w-100 text-decoration-none">
@@ -198,52 +219,52 @@
     <div class="col-md-8">
         <div class="teacher-card">
             <div class="card-header bg-transparent border-0">
-                <h5 class="text-danger"><i class="fas fa-chalkboard-teacher"></i> My Teaching Portfolio</h5>
+                <h5 style="color: var(--primary-color);"><i class="fas fa-chalkboard-teacher"></i> My Teaching Portfolio</h5>
             </div>
             <div class="card-body">
                 {% if sections %}
                 <div class="row">
                     {% for section in sections %}
                     <div class="col-md-6 mb-4">
-                        <div class="card border-left-danger h-100" style="border-left: 4px solid #e74c3c;">
+                        <div class="card h-100" style="border-left: 4px solid var(--primary-color);">
                             <div class="card-body">
                                 <div class="d-flex justify-content-between align-items-start mb-3">
                                     <div>
-                                        <h6 class="text-danger mb-1">{{ section.course.code }} - Section {{ section.section_number }}</h6>
+                                        <h6 class="mb-1" style="color: var(--primary-color);">{{ section.course.code }} - Section {{ section.section_number }}</h6>
                                         <small class="text-muted">{{ section.course.name }}</small>
                                     </div>
                                     <div class="text-end">
-                                        <span class="badge bg-success">Active</span>
+                                        <span class="badge" style="background: var(--primary-color); color: white;">Active</span>
                                     </div>
                                 </div>
                                 
                                 <div class="row text-center mb-3">
                                     <div class="col-4">
                                         <div class="border-end">
-                                            <h6 class="text-primary mb-0">{{ section.enrollment_set.count }}</h6>
+                                            <h6 class="mb-0" style="color: var(--primary-color);">{{ section.enrollment_set.count }}</h6>
                                             <small class="text-muted">Students</small>
                                         </div>
                                     </div>
                                     <div class="col-4">
                                         <div class="border-end">
-                                            <h6 class="text-info mb-0">85%</h6>
+                                            <h6 class="mb-0" style="color: var(--primary-color);">85%</h6>
                                             <small class="text-muted">Avg Grade</small>
                                         </div>
                                     </div>
                                     <div class="col-4">
-                                        <h6 class="text-success mb-0">92%</h6>
+                                        <h6 class="mb-0" style="color: var(--primary-color);">92%</h6>
                                         <small class="text-muted">Attendance</small>
                                     </div>
                                 </div>
 
                                 <div class="d-flex gap-2">
-                                    <button class="btn btn-outline-danger btn-sm flex-fill">
+                                    <button class="btn btn-outline-primary btn-sm flex-fill">
                                         <i class="fas fa-eye"></i> View
                                     </button>
-                                    <button class="btn btn-outline-success btn-sm flex-fill">
+                                    <button class="btn btn-outline-primary btn-sm flex-fill">
                                         <i class="fas fa-user-check"></i> Attendance
                                     </button>
-                                    <button class="btn btn-outline-warning btn-sm flex-fill">
+                                    <button class="btn btn-outline-primary btn-sm flex-fill">
                                         <i class="fas fa-edit"></i> Grade
                                     </button>
                                 </div>
@@ -272,36 +293,36 @@
         <!-- Teaching Analytics -->
         <div class="teacher-card mb-3">
             <div class="card-header bg-transparent border-0">
-                <h6 class="text-danger"><i class="fas fa-chart-pie"></i> Teaching Analytics</h6>
+                <h6 style="color: var(--primary-color);"><i class="fas fa-chart-pie"></i> Teaching Analytics</h6>
             </div>
             <div class="card-body">
                 <div class="mb-3">
                     <div class="d-flex justify-content-between align-items-center">
                         <span>Class Average</span>
-                        <strong class="text-success">B+</strong>
+                        <strong style="color: var(--primary-color);">B+</strong>
                     </div>
                     <div class="progress mt-1" style="height: 6px;">
-                        <div class="progress-bar bg-success" style="width: 85%;"></div>
+                        <div class="progress-bar" style="width: 85%; background: var(--primary-color);"></div>
                     </div>
                     <small class="text-muted">85% overall performance</small>
                 </div>
                 <div class="mb-3">
                     <div class="d-flex justify-content-between align-items-center">
                         <span>Attendance Rate</span>
-                        <strong class="text-info">92%</strong>
+                        <strong style="color: var(--primary-color);">92%</strong>
                     </div>
                     <div class="progress mt-1" style="height: 6px;">
-                        <div class="progress-bar bg-info" style="width: 92%;"></div>
+                        <div class="progress-bar" style="width: 92%; background: var(--primary-light);"></div>
                     </div>
                     <small class="text-muted">Excellent attendance</small>
                 </div>
                 <div class="mb-3">
                     <div class="d-flex justify-content-between align-items-center">
                         <span>Assignment Completion</span>
-                        <strong class="text-warning">78%</strong>
+                        <strong style="color: var(--primary-dark);">78%</strong>
                     </div>
                     <div class="progress mt-1" style="height: 6px;">
-                        <div class="progress-bar bg-warning" style="width: 78%;"></div>
+                        <div class="progress-bar" style="width: 78%; background: var(--primary-dark);"></div>
                     </div>
                     <small class="text-muted">Room for improvement</small>
                 </div>
@@ -311,12 +332,12 @@
         <!-- Faculty Calendar -->
         <div class="teacher-card">
             <div class="card-header bg-transparent border-0">
-                <h6 class="text-danger"><i class="fas fa-calendar-alt"></i> Faculty Schedule</h6>
+                <h6 style="color: var(--primary-color);"><i class="fas fa-calendar-alt"></i> Faculty Schedule</h6>
             </div>
             <div class="card-body">
                 <div class="faculty-schedule">
                     <div class="d-flex align-items-center mb-3 p-2 rounded" style="background-color: #f8f9fa;">
-                        <div class="bg-danger text-white rounded d-flex align-items-center justify-content-center" style="width: 40px; height: 40px;">
+                        <div class="text-white rounded d-flex align-items-center justify-content-center" style="width: 40px; height: 40px; background: var(--primary-color);">
                             <i class="fas fa-clock fa-sm"></i>
                         </div>
                         <div class="ms-3">
@@ -325,7 +346,7 @@
                         </div>
                     </div>
                     <div class="d-flex align-items-center mb-3 p-2 rounded" style="background-color: #f8f9fa;">
-                        <div class="bg-warning text-white rounded d-flex align-items-center justify-content-center" style="width: 40px; height: 40px;">
+                        <div class="text-white rounded d-flex align-items-center justify-content-center" style="width: 40px; height: 40px; background: var(--primary-light);">
                             <i class="fas fa-users fa-sm"></i>
                         </div>
                         <div class="ms-3">
@@ -334,8 +355,8 @@
                         </div>
                     </div>
                     <div class="d-flex align-items-center mb-3 p-2 rounded" style="background-color: #f8f9fa;">
-                        <div class="bg-info text-white rounded d-flex align-items-center justify-content-center" style="width: 40px; height: 40px;">
-                            <i class="fas fa-meeting fa-sm"></i>
+                        <div class="text-white rounded d-flex align-items-center justify-content-center" style="width: 40px; height: 40px; background: var(--primary-dark);">
+                            <i class="fas fa-handshake fa-sm"></i>
                         </div>
                         <div class="ms-3">
                             <strong class="d-block">Faculty Meeting</strong>
@@ -351,9 +372,9 @@
 <!-- Quick Actions -->
 <div class="row mt-4">
     <div class="col-12">
-        <div class="card">
-            <div class="card-header">
-                <h5><i class="fas fa-bolt"></i> Quick Actions</h5>
+        <div class="teacher-card">
+            <div class="card-header bg-transparent border-0">
+                <h5 style="color: var(--primary-color);"><i class="fas fa-bolt"></i> Quick Actions</h5>
             </div>
             <div class="card-body">
                 <div class="row">
@@ -363,17 +384,17 @@
                         </a>
                     </div>
                     <div class="col-md-3 mb-2">
-                        <a href="{% url 'attendance:teacher_attendance_sections' %}" class="btn btn-outline-success w-100">
+                        <a href="{% url 'attendance:teacher_attendance_sections' %}" class="btn btn-outline-primary w-100">
                             <i class="fas fa-user-check"></i> Mark Attendance
                         </a>
                     </div>
                     <div class="col-md-3 mb-2">
-                        <a href="{% url 'grades:teacher_grading_sections' %}" class="btn btn-outline-info w-100">
+                        <a href="{% url 'grades:teacher_grading_sections' %}" class="btn btn-outline-primary w-100">
                             <i class="fas fa-edit"></i> Grade Students
                         </a>
                     </div>
                     <div class="col-md-3 mb-2">
-                        <a href="#" class="btn btn-outline-warning w-100">
+                        <a href="#" class="btn btn-outline-primary w-100">
                             <i class="fas fa-upload"></i> Upload Materials
                         </a>
                     </div>

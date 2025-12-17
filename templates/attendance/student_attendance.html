@@ -4,86 +4,99 @@
 
 {% block extra_css %}
 <style>
-    body {
-        background: linear-gradient(135deg, #2c1810 0%, #8b4513 50%, #daa520 100%);
-        color: #ffffff;
-        min-height: 100vh;
-    }
-
     .attendance-container {
-        background: rgba(255, 255, 255, 0.1);
-        backdrop-filter: blur(10px);
-        border: 1px solid rgba(255, 255, 255, 0.1);
-        border-radius: 15px;
-        padding: 30px;
-        box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+        background: var(--bg-card);
+        border: 1px solid var(--border-light);
+        border-radius: 12px;
+        padding: 2.5rem;
+        box-shadow: 0 4px 15px var(--shadow-light);
+        margin: 2rem 0;
     }
 
     .page-header {
-        border-bottom: 2px solid #daa520;
-        padding-bottom: 15px;
-        margin-bottom: 30px;
+        border-bottom: 2px solid var(--primary-color);
+        padding-bottom: 1.5rem;
+        margin-bottom: 2rem;
+        position: relative;
+    }
+
+    .page-header::after {
+        content: '';
+        position: absolute;
+        bottom: -2px;
+        left: 0;
+        width: 50px;
+        height: 2px;
+        background: var(--primary-light);
     }
 
     .page-title {
-        color: #ffffff;
+        color: var(--primary-color);
         font-weight: 700;
         font-size: 2.2rem;
-        margin-bottom: 5px;
+        margin-bottom: 0.5rem;
+        text-transform: uppercase;
+        letter-spacing: 1px;
     }
 
     .page-subtitle {
-        color: #f4e4bc;
+        color: var(--text-secondary);
         font-size: 1.1rem;
         margin: 0;
+        font-weight: 500;
     }
 
     .stats-card {
-        background: rgba(255, 255, 255, 0.1);
-        border: 1px solid rgba(255, 255, 255, 0.1);
+        background: var(--bg-card);
+        border: 1px solid var(--border-light);
         border-radius: 12px;
-        padding: 20px;
+        padding: 1.5rem;
         text-align: center;
         transition: all 0.3s ease;
         height: 100%;
+        box-shadow: 0 2px 8px var(--shadow-light);
     }
 
     .stats-card:hover {
-        background: rgba(255, 255, 255, 0.15);
-        transform: translateY(-2px);
+        box-shadow: 0 8px 25px var(--shadow-medium);
+        transform: translateY(-3px);
     }
 
     .stats-icon {
         font-size: 2.5rem;
-        color: #daa520;
-        margin-bottom: 10px;
+        color: var(--primary-color);
+        margin-bottom: 1rem;
     }
 
     .stats-number {
         font-size: 2rem;
         font-weight: 700;
-        color: #ffffff;
-        margin: 0;
+        color: var(--primary-color);
+        margin: 0.5rem 0;
     }
 
     .stats-label {
-        color: #f4e4bc;
+        color: var(--text-secondary);
         font-size: 0.9rem;
         margin: 0;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
     }
 
     .course-card {
-        background: rgba(255, 255, 255, 0.1);
-        border: 1px solid rgba(255, 255, 255, 0.1);
+        background: var(--bg-card);
+        border: 1px solid var(--border-light);
         border-radius: 12px;
-        padding: 25px;
-        margin-bottom: 20px;
+        padding: 2rem;
+        margin-bottom: 1.5rem;
         transition: all 0.3s ease;
+        box-shadow: 0 2px 8px var(--shadow-light);
     }
 
     .course-card:hover {
-        background: rgba(255, 255, 255, 0.15);
-        transform: translateY(-2px);
+        box-shadow: 0 8px 25px var(--shadow-medium);
+        transform: translateY(-3px);
     }
 
     .course-title {
