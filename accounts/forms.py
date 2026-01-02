@@ -1,6 +1,8 @@
 from django import forms
 from django.contrib.auth.models import User
 from django.contrib.auth.forms import UserCreationForm
+from captcha.fields import ReCaptchaField
+from captcha.widgets import ReCaptchaV2Checkbox
 from .models import Profile, Student, Teacher
 
 class LoginForm(forms.Form):
@@ -27,6 +29,8 @@ class LoginForm(forms.Form):
         widget=forms.HiddenInput(),
         initial='student'
     )
+    captcha = ReCaptchaField(widget=ReCaptchaV2Checkbox())
+    captcha = ReCaptchaField(widget=ReCaptchaV2Checkbox())
 
 class ProfileUpdateForm(forms.ModelForm):
     class Meta:
@@ -54,6 +58,7 @@ class StudentRegistrationForm(UserCreationForm):
     address = forms.CharField(required=False, widget=forms.Textarea(attrs={'class': 'form-control', 'rows': 3}))
     date_of_birth = forms.DateField(required=False, widget=forms.DateInput(attrs={'class': 'form-control', 'type': 'date'}))
     profile_picture = forms.ImageField(required=False, widget=forms.FileInput(attrs={'class': 'form-control'}))
+    captcha = ReCaptchaField(widget=ReCaptchaV2Checkbox())
 
     class Meta:
         model = User
@@ -100,6 +105,7 @@ class ForgotPasswordForm(forms.Form):
             'placeholder': 'Enter your registered email address'
         })
     )
+    captcha = ReCaptchaField(widget=ReCaptchaV2Checkbox())
     
     def clean(self):
         cleaned_data = super().clean()
@@ -172,6 +178,7 @@ class TeacherRegistrationForm(UserCreationForm):
     address = forms.CharField(required=False, widget=forms.Textarea(attrs={'class': 'form-control', 'rows': 3}))
     date_of_birth = forms.DateField(required=False, widget=forms.DateInput(attrs={'class': 'form-control', 'type': 'date'}))
     profile_picture = forms.ImageField(required=False, widget=forms.FileInput(attrs={'class': 'form-control'}))
+    captcha = ReCaptchaField(widget=ReCaptchaV2Checkbox())
 
     class Meta:
         model = User

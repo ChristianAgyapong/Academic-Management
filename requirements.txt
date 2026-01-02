@@ -1,0 +1,24 @@
+# Core Django
+Django==4.2.7
+djangorestframework==3.14.0
+
+# Forms and UI
+django-crispy-forms==2.4
+crispy-bootstrap4==2025.6
+
+# Security
+django-recaptcha==3.0.0  # Version 3.x uses 'captcha' import, 4.x uses 'django_recaptcha'
+
+# File handling
+Pillow==10.1.0
+
+# Database
+psycopg2-binary==2.9.10
+
+# Static files
+whitenoise==6.6.0
+
+# Optional - Remove if not using
+django-cors-headers==4.3.1
+django-extensions==3.2.3
+gunicorn==21.2.0
