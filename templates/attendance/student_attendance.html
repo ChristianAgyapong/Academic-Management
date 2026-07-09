@@ -2,244 +2,10 @@
 
 {% block title %}My Attendance - Chrix Tech Academic{% endblock %}
 
-{% block extra_css %}
-<style>
-    .attendance-container {
-        background: var(--bg-card);
-        border: 1px solid var(--border-light);
-        border-radius: 12px;
-        padding: 2.5rem;
-        box-shadow: 0 4px 15px var(--shadow-light);
-        margin: 2rem 0;
-    }
-
-    .page-header {
-        border-bottom: 2px solid var(--primary-color);
-        padding-bottom: 1.5rem;
-        margin-bottom: 2rem;
-        position: relative;
-    }
-
-    .page-header::after {
-        content: '';
-        position: absolute;
-        bottom: -2px;
-        left: 0;
-        width: 50px;
-        height: 2px;
-        background: var(--primary-light);
-    }
-
-    .page-title {
-        color: var(--primary-color);
-        font-weight: 700;
-        font-size: 2.2rem;
-        margin-bottom: 0.5rem;
-        text-transform: uppercase;
-        letter-spacing: 1px;
-    }
-
-    .page-subtitle {
-        color: var(--text-secondary);
-        font-size: 1.1rem;
-        margin: 0;
-        font-weight: 500;
-    }
-
-    .stats-card {
-        background: var(--bg-card);
-        border: 1px solid var(--border-light);
-        border-radius: 12px;
-        padding: 1.5rem;
-        text-align: center;
-        transition: all 0.3s ease;
-        height: 100%;
-        box-shadow: 0 2px 8px var(--shadow-light);
-    }
-
-    .stats-card:hover {
-        box-shadow: 0 8px 25px var(--shadow-medium);
-        transform: translateY(-3px);
-    }
-
-    .stats-icon {
-        font-size: 2.5rem;
-        color: var(--primary-color);
-        margin-bottom: 1rem;
-    }
-
-    .stats-number {
-        font-size: 2rem;
-        font-weight: 700;
-        color: var(--primary-color);
-        margin: 0.5rem 0;
-    }
-
-    .stats-label {
-        color: var(--text-secondary);
-        font-size: 0.9rem;
-        margin: 0;
-        font-weight: 600;
-        text-transform: uppercase;
-        letter-spacing: 0.5px;
-    }
-
-    .course-card {
-        background: var(--bg-card);
-        border: 1px solid var(--border-light);
-        border-radius: 12px;
-        padding: 2rem;
-        margin-bottom: 1.5rem;
-        transition: all 0.3s ease;
-        box-shadow: 0 2px 8px var(--shadow-light);
-    }
-
-    .course-card:hover {
-        box-shadow: 0 8px 25px var(--shadow-medium);
-        transform: translateY(-3px);
-    }
-
-    .course-title {
-        color: #ffffff;
-        font-weight: 600;
-        font-size: 1.3rem;
-        margin-bottom: 5px;
-    }
-
-    .course-code {
-        color: #daa520;
-        font-weight: 500;
-        font-size: 0.9rem;
-        margin-bottom: 15px;
-    }
-
-    .course-stats {
-        display: grid;
-        grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
-        gap: 15px;
-        margin-bottom: 15px;
-    }
-
-    .stat-item {
-        text-align: center;
-    }
-
-    .stat-value {
-        font-size: 1.3rem;
-        font-weight: 700;
-        color: #ffffff;
-        display: block;
-    }
-
-    .stat-label {
-        font-size: 0.8rem;
-        color: #f4e4bc;
-    }
-
-    .progress-container {
-        margin-bottom: 15px;
-    }
-
-    .progress-bar-custom {
-        background: rgba(255, 255, 255, 0.1);
-        border-radius: 10px;
-        height: 20px;
-        overflow: hidden;
-        position: relative;
-    }
-
-    .progress-fill {
-        height: 100%;
-        border-radius: 10px;
-        transition: width 0.3s ease;
-        position: relative;
-    }
-
-    .progress-excellent { background: linear-gradient(45deg, #28a745, #20c997); }
-    .progress-good { background: linear-gradient(45deg, #17a2b8, #20c997); }
-    .progress-warning { background: linear-gradient(45deg, #ffc107, #fd7e14); }
-    .progress-poor { background: linear-gradient(45deg, #dc3545, #e74c3c); }
-
-    .progress-text {
-        position: absolute;
-        top: 50%;
-        left: 50%;
-        transform: translate(-50%, -50%);
-        font-size: 0.8rem;
-        font-weight: 600;
-        color: #ffffff;
-        text-shadow: 1px 1px 2px rgba(0,0,0,0.5);
-    }
-
-    .status-badge {
-        padding: 4px 12px;
-        border-radius: 20px;
-        font-size: 0.8rem;
-        font-weight: 600;
-    }
-
-    .status-excellent { background: #28a745; color: #ffffff; }
-    .status-good { background: #17a2b8; color: #ffffff; }
-    .status-warning { background: #ffc107; color: #000000; }
-    .status-poor { background: #dc3545; color: #ffffff; }
-
-    .recent-attendance {
-        background: rgba(255, 255, 255, 0.1);
-        border-radius: 12px;
-        padding: 20px;
-        margin-bottom: 30px;
-    }
-
-    .attendance-item {
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        padding: 10px 0;
-        border-bottom: 1px solid rgba(255, 255, 255, 0.1);
-    }
-
-    .attendance-item:last-child {
-        border-bottom: none;
-    }
-
-    .attendance-date {
-        font-weight: 600;
-        color: #ffffff;
-    }
-
-    .attendance-course {
-        color: #f4e4bc;
-        font-size: 0.9rem;
-    }
-
-    .attendance-status {
-        padding: 4px 8px;
-        border-radius: 6px;
-        font-size: 0.8rem;
-        font-weight: 500;
-    }
-
-    .status-present { background: #28a745; color: #ffffff; }
-    .status-absent { background: #dc3545; color: #ffffff; }
-    .status-late { background: #ffc107; color: #000000; }
-    .status-excused { background: #17a2b8; color: #ffffff; }
-
-    .empty-state {
-        text-align: center;
-        padding: 60px 20px;
-        color: #f4e4bc;
-    }
-
-    .empty-icon {
-        font-size: 4rem;
-        color: #daa520;
-        margin-bottom: 20px;
-    }
-</style>
 {% endblock %}
 
 {% block content %}
-<div class="container-fluid py-4">
+<div class="attendance-dark-page"><div class="container-fluid py-4">
     <div class="attendance-container">
         <!-- Page Header -->
         <div class="page-header">
@@ -292,7 +58,7 @@
         <!-- Course Attendance Details -->
         <div class="row">
             <div class="col-lg-8">
-                <h4 class="mb-4" style="color: #ffffff; font-weight: 600;">
+                <h4 class="mb-4 attendance-heading">
                     <i class="fas fa-chart-bar me-2"></i>Course Attendance Summary
                 </h4>
 
@@ -325,19 +91,19 @@
                                     <div class="stat-label">Total Sessions</div>
                                 </div>
                                 <div class="stat-item">
-                                    <span class="stat-value" style="color: #28a745;">{{ summary.present_count }}</span>
+                                    <span class="stat-value status-excellent">{{ summary.present_count }}</span>
                                     <div class="stat-label">Present</div>
                                 </div>
                                 <div class="stat-item">
-                                    <span class="stat-value" style="color: #dc3545;">{{ summary.absent_count }}</span>
+                                    <span class="stat-value status-poor">{{ summary.absent_count }}</span>
                                     <div class="stat-label">Absent</div>
                                 </div>
                                 <div class="stat-item">
-                                    <span class="stat-value" style="color: #ffc107;">{{ summary.late_count }}</span>
+                                    <span class="stat-value status-warning">{{ summary.late_count }}</span>
                                     <div class="stat-label">Late</div>
                                 </div>
                                 <div class="stat-item">
-                                    <span class="stat-value" style="color: #17a2b8;">{{ summary.excused_count }}</span>
+                                    <span class="stat-value status-good">{{ summary.excused_count }}</span>
                                     <div class="stat-label">Excused</div>
                                 </div>
                             </div>
@@ -355,7 +121,7 @@
                             </div>
 
                             {% if summary.attendance_percentage < 75 %}
-                                <div class="alert alert-warning mt-3" style="background: rgba(255, 193, 7, 0.1); border: 1px solid rgba(255, 193, 7, 0.3); color: #fff3cd;">
+                                <div class="alert alert-warning mt-3 alert-attention">
                                     <i class="fas fa-exclamation-triangle me-2"></i>
                                     <strong>Attendance Alert:</strong> Your attendance is below the required 75% threshold. 
                                     Please improve your attendance to avoid academic consequences.
@@ -376,7 +142,7 @@
             </div>
 
             <div class="col-lg-4">
-                <h4 class="mb-4" style="color: #ffffff; font-weight: 600;">
+                <h4 class="mb-4 attendance-heading">
                     <i class="fas fa-clock me-2"></i>Recent Attendance
                 </h4>
 
@@ -394,23 +160,23 @@
                             </div>
                         {% endfor %}
                     {% else %}
-                        <div class="text-center py-4">
-                            <i class="fas fa-calendar-times" style="font-size: 2rem; color: #daa520; margin-bottom: 10px;"></i>
-                            <p style="color: #f4e4bc; margin: 0;">No recent attendance records</p>
+                        <div class="text-center py-4 empty-state">
+                            <i class="fas fa-calendar-times empty-icon"></i>
+                            <p class="muted mb-0">No recent attendance records</p>
                         </div>
                     {% endif %}
                 </div>
 
                 <!-- Attendance Tips -->
                 <div class="recent-attendance mt-4">
-                    <h6 style="color: #ffffff; margin-bottom: 15px;">
+                    <h6 class="attendance-subheading">
                         <i class="fas fa-lightbulb me-2"></i>Attendance Tips
                     </h6>
-                    <ul style="color: #f4e4bc; font-size: 0.9rem; margin: 0; padding-left: 20px;">
-                        <li style="margin-bottom: 8px;">Aim for 85% or higher attendance in all courses</li>
-                        <li style="margin-bottom: 8px;">Communicate with instructors about planned absences</li>
-                        <li style="margin-bottom: 8px;">Arrive on time to avoid being marked late</li>
-                        <li style="margin-bottom: 8px;">Keep track of excused absence documentation</li>
+                    <ul class="attendance-tips">
+                        <li>Aim for 85% or higher attendance in all courses</li>
+                        <li>Communicate with instructors about planned absences</li>
+                        <li>Arrive on time to avoid being marked late</li>
+                        <li>Keep track of excused absence documentation</li>
                         <li>Check this dashboard regularly to monitor your progress</li>
                     </ul>
                 </div>

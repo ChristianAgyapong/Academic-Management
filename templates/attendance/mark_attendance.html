@@ -2,227 +2,10 @@
 
 {% block title %}Mark Attendance - {{ section.course.code }} - Chrix Tech Academic{% endblock %}
 
-{% block extra_css %}
-<style>
-    body {
-        background: linear-gradient(135deg, #1a1a1a 0%, #2d1b2e 50%, #8b1538 100%);
-        color: #ffffff;
-        min-height: 100vh;
-    }
-
-    .attendance-container {
-        background: rgba(255, 255, 255, 0.1);
-        backdrop-filter: blur(10px);
-        border: 1px solid rgba(255, 255, 255, 0.1);
-        border-radius: 15px;
-        padding: 30px;
-        box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
-    }
-
-    .breadcrumb {
-        background: rgba(255, 255, 255, 0.1);
-        border-radius: 8px;
-        margin-bottom: 20px;
-    }
-
-    .breadcrumb-item a {
-        color: #ffcccb;
-        text-decoration: none;
-    }
-
-    .breadcrumb-item a:hover {
-        color: #ffffff;
-    }
-
-    .breadcrumb-item.active {
-        color: #ffffff;
-    }
-
-    .section-header {
-        border-bottom: 2px solid #dc3545;
-        padding-bottom: 20px;
-        margin-bottom: 30px;
-    }
-
-    .section-title {
-        color: #ffffff;
-        font-weight: 700;
-        font-size: 2rem;
-        margin-bottom: 5px;
-    }
-
-    .section-subtitle {
-        color: #ffcccb;
-        font-size: 1.1rem;
-        margin: 0;
-    }
-
-    .session-form {
-        background: rgba(255, 255, 255, 0.1);
-        border-radius: 12px;
-        padding: 25px;
-        margin-bottom: 30px;
-        border: 1px solid rgba(255, 255, 255, 0.1);
-    }
-
-    .form-label {
-        color: #ffffff;
-        font-weight: 600;
-        margin-bottom: 8px;
-    }
-
-    .form-control, .form-select {
-        background: rgba(255, 255, 255, 0.1);
-        border: 1px solid rgba(255, 255, 255, 0.3);
-        color: #ffffff;
-        border-radius: 8px;
-    }
-
-    .form-control:focus, .form-select:focus {
-        background: rgba(255, 255, 255, 0.15);
-        border-color: #dc3545;
-        box-shadow: 0 0 0 0.2rem rgba(220, 53, 69, 0.25);
-        color: #ffffff;
-    }
-
-    .form-control::placeholder {
-        color: #ffcccb;
-        opacity: 0.8;
-    }
-
-    .attendance-table {
-        background: rgba(255, 255, 255, 0.1);
-        border-radius: 12px;
-        overflow: hidden;
-        border: 1px solid rgba(255, 255, 255, 0.1);
-    }
-
-    .table {
-        color: #ffffff;
-        margin-bottom: 0;
-    }
-
-    .table th {
-        background: rgba(220, 53, 69, 0.3);
-        color: #ffffff;
-        border: none;
-        font-weight: 600;
-        padding: 15px;
-    }
-
-    .table td {
-        border-color: rgba(255, 255, 255, 0.1);
-        padding: 12px 15px;
-        vertical-align: middle;
-    }
-
-    .table tbody tr:hover {
-        background: rgba(255, 255, 255, 0.05);
-    }
-
-    .attendance-radio {
-        display: flex;
-        gap: 15px;
-        align-items: center;
-    }
-
-    .radio-option {
-        display: flex;
-        align-items: center;
-        gap: 5px;
-    }
-
-    .radio-option input[type="radio"] {
-        margin: 0;
-    }
-
-    .radio-option label {
-        margin: 0;
-        font-size: 0.9rem;
-        color: #ffffff;
-        cursor: pointer;
-    }
-
-    .btn-teacher {
-        background: linear-gradient(45deg, #dc3545, #c82333);
-        border: none;
-        color: #ffffff;
-        padding: 12px 24px;
-        border-radius: 8px;
-        font-weight: 600;
-        transition: all 0.3s ease;
-    }
-
-    .btn-teacher:hover {
-        background: linear-gradient(45deg, #c82333, #a71e2a);
-        color: #ffffff;
-        transform: translateY(-1px);
-        box-shadow: 0 4px 12px rgba(220, 53, 69, 0.3);
-    }
-
-    .btn-secondary-teacher {
-        background: rgba(255, 255, 255, 0.1);
-        border: 1px solid rgba(255, 255, 255, 0.3);
-        color: #ffffff;
-        padding: 12px 24px;
-        border-radius: 8px;
-        font-weight: 500;
-        transition: all 0.3s ease;
-        text-decoration: none;
-    }
-
-    .btn-secondary-teacher:hover {
-        background: rgba(255, 255, 255, 0.2);
-        color: #ffffff;
-        transform: translateY(-1px);
-    }
-
-    .student-name {
-        font-weight: 600;
-        color: #ffffff;
-    }
-
-    .student-id {
-        color: #ffcccb;
-        font-size: 0.9rem;
-    }
-
-    .time-input {
-        max-width: 120px;
-    }
-
-    .notes-input {
-        min-height: 60px;
-        resize: vertical;
-    }
-
-    .status-present { color: #28a745; }
-    .status-absent { color: #dc3545; }
-    .status-late { color: #ffc107; }
-    .status-excused { color: #17a2b8; }
-
-    .alert-teacher {
-        background: rgba(220, 53, 69, 0.1);
-        border: 1px solid rgba(220, 53, 69, 0.3);
-        color: #ffcccb;
-        border-radius: 8px;
-    }
-
-    .quick-mark-buttons {
-        margin-bottom: 20px;
-        text-align: center;
-    }
-
-    .quick-mark-buttons .btn {
-        margin: 0 5px;
-        font-size: 0.9rem;
-        padding: 8px 16px;
-    }
-</style>
-{% endblock %}
+{% block extra_css %}{% endblock %}
 
 {% block content %}
-<div class="container-fluid py-4">
+<div class="attendance-dark-page"><div class="container-fluid py-4">
     <!-- Breadcrumb Navigation -->
     <nav aria-label="breadcrumb">
         <ol class="breadcrumb">
@@ -256,7 +39,7 @@
             
             <!-- Session Information -->
             <div class="session-form">
-                <h5 class="mb-3" style="color: #ffffff;">
+                <h5 class="mb-3 attendance-subheading">
                     <i class="fas fa-calendar-day me-2"></i>Session Information
                 </h5>
                 
@@ -311,10 +94,10 @@
                     <table class="table">
                         <thead>
                             <tr>
-                                <th style="width: 25%;">Student</th>
-                                <th style="width: 30%;">Attendance Status</th>
-                                <th style="width: 15%;">Arrival Time</th>
-                                <th style="width: 30%;">Notes</th>
+                                    <th class="col-width-25">Student</th>
+                                    <th class="col-width-30">Attendance Status</th>
+                                    <th class="col-width-15">Arrival Time</th>
+                                    <th class="col-width-30">Notes</th>
                             </tr>
                         </thead>
                         <tbody>

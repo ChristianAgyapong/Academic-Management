@@ -94,7 +94,7 @@ body {
 }
 
 /* Card Styling - HCI Compliant */
-.card {
+.card, .surface-card, .notification-hero, .attendance-container, .course-card, .section-card, .session-form, .recent-attendance, .table-container, .quick-actions, .notification-empty-state {
     background: var(--bg-card);
     border: 1px solid var(--border-light);
     border-radius: 12px;
@@ -103,7 +103,7 @@ body {
     overflow: hidden;
 }
 
-.card:hover {
+.card:hover, .surface-card:hover, .course-card:hover, .section-card:hover, .session-form:hover, .recent-attendance:hover, .table-container:hover, .quick-actions:hover, .notification-empty-state:hover {
     box-shadow: 0 8px 25px var(--shadow-medium);
     transform: translateY(-2px);
 }
@@ -386,14 +386,140 @@ body {
     font-size: 0.8em;
     padding: 0.5em;
 }
-
-/* Dashboard Cards */
-.card-footer {
-    background-color: rgba(255, 255, 255, 0.1);
-    border-top: none;
+.badge.bg-secondary-alt {
+    background: #6c757d;
+    color: white;
 }
 
-.card-footer a {
+.notification-page {
+    max-width: 900px;
+}
+
+.notification-hero {
+    padding: 1.75rem;
+    border: 1px solid rgba(74, 74, 122, 0.12);
+    background: linear-gradient(180deg, rgba(255,255,255,0.95), rgba(255,255,255,0.9));
+    box-shadow: 0 10px 30px rgba(74, 74, 122, 0.08);
+}
+
+.notification-empty-state {
+    padding: 3rem 2rem;
+    text-align: center;
+    color: var(--text-secondary);
+    background: linear-gradient(180deg, rgba(255,255,255,0.95), rgba(255,255,255,0.92));
+}
+
+.notification-empty-state i {
+    font-size: 3rem;
+    color: var(--primary-color);
+    margin-bottom: 1rem;
+}
+
+.notification-empty-state h4 {
+    margin-top: 0;
+}
+
+.list-group-item:hover {
+    transform: translateX(5px);
+    transition: transform 0.2s ease;
+}
+
+.progress-bar-custom {
+    background: rgba(228, 231, 235, 0.4);
+    border-radius: 10px;
+    height: 20px;
+    overflow: hidden;
+}
+
+.progress-fill {
+    height: 100%;
+    border-radius: 10px;
+    transition: width 0.3s ease;
+}
+
+.status-badge {
+    padding: 0.4rem 0.9rem;
+    border-radius: 999px;
+    font-size: 0.85rem;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+}
+
+.status-excellent { background: var(--success-color); color: var(--text-light); }
+.status-good { background: var(--info-color); color: var(--text-light); }
+.status-warning { background: var(--warning-color); color: var(--text-primary); }
+.status-poor { background: var(--danger-color); color: var(--text-light); }
+
+.status-present { color: var(--success-color); }
+.status-absent { color: var(--danger-color); }
+.status-late { color: var(--warning-color); }
+.status-excused { color: var(--info-color); }
+
+.alert-attendance-warning,
+.alert-teacher {
+    border-radius: 12px;
+    padding: 1rem 1.25rem;
+}
+
+.alert-attendance-warning {
+    background: rgba(255, 193, 7, 0.1);
+    border: 1px solid rgba(255, 193, 7, 0.3);
+    color: #856404;
+}
+
+.empty-state {
+    text-align: center;
+    padding: 3rem 2rem;
+    color: var(--text-secondary);
+}
+
+.empty-state .empty-icon {
+    font-size: 3.5rem;
+    color: #daa520;
+    margin-bottom: 1rem;
+}
+
+.empty-state h5,
+.empty-state p {
+    margin: 0;
+}
+
+.attendance-overview-header,
+.section-title,
+.page-title,
+.course-title,
+.stats-label {
+    color: var(--text-primary);
+}
+
+.attendance-overview-header h4,
+.attendance-overview-header h5,
+.attendance-overview-header .section-title,
+.attendance-overview-header .page-title {
+    font-weight: 700;
+}
+
+.attendance-overview-header p,
+.section-subtitle,
+.page-subtitle,
+.session-topic,
+.attendance-course,
+.student-id {
+    color: var(--text-secondary);
+}
+
+.attendance-table .table th,
+.attendance-table .table td {
+    color: var(--text-primary);
+}
+
+.attendance-table .table th {
+    background: rgba(74, 74, 122, 0.1);
+}
+
+.attendance-table .table td {
+    border-color: rgba(226, 232, 240, 0.5);
+}
     font-size: 0.9rem;
     font-weight: 500;
 }
@@ -583,6 +709,730 @@ body {
     background: var(--hover-overlay);
     color: var(--primary-color);
     transform: translateX(5px);
+}
+
+/* Shared Site Chrome */
+.navbar-gradient {
+    background: var(--primary-gradient) !important;
+}
+.navbar-toggle-menu {
+    padding: 0.35rem 0.75rem;
+    font-weight: 600;
+    font-size: 0.85rem;
+    margin-left: -0.75rem;
+}
+.navbar-toggle-menu .fas {
+    font-size: 0.9rem;
+}
+.footer-gradient {
+    background: var(--primary-gradient);
+}
+.dropdown-menu.notification-dropdown {
+    max-height: 400px;
+    overflow-y: auto;
+    width: 350px;
+}
+.notification-item {
+    padding: 0.75rem 1rem;
+    transition: background 0.2s ease;
+}
+.notification-item:hover {
+    background: #f8f9fa;
+}
+.notification-item.unread {
+    background: #e7f3ff;
+}
+.notification-item.unread:hover {
+    background: #d0e7ff;
+}
+.notification-icon {
+    font-size: 1.25rem;
+    width: 48px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+.notification-title {
+    font-weight: 600;
+    font-size: 0.95rem;
+    margin-bottom: 0.25rem;
+}
+.notification-message {
+    font-size: 0.9rem;
+    color: var(--text-secondary);
+    margin-bottom: 0.25rem;
+}
+.notification-page,
+.surface-card,
+.card-surface {
+    background: var(--bg-card);
+    border: 1px solid var(--border-light);
+    border-radius: 12px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+}
+.surface-card {
+    padding: 1.5rem;
+}
+.notification-page {
+    min-height: 100vh;
+    padding: 2rem 0;
+}
+.notification-hero {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+}
+.notification-hero h2 {
+    margin: 0;
+    font-weight: 600;
+}
+.notification-empty-state {
+    text-align: center;
+    padding: 4rem 2rem;
+}
+.notification-empty-state i {
+    font-size: 4rem;
+    color: #dee2e6;
+    margin-bottom: 1rem;
+}
+.notification-empty-state h4 {
+    color: #495057;
+    font-weight: 600;
+}
+.notification-empty-state p {
+    color: #6c757d;
+}
+.btn-secondary-alt {
+    background: #6c757d;
+    color: white;
+    border: none;
+    padding: 0.5rem 1rem;
+    border-radius: 6px;
+}
+.btn-secondary-alt:hover {
+    background: #5a6268;
+    color: white;
+}
+
+/* Dark attendance theme and layout utilities */
+.attendance-dark-page {
+    background: linear-gradient(135deg, #1a1a1a 0%, #2d1b2e 50%, #8b1538 100%);
+    color: #ffffff;
+    min-height: 100vh;
+    padding: 2rem 0;
+}
+
+.attendance-dark-page .attendance-container {
+    background: rgba(255, 255, 255, 0.1);
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 15px;
+    padding: 30px;
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+}
+
+.attendance-dark-page .page-header,
+.attendance-dark-page .section-header {
+    border-bottom: 2px solid #dc3545;
+    padding-bottom: 15px;
+    margin-bottom: 30px;
+}
+
+.attendance-dark-page .page-title,
+.attendance-dark-page .section-title,
+.attendance-dark-page .attendance-heading {
+    color: #ffffff;
+    font-weight: 700;
+}
+
+.attendance-dark-page .page-subtitle,
+.attendance-dark-page .section-subtitle,
+.attendance-dark-page .session-topic,
+.attendance-dark-page .attendance-course,
+.attendance-dark-page .student-id,
+.attendance-dark-page .empty-state-text,
+.attendance-dark-page .session-time-text {
+    color: #ffcccb;
+}
+
+.attendance-dark-page .breadcrumb {
+    background: rgba(255, 255, 255, 0.1);
+    border-radius: 8px;
+    margin-bottom: 20px;
+}
+
+.attendance-dark-page .breadcrumb-item a {
+    color: #ffcccb;
+    text-decoration: none;
+}
+
+.attendance-dark-page .breadcrumb-item a:hover {
+    color: #ffffff;
+}
+
+.attendance-dark-page .breadcrumb-item.active {
+    color: #ffffff;
+}
+
+.attendance-dark-page .stats-card,
+.attendance-dark-page .section-card,
+.attendance-dark-page .course-card,
+.attendance-dark-page .session-form,
+.attendance-dark-page .table-container,
+.attendance-dark-page .quick-actions,
+.attendance-dark-page .attendance-empty-state,
+.attendance-dark-page .notification-empty-state {
+    background: rgba(255, 255, 255, 0.1);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 12px;
+}
+
+.attendance-dark-page .stats-card,
+.attendance-dark-page .section-card,
+.attendance-dark-page .course-card,
+.attendance-dark-page .quick-actions {
+    padding: 20px;
+    text-align: center;
+    transition: all 0.3s ease;
+}
+
+.attendance-dark-page .stats-card:hover,
+.attendance-dark-page .section-card:hover,
+.attendance-dark-page .course-card:hover,
+.attendance-dark-page .quick-actions:hover {
+    background: rgba(255, 255, 255, 0.15);
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.3);
+}
+
+.attendance-dark-page .stats-icon {
+    font-size: 2.5rem;
+    color: #dc3545;
+    margin-bottom: 10px;
+}
+
+.attendance-dark-page .stats-number {
+    font-size: 2rem;
+    font-weight: 700;
+    color: #ffffff;
+    margin: 0;
+}
+
+.attendance-dark-page .stats-label {
+    color: #ffcccb;
+    font-size: 0.9rem;
+}
+
+.attendance-dark-page .section-card {
+    padding: 25px;
+    margin-bottom: 20px;
+}
+
+.attendance-dark-page .attendance-heading {
+    font-size: 1.5rem;
+    margin-bottom: 1rem;
+}
+
+.attendance-dark-page .form-label {
+    color: #ffffff;
+    font-weight: 600;
+    margin-bottom: 8px;
+}
+
+.attendance-dark-page .form-control,
+.attendance-dark-page .form-select {
+    background: rgba(255, 255, 255, 0.1);
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    color: #ffffff;
+    border-radius: 8px;
+}
+
+.attendance-dark-page .form-control:focus,
+.attendance-dark-page .form-select:focus {
+    background: rgba(255, 255, 255, 0.15);
+    border-color: #dc3545;
+    box-shadow: 0 0 0 0.2rem rgba(220, 53, 69, 0.25);
+    color: #ffffff;
+}
+
+.attendance-dark-page .form-control::placeholder {
+    color: #ffcccb;
+    opacity: 0.8;
+}
+
+.attendance-dark-page .attendance-table {
+    margin-bottom: 0;
+}
+
+.attendance-dark-page .attendance-table .table th {
+    background: rgba(220, 53, 69, 0.3);
+    color: #ffffff;
+    border: none;
+    font-weight: 600;
+    padding: 15px;
+}
+
+.attendance-dark-page .attendance-table .table td {
+    border-color: rgba(255, 255, 255, 0.1);
+    padding: 12px 15px;
+    vertical-align: middle;
+}
+
+.attendance-dark-page .attendance-table .table tbody tr:hover {
+    background: rgba(255, 255, 255, 0.05);
+}
+
+.attendance-dark-page .attendance-radio {
+    display: flex;
+    gap: 15px;
+    align-items: center;
+    flex-wrap: wrap;
+}
+
+.attendance-dark-page .radio-option {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+}
+
+.attendance-dark-page .radio-option input[type="radio"] {
+    margin: 0;
+}
+
+.attendance-dark-page .radio-option label {
+    margin: 0;
+    font-size: 0.9rem;
+    color: #ffffff;
+    cursor: pointer;
+}
+
+.attendance-dark-page .btn-teacher,
+.attendance-dark-page .btn-secondary-teacher {
+    border-radius: 10px;
+    padding: 0.85rem 1.25rem;
+    font-weight: 600;
+    letter-spacing: 0.4px;
+}
+
+.attendance-dark-page .btn-teacher {
+    background: linear-gradient(45deg, #dc3545, #c82333);
+    border: none;
+    color: #ffffff;
+}
+
+.attendance-dark-page .btn-teacher:hover {
+    background: linear-gradient(45deg, #c82333, #a71e2a);
+    transform: translateY(-1px);
+    box-shadow: 0 4px 12px rgba(220, 53, 69, 0.3);
+}
+
+.attendance-dark-page .btn-secondary-teacher {
+    background: rgba(255, 255, 255, 0.1);
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    color: #ffffff;
+    text-decoration: none;
+}
+
+.attendance-dark-page .btn-secondary-teacher:hover {
+    background: rgba(255, 255, 255, 0.2);
+}
+
+.attendance-dark-page .time-input {
+    max-width: 120px;
+}
+
+.attendance-dark-page .notes-input {
+    min-height: 60px;
+    resize: vertical;
+}
+
+.attendance-dark-page .attendance-empty-state,
+.attendance-dark-page .empty-state {
+    text-align: center;
+    padding: 60px 20px;
+    color: #ffcccb;
+}
+
+.attendance-dark-page .empty-icon {
+    font-size: 4rem;
+    color: #dc3545;
+    margin-bottom: 20px;
+}
+
+.attendance-dark-page .empty-state-title,
+.attendance-dark-page .attendance-empty-state h5 {
+    color: #ffffff;
+    margin-bottom: 15px;
+}
+
+.attendance-dark-page .attendance-empty-state p,
+.attendance-dark-page .empty-state-text {
+    color: #ffcccb;
+}
+
+.attendance-dark-page .attendance-tip-list {
+    color: #f4e4bc;
+    font-size: 0.9rem;
+    margin: 0;
+    padding-left: 20px;
+}
+
+.attendance-dark-page .attendance-tip-list li {
+    margin-bottom: 8px;
+}
+
+.attendance-dark-page .attendance-subheading {
+    color: #ffffff;
+    margin-bottom: 15px;
+    font-weight: 600;
+}
+
+.attendance-dark-page .empty-icon-alt {
+    color: #daa520;
+}
+
+.col-width-15 { width: 15%; }
+.col-width-25 { width: 25%; }
+.col-width-30 { width: 30%; }
+
+.attendance-dark-page .table-header-banner {
+    background: rgba(220, 53, 69, 0.2);
+    padding: 1rem;
+}
+
+.attendance-dark-page .table-header-title {
+    color: #ffffff;
+    margin: 0;
+}
+
+.attendance-dark-page .session-time-text {
+    font-size: 0.8rem;
+}
+
+.attendance-dark-page .student-name {
+    font-weight: 600;
+    color: #ffffff;
+}
+
+.attendance-dark-page .status-present { color: #28a745; }
+.attendance-dark-page .status-absent { color: #dc3545; }
+.attendance-dark-page .status-late { color: #ffc107; }
+.attendance-dark-page .status-excused { color: #17a2b8; }
+
+.attendance-dark-page .alert-attendance-warning {
+    background: rgba(255, 193, 7, 0.1);
+    border: 1px solid rgba(255, 193, 7, 0.3);
+    color: #856404;
+    border-radius: 12px;
+    padding: 1rem 1.25rem;
+}
+
+.attendance-dark-page .progress-bar-container {
+    width: 60px;
+    flex-shrink: 0;
+}
+
+.attendance-dark-page .progress-bar {
+    height: 100%;
+    border-radius: 10px;
+    transition: width 0.3s ease;
+}
+
+.attendance-dark-page .attendance-heading {
+    margin-bottom: 1.5rem;
+}
+
+.page-header {
+    border-bottom: 2px solid var(--primary-color);
+    padding-bottom: 1.5rem;
+    margin-bottom: 2rem;
+    position: relative;
+}
+.page-header::after {
+    content: '';
+    position: absolute;
+    bottom: -2px;
+    left: 0;
+    width: 50px;
+    height: 2px;
+    background: var(--primary-light);
+}
+.page-title {
+    color: var(--primary-color);
+    font-weight: 700;
+    font-size: 2.2rem;
+    margin-bottom: 0.5rem;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+}
+.page-subtitle {
+    color: var(--text-secondary);
+    font-size: 1.1rem;
+    margin: 0;
+    font-weight: 500;
+}
+.attendance-container,
+.notification-page {
+    background: var(--bg-card);
+    border: 1px solid var(--border-light);
+    border-radius: 12px;
+    padding: 2rem;
+    box-shadow: 0 4px 15px var(--shadow-light);
+    margin-bottom: 2rem;
+}
+.section-heading,
+.notification-hero h2 {
+    font-weight: 700;
+    color: var(--text-primary);
+}
+.stats-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border-light);
+    border-radius: 12px;
+    padding: 1.5rem;
+    text-align: center;
+    transition: all 0.3s ease;
+    box-shadow: 0 2px 8px var(--shadow-light);
+}
+.stats-card:hover {
+    box-shadow: 0 8px 25px var(--shadow-medium);
+    transform: translateY(-3px);
+}
+.stats-icon {
+    font-size: 2.5rem;
+    color: var(--primary-color);
+    margin-bottom: 1rem;
+}
+.stats-number {
+    font-size: 2rem;
+    font-weight: 700;
+    color: var(--primary-color);
+    margin: 0.5rem 0;
+}
+.stats-label {
+    color: var(--text-secondary);
+    font-size: 0.9rem;
+    margin: 0;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+.course-card,
+.section-card,
+.notification-card,
+.empty-state {
+    background: var(--bg-card);
+    border: 1px solid var(--border-light);
+    border-radius: 12px;
+    padding: 2rem;
+    margin-bottom: 1.5rem;
+    transition: all 0.3s ease;
+    box-shadow: 0 2px 8px var(--shadow-light);
+}
+.course-card:hover,
+.section-card:hover,
+.notification-card:hover {
+    box-shadow: 0 8px 25px var(--shadow-medium);
+    transform: translateY(-3px);
+}
+.course-title,
+.section-title {
+    color: #1f2937;
+    font-weight: 600;
+    font-size: 1.3rem;
+    margin-bottom: 0.5rem;
+}
+.course-code,
+.section-code {
+    color: var(--primary-color);
+    font-weight: 500;
+    font-size: 0.95rem;
+    margin-bottom: 0.75rem;
+}
+.section-info,
+.course-info {
+    color: var(--text-secondary);
+    font-size: 0.95rem;
+    margin-bottom: 1rem;
+}
+.section-stats,
+.course-stats {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+    gap: 15px;
+    margin-bottom: 15px;
+}
+.section-stats .stat-item,
+.course-stats .stat-item {
+    text-align: center;
+}
+.progress-container {
+    margin-bottom: 15px;
+}
+.progress-bar-custom {
+    background: rgba(255, 255, 255, 0.1);
+    border-radius: 10px;
+    height: 20px;
+    overflow: hidden;
+    position: relative;
+}
+.progress-fill {
+    height: 100%;
+    border-radius: 10px;
+    transition: width 0.3s ease;
+    position: relative;
+}
+.progress-text {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: #ffffff;
+    text-shadow: 1px 1px 2px rgba(0,0,0,0.5);
+}
+.status-badge {
+    padding: 4px 12px;
+    border-radius: 20px;
+    font-size: 0.8rem;
+    font-weight: 600;
+}
+.section-action-group,
+.action-buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    margin-top: 1rem;
+}
+.section-action-group a,
+.action-buttons .btn {
+    flex: 1 1 auto;
+    min-width: 160px;
+}
+.section-action-group .btn,
+.action-buttons .btn {
+    border-radius: 10px;
+}
+.quick-actions {
+    background: var(--bg-card);
+    border: 1px solid var(--border-light);
+    border-radius: 12px;
+    padding: 1.5rem;
+    margin-bottom: 1.5rem;
+}
+.section-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 1rem;
+    margin-bottom: 1rem;
+}
+.section-title,
+.course-title {
+    color: #1f2937;
+    font-weight: 600;
+    font-size: 1.3rem;
+    margin-bottom: 0.5rem;
+}
+.section-code,
+.course-code {
+    color: var(--primary-color);
+    font-weight: 500;
+    font-size: 0.95rem;
+    margin-bottom: 0.75rem;
+}
+.section-info {
+    color: var(--text-secondary);
+    font-size: 0.95rem;
+    margin-bottom: 1rem;
+}
+.btn-teacher,
+.btn-secondary-teacher {
+    border-radius: 10px;
+    padding: 0.85rem 1.25rem;
+    font-weight: 600;
+    letter-spacing: 0.4px;
+}
+.btn-teacher {
+    background: var(--primary-gradient);
+    color: var(--text-light);
+    border: 1px solid var(--primary-color);
+}
+.btn-teacher:hover {
+    background: linear-gradient(135deg, var(--primary-dark) 0%, var(--primary-color) 50%, var(--primary-light) 100%);
+    color: var(--text-light);
+}
+.btn-secondary-teacher {
+    background: var(--secondary-color);
+    color: var(--text-light);
+    border: 1px solid var(--secondary-color);
+}
+.btn-secondary-teacher:hover {
+    background: var(--secondary-dark);
+    color: var(--text-light);
+}
+.alert-teacher {
+    background: rgba(59, 130, 246, 0.12);
+    border: 1px solid rgba(59, 130, 246, 0.3);
+    color: #1d4ed8;
+}
+.attendance-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 10px 0;
+    border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+}
+.attendance-item:last-child {
+    border-bottom: none;
+}
+.attendance-date {
+    font-weight: 600;
+    color: var(--text-primary);
+}
+.attendance-course {
+    color: var(--text-secondary);
+    font-size: 0.9rem;
+}
+.attendance-status {
+    padding: 4px 8px;
+    border-radius: 6px;
+    font-size: 0.8rem;
+    font-weight: 500;
+}
+.status-present { background: #28a745; color: #ffffff; }
+.status-absent { background: #dc3545; color: #ffffff; }
+.status-late { background: #ffc107; color: #000000; }
+.status-excused { background: #17a2b8; color: #ffffff; }
+.empty-state {
+    text-align: center;
+    padding: 60px 20px;
+    color: var(--text-secondary);
+}
+.empty-icon {
+    font-size: 4rem;
+    color: #daa520;
+    margin-bottom: 20px;
+}
+.attendance-alert {
+    background: rgba(255, 193, 7, 0.12);
+    border: 1px solid rgba(255, 193, 7, 0.3);
+    color: #856404;
+}
+.info-list {
+    color: var(--text-secondary);
+    font-size: 0.95rem;
+    margin: 0;
+    padding-left: 1.25rem;
+}
+.info-list li {
+    margin-bottom: 0.75rem;
+}
+.list-group-item:hover {
+    transform: translateX(5px);
+    transition: transform 0.2s ease;
 }
 
 /* Content Area Enhancements */

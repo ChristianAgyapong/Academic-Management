@@ -54,15 +54,15 @@
     <a href="#main-content" class="skip-link">Skip to main content</a>
     <!-- Navigation -->
     {% if user.is_authenticated %}
-    <nav class="navbar navbar-expand-lg navbar-dark" style="background: var(--primary-gradient);">
+    <nav class="navbar navbar-expand-lg navbar-dark navbar-gradient">
         <div class="container">
             {% if user.profile.role == 'student' %}
             <a class="navbar-brand" href="{% url 'accounts:dashboard' %}">
                 <i class="fas fa-user-graduate"></i> Student Portal
             </a>
             {% elif user.profile.role == 'teacher' %}
-            <button class="btn btn-sm btn-light me-3" onclick="toggleSidebar()" style="padding: 4px 10px; font-weight: 600; font-size: 0.8rem; margin-left: -15px;">
-                <i class="fas fa-bars" style="font-size: 0.9rem;"></i> Menu
+            <button class="btn btn-sm btn-light me-3 navbar-toggle-menu" onclick="toggleSidebar()">
+                <i class="fas fa-bars"></i> Menu
             </button>
             <a class="navbar-brand" href="{% url 'accounts:dashboard' %}">
                 <i class="fas fa-chalkboard-teacher"></i> Faculty Portal
@@ -107,7 +107,7 @@
                             <span class="badge bg-danger rounded-pill">{{ unread_notifications_count }}</span>
                             {% endif %}
                         </a>
-                        <ul class="dropdown-menu dropdown-menu-end notification-dropdown" style="max-height: 400px; overflow-y: auto; width: 350px;">
+                        <ul class="dropdown-menu dropdown-menu-end notification-dropdown">
                             <li class="dropdown-header d-flex justify-content-between align-items-center">
                                 <span><strong>Notifications</strong></span>
                                 {% if unread_notifications_count > 0 %}
@@ -228,7 +228,7 @@
     </main>
 
     <!-- Footer -->
-    <footer class="text-light py-4 mt-5" style="background: var(--primary-gradient);" role="contentinfo">
+    <footer class="text-light py-4 mt-5 footer-gradient" role="contentinfo">
         <div class="container">
             <div class="row align-items-center">
                 <div class="col-md-6 text-center text-md-start">
