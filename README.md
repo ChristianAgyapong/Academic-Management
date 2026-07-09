@@ -118,7 +118,6 @@ Academic student/
 Django==4.2.7
 django-crispy-forms
 crispy-bootstrap4
-django-recaptcha
 Pillow
 ```
 
@@ -127,7 +126,6 @@ Pillow
 ✅ CSRF Protection (Django built-in)  
 ✅ SQL Injection Protection (Django ORM)  
 ✅ XSS Protection (Django templating)  
-✅ Bot Protection (Google reCAPTCHA)  
 ✅ Password Hashing (Django authentication)  
 ✅ Session Management (Django sessions)
 
@@ -145,7 +143,6 @@ Pillow
 
 ## Support
 
-For CAPTCHA setup issues, see [CAPTCHA_SETUP.md](CAPTCHA_SETUP.md)  
 For general issues, please open an issue on GitHub.
 
 ---
