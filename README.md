@@ -6,10 +6,7 @@ A comprehensive Django-based web application for managing student academics, cou
 
 ### 🔐 Authentication & Security
 - User authentication with role-based access control (Admin, Teacher, Student)
-- **Google reCAPTCHA v2** integration for bot protection on:
-  - Login form
-  - Student/Teacher registration
-  - Password reset
+- Form security with CSRF protection
 - Profile management with custom fields
 
 ### 📚 Course Management
@@ -69,12 +66,7 @@ A comprehensive Django-based web application for managing student academics, cou
    pip install -r requirements.txt
    ```
 
-4. **Configure CAPTCHA (Important!)**
-   - For development: Test keys are already configured
-   - For production: See [CAPTCHA_SETUP.md](CAPTCHA_SETUP.md) for detailed instructions
-   - Get production keys from: https://www.google.com/recaptcha/admin/create
-
-5. **Run migrations**
+4. **Run migrations**
    ```bash
    python manage.py migrate
    ```
@@ -92,23 +84,6 @@ A comprehensive Django-based web application for managing student academics, cou
 8. **Access the application**
    - Open browser to: http://127.0.0.1:8000/
    - Admin panel: http://127.0.0.1:8000/admin/
-
-## CAPTCHA Setup
-
-The application includes Google reCAPTCHA v2 for security. 
-
-- **Development**: Test keys are pre-configured (always pass)
-- **Production**: You MUST get real keys from Google
-
-📖 **See [CAPTCHA_SETUP.md](CAPTCHA_SETUP.md) for complete setup instructions**
-
-Quick setup for production:
-1. Get keys from https://www.google.com/recaptcha/admin/create
-2. Update `sams/settings.py`:
-   ```python
-   RECAPTCHA_PUBLIC_KEY = 'your-site-key'
-   RECAPTCHA_PRIVATE_KEY = 'your-secret-key'
-   ```
 
 ## Demo Credentials
 
@@ -135,7 +110,6 @@ Academic student/
 - **Backend**: Django 4.2.7
 - **Frontend**: Bootstrap 5, HTML5, CSS3, JavaScript
 - **Forms**: django-crispy-forms with Bootstrap4
-- **Security**: django-recaptcha (Google reCAPTCHA v2)
 - **Database**: SQLite (development), PostgreSQL (production ready)
 
 ## Key Dependencies

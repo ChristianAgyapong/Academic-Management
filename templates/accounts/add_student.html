@@ -102,18 +102,6 @@
                         </div>
                     </div>
                     
-                    <!-- Google reCAPTCHA -->
-                    <div class="row mt-3">
-                        <div class="col-12">
-                            <h6 class="text-danger mb-3"><i class="fas fa-shield-alt"></i> Security Verification</h6>
-                            <div class="mb-3">
-                                {{ form.captcha }}
-                                <div id="captcha-error" style="color: #dc3545; font-size: 14px; margin-top: 10px; display: none;">
-                                    <i class="fas fa-exclamation-circle"></i> Please verify that you are not a robot before submitting
-                                </div>
-                            </div>
-                        </div>
-                    </div>
                     
                     <div class="row mt-4">
                         <div class="col-12">
@@ -133,59 +121,6 @@
     </div>
 </div>
 
-<script>
-    // CAPTCHA Validation for Student Registration
-    document.addEventListener('DOMContentLoaded', function() {
-        const registrationForm = document.querySelector('form');
-        const captchaError = document.getElementById('captcha-error');
-        
-        if (registrationForm && captchaError) {
-            registrationForm.addEventListener('submit', function(e) {
-                // Check if reCAPTCHA is completed
-                const recaptchaResponse = grecaptcha.getResponse();
-                
-                if (!recaptchaResponse || recaptchaResponse.length === 0) {
-                    // Prevent form submission
-                    e.preventDefault();
-                    
-                    // Show error message
-                    captchaError.style.display = 'block';
-                    
-                    // Scroll to CAPTCHA
-                    captchaError.scrollIntoView({ behavior: 'smooth', block: 'center' });
-                    
-                    // Shake animation for attention
-                    const captchaContainer = captchaError.closest('.mb-3');
-                    if (captchaContainer) {
-                        captchaContainer.style.animation = 'shake 0.5s';
-                        setTimeout(() => {
-                            captchaContainer.style.animation = '';
-                        }, 500);
-                    }
-                    
-                    return false;
-                }
-                
-                // Hide error if previously shown
-                captchaError.style.display = 'none';
-            });
-            
-            // Hide error when user completes CAPTCHA
-            if (typeof grecaptcha !== 'undefined') {
-                window.verifyCallback = function() {
-                    if (captchaError) captchaError.style.display = 'none';
-                };
-            }
-        }
-    });
-</script>
 
-<style>
-    @keyframes shake {
-        0%, 100% { transform: translateX(0); }
-        10%, 30%, 50%, 70%, 90% { transform: translateX(-5px); }
-        20%, 40%, 60%, 80% { transform: translateX(5px); }
-    }
-</style>
 
 {% endblock %}

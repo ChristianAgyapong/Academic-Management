@@ -39,7 +39,6 @@ INSTALLED_APPS = [
     'django.contrib.staticfiles',
     'crispy_forms',
     'crispy_bootstrap4',
-    'captcha',  # django-recaptcha
     'accounts',
     'courses',
     'grades',
@@ -149,19 +148,3 @@ LOGOUT_REDIRECT_URL = 'accounts:login'
 
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 
-# Google reCAPTCHA Configuration
-# Get your keys from: https://www.google.com/recaptcha/admin/create
-
-# CURRENT SETUP: TEST KEYS (Development Only)
-# These keys ALWAYS PASS and DON'T show image challenges
-# To see real CAPTCHA with image challenges, get production keys from Google
-RECAPTCHA_PUBLIC_KEY = '6LeIxAcTAAAAAJcZVRqyHh71UMIEGNQ_MXjiZKhI'  # Test key - Replace with your actual key
-RECAPTCHA_PRIVATE_KEY = '6LeIxAcTAAAAAGG-vFI1TnRWxMZNFuojJ4WifJWe'  # Test key - Replace with your actual key
-
-# PRODUCTION SETUP: Uncomment and add your real keys here:
-# RECAPTCHA_PUBLIC_KEY = 'your-real-site-key-from-google'
-# RECAPTCHA_PRIVATE_KEY = 'your-real-secret-key-from-google'
-
-# For testing purposes, you can use these test keys which always pass
-# In production, get real keys from: https://www.google.com/recaptcha/admin/create
-SILENCED_SYSTEM_CHECKS = ['captcha.recaptcha_test_key_error']

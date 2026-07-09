@@ -1,8 +1,6 @@
 from django import forms
 from django.contrib.auth.models import User
 from django.contrib.auth.forms import UserCreationForm
-from captcha.fields import ReCaptchaField
-from captcha.widgets import ReCaptchaV2Checkbox
 from .models import Profile, Student, Teacher
 
 class LoginForm(forms.Form):
@@ -29,8 +27,6 @@ class LoginForm(forms.Form):
         widget=forms.HiddenInput(),
         initial='student'
     )
-    captcha = ReCaptchaField(widget=ReCaptchaV2Checkbox())
-    captcha = ReCaptchaField(widget=ReCaptchaV2Checkbox())
 
 class ProfileUpdateForm(forms.ModelForm):
     class Meta:
@@ -105,7 +101,6 @@ class ForgotPasswordForm(forms.Form):
             'placeholder': 'Enter your registered email address'
         })
     )
-    captcha = ReCaptchaField(widget=ReCaptchaV2Checkbox())
     
     def clean(self):
         cleaned_data = super().clean()
