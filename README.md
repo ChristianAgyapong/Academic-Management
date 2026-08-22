@@ -2,7 +2,7 @@
 
 A comprehensive Django-based web application for managing student academics, courses, grades, attendance, and more.
 
-## Features
+## Features 
 
 ### 🔐 Authentication & Security 
 - User authentication with role-based access control (Admin, Teacher, Student)
