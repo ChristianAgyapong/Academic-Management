@@ -1,4 +1,4 @@
-# Student Academic Management System (SAMS) 
+# Student Academic Management System (SAMS)  
 
 A comprehensive Django-based web application for managing student academics, courses, grades, attendance, and more.
 
