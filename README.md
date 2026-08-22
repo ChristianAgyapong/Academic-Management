@@ -4,7 +4,7 @@ A comprehensive Django-based web application for managing student academics, cou
 
 ## Features
 
-### 🔐 Authentication & Security
+### 🔐 Authentication & Security 
 - User authentication with role-based access control (Admin, Teacher, Student)
 - Form security with CSRF protection
 - Profile management with custom fields
