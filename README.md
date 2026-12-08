@@ -38,8 +38,6 @@ A comprehensive Django-based web application for managing student academics, cou
 - Important dates tracking
 
 ## Installation
-
-### Prerequisites
 - Python 3.8+
 - pip
 - Virtual environment (recommended)
