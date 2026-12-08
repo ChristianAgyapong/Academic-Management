@@ -18,7 +18,7 @@ class AttendanceSession(models.Model):
 
     class Meta:
         verbose_name = "Attendance Session"
-        verbose_name_plural = "Attendance Sessions"
+        verbose_name_plural = "Attendance Session
         unique_together = ['section', 'date']
 
 class Attendance(models.Model):
