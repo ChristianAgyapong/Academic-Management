@@ -12,7 +12,7 @@ A comprehensive Django-based web application for managing student academics, cou
 ### 📚 Course Managements
 - Create and manage courses and sections
 - Course enrollment system
-- Lesson and material upload
+- Lesson and material uploads
 - Assignment management with file submissions
 - Quiz creation with multiple-choice questions
 
