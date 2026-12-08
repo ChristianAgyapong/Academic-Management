@@ -2,7 +2,7 @@ from django.contrib import admin
 from .models import (
     AcademicYear, Semester, Course, Section, Enrollment, Material, MaterialView, Assignment, AssignmentSubmission,
     LearningObjective, AssessmentMethod, CoursePolicy, Lesson, LessonView, CalendarEvent, Announcement,
-    DiscussionTopic, DiscussionReply, Quiz, QuizQuestion, QuizChoice, QuizAttempt, QuizAnswer, GradeBook
+    DiscussionTopic, DiscussionReply, Quiz, QuizQuestion, QuizChoice, QuizAttempt, QuizAnswer, GradeBooks
 )
 
 # Register your models here.
