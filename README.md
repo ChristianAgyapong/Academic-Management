@@ -9,7 +9,7 @@ A comprehensive Django-based web application for managing student academics, cou
 - Form security with CSRF protection
 - Profile management with custom fields
 
-### 📚 Course Management
+### 📚 Course Managements
 - Create and manage courses and sections
 - Course enrollment system
 - Lesson and material upload
