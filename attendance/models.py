@@ -83,5 +83,5 @@ class AttendanceSummary(models.Model):
 
     class Meta:
         verbose_name = "Attendance Summary"
-        verbose_name_plural = "Attendance Summaries"
+        verbose_name_plural = "Attendance Summariess"
         unique_together = ['student', 'section']
