@@ -1,4 +1,4 @@
-# Generated migration file
+# Generated migration file  
 
 from django.db import migrations, models
 import django.db.models.deletion
