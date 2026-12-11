@@ -75,7 +75,7 @@ def create_submission_notification(sender, instance, created, **kwargs):
             icon='upload',
             color='warning'
         )
-    elif instance.grade is not None and not created:
+    elif instance.grade is not None and not created:    
         # Notify student when their submission is graded (only if not already notified)
         existing_notification = Notification.objects.filter(
             recipient=instance.student.profile.user,
