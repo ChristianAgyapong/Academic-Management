@@ -42,7 +42,7 @@ def create_quiz_notification(sender, instance, created, **kwargs):
                 color='success'
             )
 
-@receiver(post_save, sender=Announcement)
+@receiver(post_save, sender=Announcement).   
 def create_announcement_notification(sender, instance, created, **kwargs):
     """Create notification when teacher creates an announcement"""
     if created:
