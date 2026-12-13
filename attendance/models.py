@@ -2,7 +2,7 @@ from django.db import models
 from accounts.models import Student
 from courses.models import Section
 
-# Create your models here then.
+# Create your models here 
 
 class AttendanceSession(models.Model):
     section = models.ForeignKey(Section, on_delete=models.CASCADE)
