@@ -1,7 +1,7 @@
 from django.db import models
 from django.core.validators import MinValueValidator, MaxValueValidator
 from accounts.models import Student
-from courses.models import Section, Assignment
+from courses.models import Section, Assignment   
 # Create your models here.
 
 class GradeComponent(models.Model):
